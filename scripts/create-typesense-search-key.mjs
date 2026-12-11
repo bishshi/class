@@ -20,7 +20,7 @@ const isPlaceholder = (value) =>
 
 if (!isPlaceholder(existingSearchKey) && !force) {
   throw new Error(
-    "PUBLIC_TYPESENSE_SEARCH_API_KEY 已存在。如需轮换密钥，请执行 npm run search:key -- --force。"
+    "PUBLIC_TYPESENSE_SEARCH_API_KEY 已存在。如需轮换密钥，请执行 pnpm search:key -- --force。"
   );
 }
 
@@ -75,4 +75,4 @@ await writeFile(envLocalPath, envLocal, "utf8");
 
 console.log(`已创建仅限 ${collectionName} 的 documents:search 密钥。`);
 console.log(`密钥 ID：${result.id}，已写入 .env.local。`);
-console.log("现在可以执行 npm run search:sync 和 npm run build。");
+console.log("现在可以执行 pnpm search:sync 和 pnpm build。");

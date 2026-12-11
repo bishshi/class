@@ -25,8 +25,8 @@
 ## 快速开始
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 本地开发服务启动后，按终端提示打开页面即可。
@@ -34,20 +34,20 @@ npm run dev
 常用命令：
 
 ```bash
-npm run dev      # 启动开发服务器
-npm run build    # 构建适合搜索引擎抓取的静态站点到 dist
-npm run build:protected # 可选：构建带汉字字体混淆的版本
-npm run preview  # 预览构建结果
-npm run search:sync # 将公开内容同步到 Typesense
+pnpm dev      # 启动开发服务器
+pnpm build    # 构建适合搜索引擎抓取的静态站点到 dist
+pnpm build:protected # 可选：构建带汉字字体混淆的版本
+pnpm preview  # 预览构建结果
+pnpm search:sync # 将公开内容同步到 Typesense
 ```
 
-`npm run build` 会在 Astro 构建完成后生成带内容版本号的 Service Worker，并预缓存页面、样式、脚本、应用图标和首页主视觉。照片等大体积资源采用访问后缓存，第三方接口始终走网络。
+`pnpm build` 会在 Astro 构建完成后生成带内容版本号的 Service Worker，并预缓存页面、样式、脚本、应用图标和首页主视觉。照片等大体积资源采用访问后缓存，第三方接口始终走网络。
 
-`npm run build:protected` 会额外混淆 `dist` 页面中的汉字并生成按需裁剪的 WOFF2 字体。该模式会降低搜索引擎理解正文的能力，不适合需要 SEO 的正式部署。字体混淆不修改源码，也不能替代访问控制或版权保护。
+`pnpm build:protected` 会额外混淆 `dist` 页面中的汉字并生成按需裁剪的 WOFF2 字体。该模式会降低搜索引擎理解正文的能力，不适合需要 SEO 的正式部署。字体混淆不修改源码，也不能替代访问控制或版权保护。
 
 ## Typesense 全站搜索
 
-复制 `.env.example` 中的配置到本地 `.env`、`.env.local` 或部署平台的环境变量。`npm run search:sync` 会自动读取这两个本地文件，且 `.env.local` 中的同名配置优先：
+复制 `.env.example` 中的配置到本地 `.env`、`.env.local` 或部署平台的环境变量。`pnpm search:sync` 会自动读取这两个本地文件，且 `.env.local` 中的同名配置优先：
 
 - `PUBLIC_TYPESENSE_*` 会进入浏览器，只能使用具有搜索权限的 Search-only Key。
 - `TYPESENSE_ADMIN_API_KEY` 只用于同步索引，不能添加 `PUBLIC_` 前缀。
@@ -55,12 +55,12 @@ npm run search:sync # 将公开内容同步到 Typesense
 配置完成后直接执行，不需要在终端中逐个设置环境变量：
 
 ```bash
-npm run search:key
-npm run search:sync
-npm run build
+pnpm search:key
+pnpm search:sync
+pnpm build
 ```
 
-`npm run search:key` 使用 `TYPESENSE_ADMIN_API_KEY` 创建一个仅能搜索 `class_memories` 集合的只读密钥，并自动写入 `.env.local`。如果已经存在只读密钥，脚本会停止；需要轮换时使用 `npm run search:key -- --force`。
+`pnpm search:key` 使用 `TYPESENSE_ADMIN_API_KEY` 创建一个仅能搜索 `class_memories` 集合的只读密钥，并自动写入 `.env.local`。如果已经存在只读密钥，脚本会停止；需要轮换时使用 `pnpm search:key -- --force`。
 
 同步脚本会在集合不存在时创建 `class_memories`，然后批量更新现有搜索文档。部署流程应在内容更新后先执行同步，再构建和发布站点。
 
@@ -128,7 +128,7 @@ PUBLIC_TWIKOO_ENV_ID=你的_Twikoo_envId
 执行：
 
 ```bash
-npm run build
+pnpm build
 ```
 
 构建产物会生成到 `dist/`。这个项目是静态站点，可以部署到 GitHub Pages、Vercel、Netlify 或任意静态资源服务器。

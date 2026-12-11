@@ -3,12 +3,13 @@
   "version": "2.1.1",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.34.10",
   "scripts": {
-    "predev": "npm run articles:import && npm run speed:generate",
+    "predev": "pnpm run articles:import && pnpm run speed:generate",
     "dev": "astro dev",
-    "prebuild": "npm run articles:import && npm run speed:generate",
+    "prebuild": "pnpm run articles:import && pnpm run speed:generate",
     "build": "astro build && node scripts/build-pwa.mjs",
-    "prebuild:protected": "npm run articles:import && npm run speed:generate",
+    "prebuild:protected": "pnpm run articles:import && pnpm run speed:generate",
     "build:protected": "astro build && node scripts/encrypt-font.mjs && node scripts/build-pwa.mjs",
     "preview": "astro preview",
     "articles:download": "node scripts/download-gzhh-images.mjs",
@@ -21,7 +22,7 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "astro": "^7.4.5",
+    "astro": "^7.5.0",
     "cn-atlas": "^0.1.2",
     "d3-geo": "^3.1.2",
     "topojson-client": "^3.1.0",
@@ -30,10 +31,10 @@
   "devDependencies": {
     "@openfonts/noto-sans-sc_chinese-simplified": "^1.44.10",
     "@types/d3-geo": "^3.1.1",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "@types/topojson-client": "^3.1.5",
-    "parse5": "^8.1.0",
-    "subset-font": "^2.9.0",
+    "parse5": "^8.1.1",
+    "subset-font": "^2.10.0",
     "tsx": "^4.23.15"
   }
 }
