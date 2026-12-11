@@ -20,20 +20,20 @@
     "speed:generate": "node scripts/generate-speed-files.mjs"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.9",
-    "astro": "^7.1.0",
+    "@astrojs/check": "^0.9.12",
+    "astro": "^7.4.5",
     "cn-atlas": "^0.1.2",
-    "d3-geo": "^3.1.1",
+    "d3-geo": "^3.1.2",
     "topojson-client": "^3.1.0",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@openfonts/noto-sans-sc_chinese-simplified": "^1.44.9",
-    "@types/d3-geo": "^3.1.0",
-    "@types/node": "^26.1.1",
+    "@openfonts/noto-sans-sc_chinese-simplified": "^1.44.10",
+    "@types/d3-geo": "^3.1.1",
+    "@types/node": "^26.6.6",
     "@types/topojson-client": "^3.1.5",
-    "parse5": "^8.0.0",
-    "subset-font": "^2.5.0",
-    "tsx": "^4.23.1"
+    "parse5": "^8.1.0",
+    "subset-font": "^2.9.0",
+    "tsx": "^4.23.15"
   }
 }
