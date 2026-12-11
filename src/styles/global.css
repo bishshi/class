@@ -5253,3 +5253,81 @@ textarea:focus-visible {
     margin-top: 12px;
   }
 }
+
+@media (max-width: 560px) {
+  .hero-content {
+    min-height: 0;
+    padding: 88px 20px 34px;
+  }
+
+  .archive-index {
+    margin-bottom: 30px;
+    gap: 10px;
+    font-size: 10px;
+  }
+
+  .hero h1 {
+    font-size: clamp(44px, 14vw, 60px);
+    line-height: 1.04;
+  }
+
+  .hero p:not(.eyebrow) {
+    margin-top: 16px;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 22px;
+  }
+
+  .hero-actions .button {
+    min-width: 0;
+    min-height: 48px;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+
+  .hero-actions .random-memory-button {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .hero-photo {
+    min-height: 68vw;
+  }
+
+  .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .photo-card,
+  .photo-card:nth-child(n) {
+    min-height: 176px;
+    padding: 14px;
+  }
+
+  .photo-card strong {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  .photo-card span {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .section-link,
+  .hero-inline-link {
+    min-height: 46px;
+  }
+
+  .category-filters button {
+    min-height: 44px;
+  }
+}

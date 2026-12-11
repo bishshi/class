@@ -130,7 +130,7 @@ const buildTime = new Intl.DateTimeFormat("zh-CN", {
     </footer>
     <script>
       const header = document.querySelector(".site-header");
-      const toggle = document.querySelector(".nav-toggle");
+      const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
       const nav = document.querySelector("#site-nav");
 
       if (header && toggle && nav) {
@@ -149,6 +149,19 @@ const buildTime = new Intl.DateTimeFormat("zh-CN", {
         nav.addEventListener("click", (event) => {
           if (event.target instanceof Element && event.target.closest("a")) {
             closeMenu();
+          }
+        });
+
+        document.addEventListener("click", (event) => {
+          if (header.classList.contains("is-open") && event.target instanceof Node && !header.contains(event.target)) {
+            closeMenu();
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && header.classList.contains("is-open")) {
+            closeMenu();
+            toggle.focus();
           }
         });
 
