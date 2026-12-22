@@ -5386,3 +5386,70 @@ textarea:focus-visible {
 .person-photo > span {
   position: relative;
 }
+
+.ny-home-band {
+  padding: 28px 0;
+  background:
+    radial-gradient(circle at 92% 22%, rgba(231, 192, 111, 0.24), transparent 32%),
+    linear-gradient(120deg, #251015, #47171c 56%, #241219);
+  border-bottom: 1px solid var(--ink);
+}
+
+.ny-home-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 28px;
+  padding: 22px 26px;
+  border: 1px solid rgba(231, 192, 111, 0.36);
+  background: rgba(19, 11, 16, 0.42);
+  color: #fff8ee;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.ny-home-card:hover {
+  transform: translateY(-2px);
+  border-color: #e7c06f;
+  background: rgba(19, 11, 16, 0.62);
+}
+
+.ny-home-copy {
+  max-width: 68ch;
+}
+
+.ny-home-copy .eyebrow {
+  margin: 0 0 8px;
+  color: #e7c06f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.ny-home-copy h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+  color: #fff8ee;
+}
+
+.ny-home-copy p:last-child {
+  margin: 8px 0 0;
+  color: rgba(255, 248, 238, 0.8);
+  font-size: 14.5px;
+}
+
+.ny-home-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: #c8322b;
+  border: 1px solid rgba(245, 223, 176, 0.4);
+  color: #fff8ee;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}

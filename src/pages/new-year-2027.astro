@@ -1,0 +1,459 @@
+---
+import "../styles/new-year-2027.css";
+import SeoHead from "../components/SeoHead.astro";
+import {
+  initialNewYearWishes,
+  newYear2027Meta,
+  newYearFortunes,
+  newYearGallery,
+  newYearMilestones
+} from "../data/new-year-2027";
+import { site } from "../data/site";
+
+const initialFortune = newYearFortunes[0];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SeoHead
+      title={newYear2027Meta.title}
+      description={newYear2027Meta.description}
+      image={newYear2027Meta.heroImage}
+    />
+    <meta name="theme-color" content="#130b10" />
+    <script
+      is:inline
+      defer
+      src="https://umami.biss.click/script.js"
+      data-website-id="16c2f1a2-910b-4607-afac-d1cd2eee61b4"
+    ></script>
+    <script
+      is:inline
+      defer
+      src="https://umami.biss.click/recorder.js"
+      data-website-id="16c2f1a2-910b-4607-afac-d1cd2eee61b4"
+    ></script>
+  </head>
+  <body>
+    <main class="ny-page">
+      <section class="ny-hero" aria-labelledby="ny-hero-title">
+        <img
+          class="ny-hero-bg"
+          src={newYear2027Meta.heroImage}
+          alt="高平一中612班操场晚会灯火"
+        />
+        <div class="ny-hero-shade" aria-hidden="true"></div>
+
+        <nav class="ny-topbar" aria-label="2027 新年专题导航">
+          <a class="ny-home-link" href="/">
+            <span>{site.name}</span>
+            <span class="ny-home-badge">返回主页</span>
+          </a>
+          <div class="ny-nav-links">
+            <a href="#fortune">新年上上签</a>
+            <a href="#milestones">跨年记忆</a>
+            <a href="#gallery">旧岁灯火</a>
+            <a href="#wishes">2027 寄语</a>
+            <a href="/messages/">去留言墙</a>
+          </div>
+        </nav>
+
+        <div class="ny-hero-main">
+          <div>
+            <p class="ny-eyebrow">{newYear2027Meta.eyebrow}</p>
+            <h1 id="ny-hero-title">{newYear2027Meta.heroTitle}</h1>
+            <p class="ny-hero-copy">{newYear2027Meta.heroCopy}</p>
+            <div class="ny-hero-actions">
+              <a class="ny-btn ny-btn-primary" href="#fortune">抽一支 2027 新年签</a>
+              <a class="ny-btn ny-btn-ghost" href="#wishes">写下新年寄语</a>
+              <a class="ny-btn ny-btn-ghost" href="/gallery/">翻看班级相册</a>
+            </div>
+          </div>
+
+          <aside
+            class="ny-countdown-card"
+            aria-label="2027 跨年倒计时"
+            data-target-iso={newYear2027Meta.targetIso}
+            data-grad-date={newYear2027Meta.graduationDate}
+          >
+            <div class="ny-countdown-head">
+              <strong id="ny-countdown-title">距离 2027 年元旦</strong>
+              <span class="ny-countdown-pill" id="ny-countdown-pill">北京时间 · 倒计时</span>
+            </div>
+            <div class="ny-countdown-grid">
+              <div class="ny-time-box">
+                <strong id="ny-days">--</strong>
+                <span>天</span>
+              </div>
+              <div class="ny-time-box">
+                <strong id="ny-hours">--</strong>
+                <span>时</span>
+              </div>
+              <div class="ny-time-box">
+                <strong id="ny-minutes">--</strong>
+                <span>分</span>
+              </div>
+              <div class="ny-time-box">
+                <strong id="ny-seconds">--</strong>
+                <span>秒</span>
+              </div>
+            </div>
+            <p class="ny-countdown-foot">
+              离开校园第 <strong id="ny-grad-days">--</strong> 天 · 我们依然在彼此的青春坐标里
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="ny-ticker" aria-label="新年短句">
+        <span>2021 元旦歌咏</span>
+        <span>·</span>
+        <span>2024 盛夏出发</span>
+        <span>·</span>
+        <span>2027 岁序更新</span>
+        <span>·</span>
+        <span>高平一中 612 班</span>
+        <span>·</span>
+        <span>祝你我新年胜意</span>
+      </section>
+
+      <section class="ny-section" id="fortune" aria-labelledby="fortune-title">
+        <div class="ny-section-head">
+          <p class="ny-eyebrow">NEW YEAR FORTUNE · 2027 班级上上签</p>
+          <h2 id="fortune-title">抽一支属于 612 班的 2027 新年签</h2>
+          <p>
+            新的一年总要有个好彩头。点击抽签看看你的 2027 关键词，也可以直接复制祝福发到班级群里。
+          </p>
+        </div>
+
+        <div class="ny-fortune-shell">
+          <div class="ny-fortune-intro">
+            <h3>今天的手气会落在哪一签？</h3>
+            <p>
+              每一支签都藏着一句 2027 的祝愿，和一段属于 612 班的共同记忆。不满意的话，欢迎多抽几次直到抽到最合心意的那一张。
+            </p>
+            <div class="ny-fortune-controls">
+              <button class="ny-btn ny-btn-primary" id="ny-draw-fortune" type="button">
+                再抽一支新年签
+              </button>
+              <button class="ny-btn ny-btn-ghost" id="ny-copy-fortune" type="button">
+                复制这句祝福
+              </button>
+            </div>
+            <p class="ny-fortune-status" id="ny-fortune-status" aria-live="polite"></p>
+          </div>
+
+          <article class="ny-fortune-card" aria-live="polite">
+            <div class="ny-fortune-card-top">
+              <span class="ny-fortune-rank" id="ny-fortune-rank">{initialFortune.rank}</span>
+              <span class="ny-fortune-keyword" id="ny-fortune-keyword">{initialFortune.keyword}</span>
+            </div>
+            <h4 id="ny-fortune-title">{initialFortune.title}</h4>
+            <p class="ny-fortune-verse" id="ny-fortune-verse">{initialFortune.verse}</p>
+            <p class="ny-fortune-echo" id="ny-fortune-echo">{initialFortune.classEcho}</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="ny-section" id="milestones" aria-labelledby="milestones-title">
+        <div class="ny-section-head">
+          <p class="ny-eyebrow">ACROSS THE YEARS · 跨过三年的新年</p>
+          <h2 id="milestones-title">从礼堂歌声到各自的远方</h2>
+          <p>
+            把这几个冬天的节点摆在一起，才发现我们其实已经一起走过了很远的路。
+          </p>
+        </div>
+
+        <div class="ny-milestone-grid">
+          {
+            newYearMilestones.map((item) => (
+              <article class="ny-milestone-card">
+                <span class="ny-milestone-year">{item.year}</span>
+                <span class="ny-milestone-label">{item.label}</span>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+                {item.href && (
+                  <a class="ny-milestone-link" href={item.href}>
+                    去看看相关记忆 →
+                  </a>
+                )}
+              </article>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="ny-section" id="gallery" aria-labelledby="gallery-title">
+        <div class="ny-section-head">
+          <p class="ny-eyebrow">WARM LIGHTS · 旧岁灯火</p>
+          <h2 id="gallery-title">那些在冬天想起会觉得暖的画面</h2>
+          <p>
+            舞台灯光、操场荧光、山脚合照和夕阳自习室——每看一次，都像重新给新的一年充了电。
+          </p>
+        </div>
+
+        <div class="ny-gallery-grid">
+          {
+            newYearGallery.map((photo, index) => (
+              <figure class="ny-photo-item">
+                <img
+                  src={photo.src}
+                  alt={photo.title}
+                  loading={index < 2 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+                <figcaption>
+                  <strong>{photo.title}</strong>
+                  <span>{photo.caption}</span>
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="ny-section" id="wishes" aria-labelledby="wishes-title">
+        <div class="ny-section-head">
+          <p class="ny-eyebrow">2027 WISHES · 新年寄语板</p>
+          <h2 id="wishes-title">把 2027 的愿望留在这里</h2>
+          <p>
+            可以在这里先记下你的新年 Flag，也可以前往公开留言墙，把话写给所有看到页面的 612 班同学。
+          </p>
+        </div>
+
+        <div class="ny-wish-layout">
+          <div class="ny-wish-list" id="ny-wish-list">
+            {
+              initialNewYearWishes.map((wish) => (
+                <article class="ny-wish-card">
+                  <div class="ny-wish-meta">
+                    <strong>{wish.author}</strong>
+                    <span>{wish.tag}</span>
+                  </div>
+                  <p>{wish.text}</p>
+                </article>
+              ))
+            }
+          </div>
+
+          <form class="ny-wish-form-card" id="ny-wish-form">
+            <h3>记下我的 2027 新年寄语</h3>
+            <p class="ny-wish-form-note">
+              提交后会保存在当前浏览器本地，方便你随时回来看；如果想让全班同学都看到，欢迎点下方去公开留言墙。
+            </p>
+            <div class="ny-field">
+              <label for="ny-wish-author">署名</label>
+              <input
+                id="ny-wish-author"
+                name="author"
+                type="text"
+                maxlength="24"
+                placeholder="例如：612 班老同学"
+                required
+              />
+            </div>
+            <div class="ny-field">
+              <label for="ny-wish-text">2027 想说的话或 Flag</label>
+              <textarea
+                id="ny-wish-text"
+                name="text"
+                maxlength="180"
+                placeholder="比如：2027 希望顺利上岸，过年回高平一起吃饭！"
+                required
+              ></textarea>
+            </div>
+            <div class="ny-form-actions">
+              <button class="ny-btn ny-btn-primary" type="submit">贴到心愿板</button>
+              <a class="ny-btn ny-btn-ghost" href="/messages/">去公开留言墙</a>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <footer class="ny-footer">
+        <div class="ny-footer-links">
+          <a href="/">回到首页</a>
+          <a href="/timeline/">三年时间线</a>
+          <a href="/gallery/">照片墙</a>
+          <a href="/people/">如今的我们</a>
+          <a href="/anniversary/">毕业周年专题</a>
+        </div>
+        <p>{site.name} · 2027 新年专题 · 愿我们在新的一年依然热烈、自由、常联系</p>
+      </footer>
+    </main>
+
+    <script define:vars={{ newYearFortunes }}>
+      const fortunes = newYearFortunes;
+      let currentFortuneIndex = 0;
+
+      const countdownCard = document.querySelector(".ny-countdown-card");
+      const targetIso = countdownCard?.getAttribute("data-target-iso") || "2027-01-01T00:00:00+08:00";
+      const gradDate = countdownCard?.getAttribute("data-grad-date") || "2024-06-08";
+
+      const titleEl = document.getElementById("ny-countdown-title");
+      const pillEl = document.getElementById("ny-countdown-pill");
+      const daysEl = document.getElementById("ny-days");
+      const hoursEl = document.getElementById("ny-hours");
+      const minutesEl = document.getElementById("ny-minutes");
+      const secondsEl = document.getElementById("ny-seconds");
+      const gradDaysEl = document.getElementById("ny-grad-days");
+
+      const pad = (value) => String(value).padStart(2, "0");
+
+      const updateCountdown = () => {
+        const targetMs = Date.parse(targetIso);
+        const nowMs = Date.now();
+        const diffMs = targetMs - nowMs;
+
+        if (diffMs > 0) {
+          const totalSeconds = Math.floor(diffMs / 1000);
+          const days = Math.floor(totalSeconds / 86400);
+          const hours = Math.floor((totalSeconds % 86400) / 3600);
+          const minutes = Math.floor((totalSeconds % 3600) / 60);
+          const seconds = totalSeconds % 60;
+
+          if (daysEl) daysEl.textContent = String(days);
+          if (hoursEl) hoursEl.textContent = pad(hours);
+          if (minutesEl) minutesEl.textContent = pad(minutes);
+          if (secondsEl) secondsEl.textContent = pad(seconds);
+        } else {
+          const elapsedSeconds = Math.floor(Math.abs(diffMs) / 1000);
+          const days = Math.floor(elapsedSeconds / 86400) + 1;
+          const hours = Math.floor((elapsedSeconds % 86400) / 3600);
+          const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+          const seconds = elapsedSeconds % 60;
+
+          if (titleEl) titleEl.textContent = "2027 新年已抵达";
+          if (pillEl) pillEl.textContent = "新年快乐 · 第 " + days + " 天";
+          if (daysEl) daysEl.textContent = String(days);
+          if (hoursEl) hoursEl.textContent = pad(hours);
+          if (minutesEl) minutesEl.textContent = pad(minutes);
+          if (secondsEl) secondsEl.textContent = pad(seconds);
+        }
+
+        if (gradDaysEl) {
+          const [y, m, d] = gradDate.split("-").map(Number);
+          const startUtc = Date.UTC(y, m - 1, d);
+          const parts = new Intl.DateTimeFormat("zh-CN", {
+            timeZone: "Asia/Shanghai",
+            year: "numeric",
+            month: "numeric",
+            day: "numeric"
+          }).formatToParts(new Date());
+          const map = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+          const todayUtc = Date.UTC(Number(map.year), Number(map.month) - 1, Number(map.day));
+          gradDaysEl.textContent = String(Math.max(0, Math.floor((todayUtc - startUtc) / 86400000)));
+        }
+      };
+
+      updateCountdown();
+      window.setInterval(updateCountdown, 1000);
+
+      // Interactive Fortune Drawer
+      const drawBtn = document.getElementById("ny-draw-fortune");
+      const copyBtn = document.getElementById("ny-copy-fortune");
+      const statusEl = document.getElementById("ny-fortune-status");
+      const rankEl = document.getElementById("ny-fortune-rank");
+      const keywordEl = document.getElementById("ny-fortune-keyword");
+      const fortuneTitleEl = document.getElementById("ny-fortune-title");
+      const verseEl = document.getElementById("ny-fortune-verse");
+      const echoEl = document.getElementById("ny-fortune-echo");
+
+      const renderFortune = (index) => {
+        const item = fortunes[index];
+        if (!item) return;
+        if (rankEl) rankEl.textContent = item.rank;
+        if (keywordEl) keywordEl.textContent = item.keyword;
+        if (fortuneTitleEl) fortuneTitleEl.textContent = item.title;
+        if (verseEl) verseEl.textContent = item.verse;
+        if (echoEl) echoEl.textContent = item.classEcho;
+      };
+
+      drawBtn?.addEventListener("click", () => {
+        if (fortunes.length <= 1) return;
+        let nextIndex = currentFortuneIndex;
+        while (nextIndex === currentFortuneIndex) {
+          nextIndex = Math.floor(Math.random() * fortunes.length);
+        }
+        currentFortuneIndex = nextIndex;
+        renderFortune(currentFortuneIndex);
+        if (statusEl) {
+          statusEl.textContent = "已为你抽出「" + fortunes[currentFortuneIndex].keyword + "」签。";
+        }
+      });
+
+      copyBtn?.addEventListener("click", async () => {
+        const text = fortunes[currentFortuneIndex]?.blessing || "";
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          if (statusEl) statusEl.textContent = "已复制祝福语，快去发给同学们吧！";
+        } catch {
+          if (statusEl) statusEl.textContent = "祝福语：" + text;
+        }
+      });
+
+      // Local Wish Wall
+      const storageKey = "class612_ny2027_wishes";
+      const wishListEl = document.getElementById("ny-wish-list");
+      const wishFormEl = document.getElementById("ny-wish-form");
+
+      const appendWishCard = (author, tag, text) => {
+        if (!wishListEl) return;
+        const article = document.createElement("article");
+        article.className = "ny-wish-card";
+
+        const meta = document.createElement("div");
+        meta.className = "ny-wish-meta";
+
+        const strong = document.createElement("strong");
+        strong.textContent = author;
+
+        const span = document.createElement("span");
+        span.textContent = tag;
+
+        const body = document.createElement("p");
+        body.textContent = text;
+
+        meta.append(strong, span);
+        article.append(meta, body);
+        wishListEl.prepend(article);
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        if (Array.isArray(saved)) {
+          saved.forEach((item) => {
+            if (item && typeof item.author === "string" && typeof item.text === "string") {
+              appendWishCard(item.author, "我的 2027", item.text);
+            }
+          });
+        }
+      } catch {
+        // Ignore malformed localStorage data
+      }
+
+      wishFormEl?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(wishFormEl);
+        const author = String(formData.get("author") || "").trim();
+        const text = String(formData.get("text") || "").trim();
+        if (!author || !text) return;
+
+        appendWishCard(author, "我的 2027", text);
+        try {
+          const existing = JSON.parse(localStorage.getItem(storageKey) || "[]");
+          const next = Array.isArray(existing) ? existing : [];
+          next.push({ author, text });
+          localStorage.setItem(storageKey, JSON.stringify(next.slice(-20)));
+        } catch {
+          // Ignore storage quota errors
+        }
+        wishFormEl.reset();
+      });
+    </script>
+  </body>
+</html>

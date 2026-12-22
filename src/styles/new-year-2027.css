@@ -1,0 +1,680 @@
+:root {
+  --ny-bg: #130b10;
+  --ny-surface: #1e1118;
+  --ny-paper: #fbf4e9;
+  --ny-paper-ink: #241517;
+  --ny-crimson: #c8322b;
+  --ny-crimson-deep: #8f1d19;
+  --ny-gold: #e7c06f;
+  --ny-gold-soft: #f5dfb0;
+  --ny-ink: #fff8ee;
+  --ny-muted: rgba(255, 248, 238, 0.72);
+  --ny-line: rgba(231, 192, 111, 0.24);
+  font-family:
+    "ClassMemoryCipher",
+    "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui,
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--ny-ink);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(200, 50, 43, 0.24), transparent 34%),
+    radial-gradient(circle at 88% 18%, rgba(231, 192, 111, 0.16), transparent 32%),
+    var(--ny-bg);
+  line-height: 1.65;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+.ny-page {
+  overflow-x: hidden;
+}
+
+/* Hero */
+.ny-hero {
+  position: relative;
+  min-height: 92vh;
+  display: grid;
+  align-content: space-between;
+  gap: 36px;
+  padding: 24px clamp(18px, 5vw, 72px) 56px;
+  isolation: isolate;
+}
+
+.ny-hero-bg,
+.ny-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.ny-hero-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.36;
+  filter: saturate(1.08) contrast(1.06);
+}
+
+.ny-hero-shade {
+  z-index: -1;
+  background:
+    radial-gradient(circle at 75% 24%, rgba(231, 192, 111, 0.2), transparent 42%),
+    linear-gradient(
+      180deg,
+      rgba(19, 11, 16, 0.72) 0%,
+      rgba(19, 11, 16, 0.56) 45%,
+      rgba(19, 11, 16, 0.96) 100%
+    );
+}
+
+.ny-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ny-line);
+}
+
+.ny-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ny-gold-soft);
+}
+
+.ny-home-badge {
+  display: inline-grid;
+  place-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--ny-gold);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ny-gold);
+}
+
+.ny-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 14px;
+  color: var(--ny-muted);
+}
+
+.ny-nav-links a:hover {
+  color: var(--ny-gold-soft);
+}
+
+.ny-hero-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.9fr);
+  gap: 32px;
+  align-items: end;
+}
+
+.ny-eyebrow {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ny-gold);
+}
+
+.ny-hero h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 5.2vw, 4rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--ny-ink);
+}
+
+.ny-hero-copy {
+  margin: 18px 0 0;
+  max-width: 60ch;
+  font-size: clamp(1rem, 1.6vw, 1.12rem);
+  color: var(--ny-muted);
+}
+
+.ny-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.ny-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.ny-btn:hover {
+  transform: translateY(-1px);
+}
+
+.ny-btn-primary {
+  background: linear-gradient(135deg, var(--ny-crimson), #df4b3a);
+  color: #fffaf2;
+  border-color: rgba(245, 223, 176, 0.35);
+}
+
+.ny-btn-primary:hover {
+  background: linear-gradient(135deg, #d73a32, #ea5a48);
+}
+
+.ny-btn-ghost {
+  background: rgba(255, 248, 238, 0.06);
+  color: var(--ny-gold-soft);
+  border-color: var(--ny-line);
+}
+
+.ny-btn-ghost:hover {
+  background: rgba(231, 192, 111, 0.14);
+  border-color: var(--ny-gold);
+}
+
+/* Countdown Card */
+.ny-countdown-card {
+  padding: 24px;
+  border: 1px solid var(--ny-line);
+  border-radius: 18px;
+  background:
+    linear-gradient(160deg, rgba(200, 50, 43, 0.22), rgba(30, 17, 24, 0.92));
+  backdrop-filter: blur(10px);
+}
+
+.ny-countdown-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ny-countdown-head strong {
+  font-size: 15px;
+  color: var(--ny-gold-soft);
+}
+
+.ny-countdown-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(231, 192, 111, 0.16);
+  color: var(--ny-gold);
+  border: 1px solid rgba(231, 192, 111, 0.3);
+}
+
+.ny-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.ny-time-box {
+  padding: 14px 8px;
+  text-align: center;
+  border-radius: 12px;
+  background: rgba(19, 11, 16, 0.72);
+  border: 1px solid rgba(255, 248, 238, 0.08);
+}
+
+.ny-time-box strong {
+  display: block;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ny-gold-soft);
+}
+
+.ny-time-box span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ny-muted);
+}
+
+.ny-countdown-foot {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 248, 238, 0.1);
+  font-size: 13px;
+  color: var(--ny-muted);
+}
+
+.ny-countdown-foot strong {
+  color: var(--ny-gold);
+}
+
+/* Ticker */
+.ny-ticker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 28px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--ny-line);
+  border-bottom: 1px solid var(--ny-line);
+  background: rgba(200, 50, 43, 0.14);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ny-gold-soft);
+}
+
+/* Sections */
+.ny-section {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 72px clamp(18px, 5vw, 40px);
+}
+
+.ny-section-head {
+  max-width: 680px;
+  margin-bottom: 36px;
+}
+
+.ny-section-head h2 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  line-height: 1.2;
+}
+
+.ny-section-head p:last-child {
+  margin: 12px 0 0;
+  color: var(--ny-muted);
+}
+
+/* Fortune Drawer */
+.ny-fortune-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 28px;
+  padding: 28px;
+  border-radius: 20px;
+  border: 1px solid var(--ny-line);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(231, 192, 111, 0.12), transparent 46%),
+    var(--ny-surface);
+}
+
+.ny-fortune-intro h3 {
+  margin: 0 0 10px;
+  font-size: 1.4rem;
+  color: var(--ny-gold-soft);
+}
+
+.ny-fortune-intro p {
+  margin: 0 0 22px;
+  color: var(--ny-muted);
+}
+
+.ny-fortune-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ny-fortune-status {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--ny-gold);
+  min-height: 20px;
+}
+
+.ny-fortune-card {
+  position: relative;
+  padding: 28px;
+  border-radius: 16px;
+  background: var(--ny-paper);
+  color: var(--ny-paper-ink);
+  border: 2px solid var(--ny-gold);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.ny-fortune-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed rgba(36, 21, 23, 0.22);
+}
+
+.ny-fortune-rank {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ny-crimson-deep);
+}
+
+.ny-fortune-keyword {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--ny-crimson);
+  color: #fff8ee;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ny-fortune-card h4 {
+  margin: 18px 0 10px;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  color: var(--ny-crimson-deep);
+}
+
+.ny-fortune-verse {
+  margin: 0;
+  font-size: 1rem;
+  color: #3a2325;
+}
+
+.ny-fortune-echo {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--ny-crimson);
+  background: rgba(200, 50, 43, 0.07);
+  font-size: 13.5px;
+  color: #4f2c2e;
+}
+
+/* Milestones */
+.ny-milestone-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ny-milestone-card {
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid var(--ny-line);
+  background: var(--ny-surface);
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.ny-milestone-card:hover {
+  border-color: var(--ny-gold);
+  transform: translateY(-2px);
+}
+
+.ny-milestone-year {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ny-gold);
+  letter-spacing: 0.06em;
+}
+
+.ny-milestone-label {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ny-muted);
+}
+
+.ny-milestone-card h3 {
+  margin: 12px 0 8px;
+  font-size: 1.12rem;
+  line-height: 1.35;
+}
+
+.ny-milestone-card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ny-muted);
+}
+
+.ny-milestone-link {
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ny-gold-soft);
+}
+
+/* Gallery */
+.ny-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ny-photo-item {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--ny-line);
+  background: var(--ny-surface);
+}
+
+.ny-photo-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.ny-photo-item figcaption {
+  padding: 14px 16px;
+}
+
+.ny-photo-item strong {
+  display: block;
+  font-size: 15px;
+  color: var(--ny-gold-soft);
+}
+
+.ny-photo-item span {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ny-muted);
+}
+
+/* Wishes */
+.ny-wish-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.ny-wish-list {
+  display: grid;
+  gap: 14px;
+}
+
+.ny-wish-card {
+  padding: 20px 22px;
+  border-radius: 14px;
+  border: 1px solid var(--ny-line);
+  background: var(--ny-surface);
+}
+
+.ny-wish-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.ny-wish-meta strong {
+  color: var(--ny-gold-soft);
+  font-size: 14px;
+}
+
+.ny-wish-meta span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(200, 50, 43, 0.2);
+  color: var(--ny-gold);
+}
+
+.ny-wish-card p {
+  margin: 0;
+  color: var(--ny-ink);
+  font-size: 14.5px;
+}
+
+.ny-wish-form-card {
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--ny-paper);
+  color: var(--ny-paper-ink);
+}
+
+.ny-wish-form-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+  color: var(--ny-crimson-deep);
+}
+
+.ny-wish-form-note {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #5d3b3d;
+}
+
+.ny-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.ny-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #3a2325;
+}
+
+.ny-field input,
+.ny-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(36, 21, 23, 0.22);
+  background: #fffdf9;
+  color: var(--ny-paper-ink);
+}
+
+.ny-field textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.ny-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.ny-form-actions .ny-btn-ghost {
+  color: var(--ny-crimson-deep);
+  border-color: rgba(143, 29, 25, 0.28);
+  background: rgba(200, 50, 43, 0.06);
+}
+
+/* Footer */
+.ny-footer {
+  padding: 40px clamp(18px, 5vw, 40px) 56px;
+  border-top: 1px solid var(--ny-line);
+  text-align: center;
+  color: var(--ny-muted);
+  font-size: 14px;
+}
+
+.ny-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 14px;
+  color: var(--ny-gold-soft);
+}
+
+@media (max-width: 960px) {
+  .ny-hero-main,
+  .ny-fortune-shell,
+  .ny-wish-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ny-milestone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ny-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ny-countdown-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ny-milestone-grid,
+  .ny-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ny-fortune-shell,
+  .ny-fortune-card,
+  .ny-wish-form-card {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ny-btn,
+  .ny-milestone-card {
+    transition: none;
+  }
+}

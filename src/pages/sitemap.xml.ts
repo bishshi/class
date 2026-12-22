@@ -14,7 +14,8 @@ const staticRoutes = [
   "/map/",
   "/exam/",
   "/messages/",
-  "/anniversary/"
+  "/anniversary/",
+  "/new-year-2027/"
 ];
 
 const escapeXml = (value: string) =>
