@@ -168,14 +168,26 @@ const buildTime = new Intl.DateTimeFormat("zh-CN", {
         });
       }
     </script>
-    <script is:inline>
-      if ("serviceWorker" in navigator && window.isSecureContext) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((error) => {
-            console.warn("Service Worker 注册失败", error);
-          });
-        });
-      }
-    </script>
+    {
+      !import.meta.env.DEV ? (
+        <script is:inline>
+          if ("serviceWorker" in navigator && window.isSecureContext) {
+            window.addEventListener("load", () => {
+              navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((error) => {
+                console.warn("Service Worker 注册失败", error);
+              });
+            });
+          }
+        </script>
+      ) : (
+        <script is:inline>
+          if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.getRegistrations().then((registrations) => {
+              registrations.forEach((registration) => registration.unregister());
+            });
+          }
+        </script>
+      )
+    }
   </body>
 </html>
