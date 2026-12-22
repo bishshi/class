@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 const distRoot = path.join(projectRoot, "dist");
 const serviceWorkerPath = path.join(distRoot, "sw.js");
-const precacheExtensions = new Set([".html", ".css", ".js", ".webmanifest", ".woff2"]);
+const precacheExtensions = new Set([".css", ".js", ".webmanifest"]);
+const precachePages = new Set(["index.html", "offline/index.html"]);
 const precacheAssets = new Set([
   "assets/campus-hero.png",
   "icons/apple-touch-icon.png",
@@ -59,7 +60,7 @@ const precacheFiles = allFiles
   .filter(
     ({ relativePath }) =>
       relativePath !== "sw.js" &&
-      (precacheExtensions.has(path.extname(relativePath)) || precacheAssets.has(relativePath))
+      (precachePages.has(relativePath) || precacheExtensions.has(path.extname(relativePath)) || precacheAssets.has(relativePath))
   )
   .sort((left, right) => left.relativePath.localeCompare(right.relativePath));
 

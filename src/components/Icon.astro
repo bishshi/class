@@ -1,0 +1,155 @@
+---
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+
+const icons: Record<string, { viewBox: string; paths: string[] }> = {
+  house: {
+    viewBox: "0 0 24 24",
+    paths: ["M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"]
+  },
+  timeline: {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M6 5h12M6 12h12M6 19h12",
+      "M3 5h.01M3 12h.01M3 19h.01"
+    ]
+  },
+  images: {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z",
+      "m4 16 4.5-4.5a2 2 0 0 1 2.8 0L16 16",
+      "m14 14 1.5-1.5a2 2 0 0 1 2.8 0L20 14",
+      "M9 9h.01"
+    ]
+  },
+  "book-open": {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z",
+      "M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"
+    ]
+  },
+  "user-group": {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+      "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",
+      "M22 21v-2a4 4 0 0 0-3-3.87",
+      "M16 3.13a4 4 0 0 1 0 7.75"
+    ]
+  },
+  "map-location-dot": {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z",
+      "M12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4"
+    ]
+  },
+  "file-pen": {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z",
+      "M14 2v6h6",
+      "M9 15h6M9 11h3"
+    ]
+  },
+  comments: {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+    ]
+  },
+  "magnifying-glass": {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16",
+      "m21 21-4.35-4.35"
+    ]
+  },
+  shuffle: {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M16 3h5v5",
+      "M4 20 21 3",
+      "M21 16v5h-5",
+      "M15 15l6 6",
+      "M4 4l5 5"
+    ]
+  },
+  xmark: {
+    viewBox: "0 0 24 24",
+    paths: ["M18 6 6 18", "m6 6 12 12"]
+  },
+  "arrow-right": {
+    viewBox: "0 0 24 24",
+    paths: ["M5 12h14", "m13 6 6 6-6 6"]
+  },
+  envelope: {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2",
+      "m22 7-10 6L2 7"
+    ]
+  },
+  github: {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4",
+      "M9 18c-4.51 2-5-2-7-2"
+    ]
+  },
+  weixin: {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M9.5 4C5.36 4 2 6.82 2 10.3c0 2 1.1 3.78 2.83 4.94L4.1 17.5l2.58-1.3c.88.26 1.84.4 2.82.4.35 0 .7-.02 1.04-.06A5.6 5.6 0 0 1 10 14.5c0-3.04 2.91-5.5 6.5-5.5.36 0 .71.03 1.06.08C16.86 6.13 13.52 4 9.5 4z",
+      "M16.5 10.5c-3.04 0-5.5 2.02-5.5 4.5s2.46 4.5 5.5 4.5c.72 0 1.41-.11 2.05-.32l2.05 1.04-.56-1.78c1.2-.85 1.96-2.08 1.96-3.44 0-2.48-2.46-4.5-5.5-4.5z"
+    ]
+  },
+  "shield-halved": {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5z",
+      "M12 2v20"
+    ]
+  },
+  "location-dot": {
+    viewBox: "0 0 24 24",
+    paths: [
+      "M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z",
+      "M12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4"
+    ]
+  }
+};
+
+const icon = icons[name] ?? icons["arrow-right"];
+---
+
+<svg
+  class:list={["icon", className]}
+  viewBox={icon.viewBox}
+  width="1em"
+  height="1em"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {icon.paths.map((d) => <path d={d} />)}
+</svg>
+
+<style is:global>
+  .icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.14em;
+    flex-shrink: 0;
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
 import { people, peopleIntro } from "../data/people";
 import { site } from "../data/site";
 ---
@@ -12,7 +13,7 @@ import { site } from "../data/site";
         <p class="eyebrow">Classmates</p>
         <h1>{peopleIntro.title}</h1>
         <p>{peopleIntro.text}</p>
-        <a class="hero-inline-link" href="/map/"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> 查看班级地图</a>
+        <a class="hero-inline-link" href="/map/"><Icon name="map-location-dot" /> 查看班级地图</a>
       </div>
     </section>
 
@@ -41,7 +42,8 @@ import { site } from "../data/site";
           {
             people.map((person) => (
               <a class="person person-link" href={`/people/${person.slug}/`}>
-                <div class="person-photo" style={person.photo ? `--person-photo: url("${person.photo}")` : ""}>
+                <div class="person-photo">
+                  {person.photo && <img class="card-bg-img" src={person.photo} alt="" loading="lazy" decoding="async" />}
                   <span>{person.initial}</span>
                 </div>
                 <div class="person-body">

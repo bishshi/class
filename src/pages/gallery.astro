@@ -23,8 +23,8 @@ import { site } from "../data/site";
               <a
                 class="photo-card topic-card"
                 href={`/gallery/${topic.slug}/`}
-                style={topic.cover ? `--photo-image: url("${topic.cover}")` : ""}
               >
+                {topic.cover && <img class="card-bg-img" src={topic.cover} alt="" loading="lazy" decoding="async" />}
                 <div>
                   <strong>{topic.title}</strong>
                   <span>{topic.text}</span>

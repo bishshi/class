@@ -18,6 +18,18 @@ const { topic } = Astro.props;
   description={topic.text}
   image={topic.cover || site.heroImage}
 >
+  <Fragment slot="head">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css"
+    />
+    <script
+      is:inline
+      defer
+      src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"
+    ></script>
+  </Fragment>
   <main class="page-main">
     <section class="page-hero">
       <div class="section-inner">
@@ -68,4 +80,13 @@ const { topic } = Astro.props;
       </div>
     </section>
   </main>
+
+  <script is:inline>
+    window.addEventListener("DOMContentLoaded", () => {
+      window.Fancybox?.bind("[data-fancybox]", {
+        animated: true,
+        dragToClose: true
+      });
+    });
+  </script>
 </BaseLayout>

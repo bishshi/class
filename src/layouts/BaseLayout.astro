@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import packageJson from "../../package.json";
+import Icon from "../components/Icon.astro";
 import SeoHead from "../components/SeoHead.astro";
 import { contactLinks, navItems, site } from "../data/site";
 
@@ -36,7 +37,7 @@ const buildTime = new Intl.DateTimeFormat("zh-CN", {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <SeoHead {title} {description} {image} {noindex} />
-    <meta name="theme-color" content="#3f7fd6" />
+    <meta name="theme-color" content="#156b70" />
     <meta name="application-name" content={site.className} />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -45,14 +46,9 @@ const buildTime = new Intl.DateTimeFormat("zh-CN", {
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/pwa-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-    />
+    <link rel="preconnect" href="https://umami.biss.click" crossorigin />
+    <link rel="dns-prefetch" href="https://pic.biss.click" />
+    <slot name="head" />
     <script
       is:inline
       defer
@@ -89,7 +85,7 @@ const buildTime = new Intl.DateTimeFormat("zh-CN", {
               aria-label={item.iconOnly ? item.label : undefined}
               title={item.iconOnly ? item.label : undefined}
             >
-              <i class:list={[item.icon, "nav-item-icon"]} aria-hidden="true"></i>
+              <Icon name={item.icon} class="nav-item-icon" />
               {item.iconOnly ? <span class="sr-only">{item.label}</span> : <span>{item.label}</span>}
             </a>
           ))
@@ -113,7 +109,7 @@ const buildTime = new Intl.DateTimeFormat("zh-CN", {
               target={item.href.startsWith("http") ? "_blank" : undefined}
               rel={item.href.startsWith("http") ? "noreferrer" : undefined}
             >
-              <i class={item.icon} aria-hidden="true"></i>
+              <Icon name={item.icon} />
               <span>{item.label}</span>
               {
                 item.qrImage && (
@@ -171,16 +167,6 @@ const buildTime = new Intl.DateTimeFormat("zh-CN", {
           }
         });
       }
-    </script>
-    <script
-      is:inline
-      src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"
-    ></script>
-    <script is:inline>
-      window.Fancybox?.bind("[data-fancybox]", {
-        animated: true,
-        dragToClose: true
-      });
     </script>
     <script is:inline>
       if ("serviceWorker" in navigator && window.isSecureContext) {

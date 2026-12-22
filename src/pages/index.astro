@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
 import OnThisDay from "../components/OnThisDay.astro";
 import RandomMemory from "../components/RandomMemory.astro";
 import { galleryIntro, photoTopics } from "../data/photos";
@@ -61,7 +62,7 @@ const heroRestTail = heroRest.slice(4);
     {
       stats.map((item) => (
         <div class="stat">
-          <strong>{item.value}</strong>
+          <strong data-days-since={item.daysSinceDate}>{item.value}</strong>
           <span>{item.label}</span>
         </div>
       ))
@@ -119,8 +120,9 @@ const heroRestTail = heroRest.slice(4);
               <a
                 class="photo-card topic-card"
                 href={`/gallery/${topic.slug}/`}
-                style={topic.cover ? `--photo-image: url("${topic.cover}")` : ""}
+                
               >
+                {topic.cover && <img class="card-bg-img" src={topic.cover} alt="" loading="lazy" decoding="async" />}
                 <div>
                   <strong>{topic.title}</strong>
                   <span>{topic.text}</span>
@@ -145,7 +147,8 @@ const heroRestTail = heroRest.slice(4);
           {
             previewPeople.map((person) => (
               <a class="person person-link" href={`/people/${person.slug}/`}>
-                <div class="person-photo" style={person.photo ? `--person-photo: url("${person.photo}")` : ""}>
+                <div class="person-photo">
+                  {person.photo && <img class="card-bg-img" src={person.photo} alt="" loading="lazy" decoding="async" />}
                   <span>{person.initial}</span>
                 </div>
                 <div class="person-body">
@@ -196,7 +199,7 @@ const heroRestTail = heroRest.slice(4);
                   <time datetime={article.date}>{article.displayDate}</time>
                   <h3>{article.title}</h3>
                   <p>{article.excerpt}</p>
-                  <span class="read-more">站内阅读 <i class="fa-solid fa-arrow-right"></i></span>
+                  <span class="read-more">站内阅读 <Icon name="arrow-right" /></span>
                 </div>
               </a>
             ))
@@ -244,4 +247,22 @@ const heroRestTail = heroRest.slice(4);
       </div>
     </section>
   </main>
+  <script>
+    const daysEl = document.querySelector<HTMLElement>("[data-days-since]");
+    const startDate = daysEl?.dataset.daysSince;
+    if (daysEl && startDate) {
+      const [y, m, d] = startDate.split("-").map(Number);
+      const startUtc = Date.UTC(y, m - 1, d);
+      const parts = new Intl.DateTimeFormat("zh-CN", {
+        timeZone: "Asia/Shanghai",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric"
+      }).formatToParts(new Date());
+      const map = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+      const todayUtc = Date.UTC(Number(map.year), Number(map.month) - 1, Number(map.day));
+      const days = Math.max(0, Math.floor((todayUtc - startUtc) / 86400000));
+      daysEl.textContent = String(days);
+    }
+  </script>
 </BaseLayout>

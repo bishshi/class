@@ -18,31 +18,31 @@ export const contactLinks = [
   {
     label: "邮箱",
     href: "mailto:class@biss.click",
-    icon: "fa-solid fa-envelope"
+    icon: "envelope"
   },
   {
     label: "GitHub",
     href: "https://github.com/bishshi/class",
-    icon: "fa-brands fa-github"
+    icon: "github"
   },
   {
     label: "微信公众号",
     href: "https://pic.biss.click/image/44a5e576-5cf3-4752-bae2-70d74619324f.webp",
-    icon: "fa-brands fa-weixin",
+    icon: "weixin",
     qrImage: "https://pic.biss.click/image/44a5e576-5cf3-4752-bae2-70d74619324f.webp"
   }
 ];
 
 export const navItems = [
-  { label: "首页", href: "/", icon: "fa-solid fa-house" },
-  { label: "三年时间线", href: "/timeline/", icon: "fa-solid fa-timeline" },
-  { label: "照片墙", href: "/gallery/", icon: "fa-solid fa-images" },
-  { label: "青春刊物", href: "/articles/", icon: "fa-solid fa-book-open" },
-  { label: "如今的我们", href: "/people/", icon: "fa-solid fa-user-group" },
-  { label: "班级地图", href: "/map/", icon: "fa-solid fa-map-location-dot" },
-  { label: "综合试卷", href: "/exam/", icon: "fa-solid fa-file-pen" },
-  { label: "留言墙", href: "/messages/", icon: "fa-solid fa-comments" },
-  { label: "搜索", href: "/search/", icon: "fa-solid fa-magnifying-glass", iconOnly: true }
+  { label: "首页", href: "/", icon: "house" },
+  { label: "三年时间线", href: "/timeline/", icon: "timeline" },
+  { label: "照片墙", href: "/gallery/", icon: "images" },
+  { label: "青春刊物", href: "/articles/", icon: "book-open" },
+  { label: "如今的我们", href: "/people/", icon: "user-group" },
+  { label: "班级地图", href: "/map/", icon: "map-location-dot" },
+  { label: "综合试卷", href: "/exam/", icon: "file-pen" },
+  { label: "留言墙", href: "/messages/", icon: "comments" },
+  { label: "搜索", href: "/search/", icon: "magnifying-glass", iconOnly: true }
 ];
 
 const leavingCampusDate = "2024-06-08";
@@ -59,6 +59,6 @@ const getDaysSince = (date: string) => {
 
 export const stats = [
   { value: "1095+", label: "一起经过的高中日子" },
-  { value: String(getDaysSince(leavingCampusDate)), label: "离开校园后的日子" },
+  { value: String(getDaysSince(leavingCampusDate)), label: "离开校园后的日子", daysSinceDate: leavingCampusDate },
   { value: "∞", label: "还会被想起的瞬间" }
 ];

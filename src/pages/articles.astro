@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
 import { articleCategories, articles } from "../data/articles";
 
 const categoryCounts = Object.fromEntries(
@@ -25,7 +26,7 @@ const categoryCounts = Object.fromEntries(
       <div class="section-inner">
         <div class="archive-tools" aria-label="文章筛选工具">
           <label class="article-search">
-            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <Icon name="magnifying-glass" />
             <span class="sr-only">搜索文章</span>
             <input id="article-search" type="search" placeholder="搜索标题或摘要…" autocomplete="off" />
           </label>
@@ -39,7 +40,7 @@ const categoryCounts = Object.fromEntries(
           </div>
         </div>
 
-        <p class="archive-status" aria-live="polite">正在展示 <strong>{articles.length}</strong> 篇文章</p>
+        <p class="archive-status" aria-live="polite">正在展示 <strong id="archive-count">{articles.length}</strong> 篇文章</p>
 
         <div class="article-list" id="article-list">
           {
@@ -50,10 +51,8 @@ const categoryCounts = Object.fromEntries(
                 data-category={article.category}
                 data-search={`${article.title} ${article.excerpt}`.toLocaleLowerCase("zh-CN")}
               >
-                <div
-                  class="archive-cover"
-                  style={article.cover ? `--article-cover: url("${article.cover}")` : ""}
-                >
+                <div class="archive-cover">
+                  {article.cover && <img class="card-bg-img" src={article.cover} alt="" loading="lazy" decoding="async" />}
                   {!article.cover && <span>{String(index + 1).padStart(3, "0")}</span>}
                 </div>
                 <div class="archive-copy">
@@ -63,7 +62,7 @@ const categoryCounts = Object.fromEntries(
                   </div>
                   <h2>{article.title}</h2>
                   <p>{article.excerpt}</p>
-                  <span class="archive-read">站内阅读 <i class="fa-solid fa-arrow-right"></i></span>
+                  <span class="archive-read">站内阅读 <Icon name="arrow-right" /></span>
                 </div>
               </a>
             ))
@@ -82,11 +81,30 @@ const categoryCounts = Object.fromEntries(
     const searchInput = document.querySelector<HTMLInputElement>("#article-search");
     const filterButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-category]")];
     const cards = [...document.querySelectorAll<HTMLElement>(".archive-card")];
-    const status = document.querySelector<HTMLElement>(".archive-status");
+    const statusCount = document.querySelector<HTMLElement>("#archive-count");
     const empty = document.querySelector<HTMLElement>(".archive-empty");
-    let activeCategory = "全部";
+    const params = new URLSearchParams(window.location.search);
+    const initialCategory = params.get("category") ?? "全部";
+    let activeCategory = filterButtons.some((btn) => btn.dataset.category === initialCategory)
+      ? initialCategory
+      : "全部";
 
-    const updateResults = () => {
+    if (searchInput && params.has("q")) {
+      searchInput.value = params.get("q") ?? "";
+    }
+
+    filterButtons.forEach((item) => item.classList.toggle("is-active", item.dataset.category === activeCategory));
+
+    const syncUrl = (query: string) => {
+      const next = new URLSearchParams();
+      if (activeCategory !== "全部") next.set("category", activeCategory);
+      if (query) next.set("q", query);
+      const search = next.toString();
+      const targetUrl = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
+      window.history.replaceState(null, "", targetUrl);
+    };
+
+    const updateResults = (shouldSyncUrl = true) => {
       const query = searchInput?.value.trim().toLocaleLowerCase("zh-CN") ?? "";
       let visibleCount = 0;
 
@@ -98,8 +116,9 @@ const categoryCounts = Object.fromEntries(
         if (isVisible) visibleCount += 1;
       });
 
-      if (status) status.innerHTML = `正在展示 <strong>${visibleCount}</strong> 篇文章`;
+      if (statusCount) statusCount.textContent = String(visibleCount);
       if (empty) empty.hidden = visibleCount !== 0;
+      if (shouldSyncUrl) syncUrl(searchInput?.value.trim() ?? "");
     };
 
     filterButtons.forEach((button) => {
@@ -110,6 +129,7 @@ const categoryCounts = Object.fromEntries(
       });
     });
 
-    searchInput?.addEventListener("input", updateResults);
+    searchInput?.addEventListener("input", () => updateResults());
+    updateResults(false);
   </script>
 </BaseLayout>

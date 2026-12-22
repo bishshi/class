@@ -5331,3 +5331,58 @@ textarea:focus-visible {
     min-height: 44px;
   }
 }
+
+/* Lazy-loaded card background images */
+.photo-card,
+.person-photo,
+.article-cover,
+.archive-cover {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.photo-card::before,
+.person-photo::before,
+.article-cover::before,
+.archive-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.photo-card::before {
+  background: linear-gradient(0deg, rgba(26, 35, 34, 0.76), rgba(26, 35, 34, 0.08));
+}
+
+.person-photo::before {
+  background: linear-gradient(0deg, rgba(31, 43, 42, 0.28), rgba(31, 43, 42, 0.04));
+}
+
+.article-cover::before,
+.archive-cover::before {
+  background: linear-gradient(0deg, rgba(20, 32, 29, 0.48), rgba(20, 32, 29, 0.06));
+}
+
+.photo-card > div,
+.person-photo > span,
+.article-cover > span,
+.archive-cover > span {
+  z-index: 2;
+}
+
+.photo-card > div,
+.person-photo > span {
+  position: relative;
+}

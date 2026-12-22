@@ -76,6 +76,20 @@ const cacheFirst = async (request) => {
   return cacheSuccessfulResponse(RUNTIME_CACHE, request, response);
 };
 
+const staleWhileRevalidate = async (request, event) => {
+  const cachedResponse = await caches.match(request, { ignoreSearch: true });
+  const networkPromise = fetch(request)
+    .then((response) => cacheSuccessfulResponse(RUNTIME_CACHE, request, response))
+    .catch(() => cachedResponse);
+
+  if (cachedResponse) {
+    event.waitUntil(networkPromise);
+    return cachedResponse;
+  }
+
+  return networkPromise;
+};
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
 
@@ -94,8 +108,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (request.destination === "image" || url.pathname === "/api/random-memory.json") {
+    event.respondWith(staleWhileRevalidate(request, event));
+    return;
+  }
+
   if (
-    ["style", "script", "font", "image"].includes(request.destination) ||
+    ["style", "script", "font"].includes(request.destination) ||
     url.pathname === "/manifest.webmanifest"
   ) {
     event.respondWith(cacheFirst(request));

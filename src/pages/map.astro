@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
 import { mapCities, mapStats } from "../data/class-map";
 import { site } from "../data/site";
 import atlas from "cn-atlas/cn-atlas.json";
@@ -92,7 +93,7 @@ const isDenseMap = displayCities.length > 12;
           <div><strong>{mapStats.cityCount}</strong><span>座城市</span></div>
           <div><strong>{mapStats.provinceCount}</strong><span>个省级地区</span></div>
           <div><strong>{mapStats.publicPeopleCount}</strong><span>位同学自愿公开</span></div>
-          <p><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 城市级展示 · 自愿公开 · 随时可撤回</p>
+          <p><Icon name="shield-halved" /> 城市级展示 · 自愿公开 · 随时可撤回</p>
         </div>
 
         <div class="class-map-shell">
@@ -171,14 +172,14 @@ const isDenseMap = displayCities.length > 12;
                       <strong>{person.name}</strong>
                       <small>{person.direction}</small>
                     </span>
-                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    <svg class="icon" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                   </a>
                 ))
               }
             </div>
 
             <div class="map-privacy-note">
-              <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+              <Icon name="location-dot" />
               <p><strong>关于位置</strong><span>不采集精确地址与实时定位。名单仅包含明确选择公开的同学。</span></p>
             </div>
           </aside>
@@ -216,7 +217,7 @@ const isDenseMap = displayCities.length > 12;
         <a class="map-person" href="/people/${encodeURIComponent(person.slug)}/">
           <span class="map-person-avatar"${person.photo ? ` style="--avatar-image: url(&quot;${escapeHtml(person.photo)}&quot;)"` : ""}>${escapeHtml(person.initial)}</span>
           <span><strong>${escapeHtml(person.name)}</strong><small>${escapeHtml(person.direction)}</small></span>
-          <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          <svg class="icon" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
         </a>
       `).join("");
 
