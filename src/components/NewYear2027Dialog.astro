@@ -1,0 +1,114 @@
+---
+import { newYear2027Meta } from "../data/new-year-2027";
+---
+
+<dialog
+  class="ny-dialog"
+  id="ny-2027-dialog"
+  aria-labelledby="ny-dialog-title"
+  data-target-iso={newYear2027Meta.targetIso}
+>
+  <div class="ny-dialog-card">
+    <button class="ny-dialog-close" type="button" aria-label="关闭新年弹窗" data-ny-close>
+      ×
+    </button>
+    <p class="ny-dialog-eyebrow">2027 NEW YEAR SPECIAL · 毕业后的第三个新年</p>
+    <h2 id="ny-dialog-title">岁序更新，612班依然热气腾腾</h2>
+    <p class="ny-dialog-copy">
+      高平一中 2024 届 612 班 2027 新年专题已上线。来看看跨年倒计时、抽一支 2027 班级上上签，或写下你的新年 Flag。
+    </p>
+    <p class="ny-dialog-countdown" id="ny-dialog-countdown">正在计算 2027 跨年倒计时…</p>
+    <div class="ny-dialog-actions">
+      <a class="ny-dialog-primary" href="/new-year-2027/" data-ny-enter>
+        进入 2027 新年专题
+      </a>
+      <button class="ny-dialog-secondary" type="button" data-ny-close>
+        今日不再弹出
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#ny-2027-dialog");
+  const countdownEl = document.querySelector<HTMLElement>("#ny-dialog-countdown");
+  const closeButtons = dialog?.querySelectorAll<HTMLElement>("[data-ny-close]");
+  const enterLink = dialog?.querySelector<HTMLElement>("[data-ny-enter]");
+  const storageKey = "class612_ny2027_dialog_dismissed_date";
+
+  const getShanghaiDateKey = () => {
+    const parts = new Intl.DateTimeFormat("zh-CN", {
+      timeZone: "Asia/Shanghai",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+    const map = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return `${map.year}-${map.month}-${map.day}`;
+  };
+
+  const updateDialogCountdown = () => {
+    if (!dialog || !countdownEl) return;
+    const targetIso = dialog.dataset.targetIso || "2027-01-01T00:00:00+08:00";
+    const diffMs = Date.parse(targetIso) - Date.now();
+
+    if (diffMs > 0) {
+      const totalHours = Math.floor(diffMs / 3600000);
+      const days = Math.floor(totalHours / 24);
+      const hours = totalHours % 24;
+      countdownEl.textContent = `距离 2027 年元旦还有 ${days} 天 ${hours} 小时`;
+    } else {
+      const days = Math.floor(Math.abs(diffMs) / 86400000) + 1;
+      countdownEl.textContent = `2027 新年快乐 · 新岁第 ${days} 天`;
+    }
+  };
+
+  const markDismissedToday = () => {
+    try {
+      localStorage.setItem(storageKey, getShanghaiDateKey());
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  if (dialog) {
+    updateDialogCountdown();
+
+    let dismissedDate = "";
+    try {
+      dismissedDate = localStorage.getItem(storageKey) || "";
+    } catch {
+      dismissedDate = "";
+    }
+
+    if (dismissedDate !== getShanghaiDateKey()) {
+      window.setTimeout(() => {
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+      }, 350);
+    }
+
+    closeButtons?.forEach((button) => {
+      button.addEventListener("click", () => {
+        markDismissedToday();
+        dialog.close();
+      });
+    });
+
+    enterLink?.addEventListener("click", () => {
+      markDismissedToday();
+    });
+
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) {
+        markDismissedToday();
+        dialog.close();
+      }
+    });
+
+    dialog.addEventListener("cancel", () => {
+      markDismissedToday();
+    });
+  }
+</script>

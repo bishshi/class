@@ -5453,3 +5453,121 @@ textarea:focus-visible {
   font-weight: 600;
   white-space: nowrap;
 }
+
+.ny-dialog {
+  width: min(500px, calc(100vw - 28px));
+  padding: 0;
+  border: 1px solid rgba(231, 192, 111, 0.48);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 92% 8%, rgba(231, 192, 111, 0.2), transparent 40%),
+    linear-gradient(155deg, #2b1116, #190d13 68%);
+  color: #fff8ee;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.ny-dialog::backdrop {
+  background: rgba(12, 7, 10, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.ny-dialog-card {
+  position: relative;
+  padding: 28px 26px 24px;
+}
+
+.ny-dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 248, 238, 0.2);
+  background: rgba(255, 248, 238, 0.06);
+  color: #fff8ee;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ny-dialog-close:hover {
+  border-color: #e7c06f;
+  color: #e7c06f;
+}
+
+.ny-dialog-eyebrow {
+  margin: 0 36px 10px 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #e7c06f;
+}
+
+.ny-dialog-card h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  line-height: 1.25;
+  color: #fff8ee;
+}
+
+.ny-dialog-copy {
+  margin: 12px 0 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: rgba(255, 248, 238, 0.82);
+}
+
+.ny-dialog-countdown {
+  display: inline-block;
+  margin: 16px 0 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(200, 50, 43, 0.26);
+  border: 1px solid rgba(231, 192, 111, 0.35);
+  color: #f5dfb0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ny-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.ny-dialog-primary,
+.ny-dialog-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.ny-dialog-primary {
+  background: #c8322b;
+  border: 1px solid rgba(245, 223, 176, 0.42);
+  color: #fff8ee;
+}
+
+.ny-dialog-primary:hover {
+  background: #da3c34;
+}
+
+.ny-dialog-secondary {
+  background: rgba(255, 248, 238, 0.06);
+  border: 1px solid rgba(255, 248, 238, 0.22);
+  color: rgba(255, 248, 238, 0.86);
+}
+
+.ny-dialog-secondary:hover {
+  border-color: #e7c06f;
+  color: #f5dfb0;
+}
