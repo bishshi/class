@@ -23,7 +23,7 @@ const initialFortune = newYearFortunes[0];
       description={newYear2027Meta.description}
       image={newYear2027Meta.heroImage}
     />
-    <meta name="theme-color" content="#130b10" />
+    <meta name="theme-color" content="#fff6e9" />
     <script
       is:inline
       defer
@@ -47,16 +47,16 @@ const initialFortune = newYearFortunes[0];
         />
         <div class="ny-hero-shade" aria-hidden="true"></div>
 
-        <nav class="ny-topbar" aria-label="2027 新年专题导航">
+        <nav class="ny-topbar" aria-label="2027 农历新年专题导航">
           <a class="ny-home-link" href="/">
             <span>{site.name}</span>
             <span class="ny-home-badge">返回主页</span>
           </a>
           <div class="ny-nav-links">
-            <a href="#fortune">新年上上签</a>
+            <a href="#fortune">新春上上签</a>
             <a href="#milestones">跨年记忆</a>
             <a href="#gallery">旧岁灯火</a>
-            <a href="#wishes">2027 寄语</a>
+            <a href="#wishes">2027 新春寄语</a>
             <a href="/messages/">去留言墙</a>
           </div>
         </nav>
@@ -67,20 +67,20 @@ const initialFortune = newYearFortunes[0];
             <h1 id="ny-hero-title">{newYear2027Meta.heroTitle}</h1>
             <p class="ny-hero-copy">{newYear2027Meta.heroCopy}</p>
             <div class="ny-hero-actions">
-              <a class="ny-btn ny-btn-primary" href="#fortune">抽一支 2027 新年签</a>
-              <a class="ny-btn ny-btn-ghost" href="#wishes">写下新年寄语</a>
+              <a class="ny-btn ny-btn-primary" href="#fortune">抽一支 2027 新春签</a>
+              <a class="ny-btn ny-btn-ghost" href="#wishes">写下新春寄语</a>
               <a class="ny-btn ny-btn-ghost" href="/gallery/">翻看班级相册</a>
             </div>
           </div>
 
           <aside
             class="ny-countdown-card"
-            aria-label="2027 跨年倒计时"
+            aria-label="2027 春节倒计时"
             data-target-iso={newYear2027Meta.targetIso}
             data-grad-date={newYear2027Meta.graduationDate}
           >
             <div class="ny-countdown-head">
-              <strong id="ny-countdown-title">距离 2027 年元旦</strong>
+              <strong id="ny-countdown-title">距离 2027 年春节</strong>
               <span class="ny-countdown-pill" id="ny-countdown-pill">北京时间 · 倒计时</span>
             </div>
             <div class="ny-countdown-grid">
@@ -113,17 +113,17 @@ const initialFortune = newYearFortunes[0];
         <span>·</span>
         <span>2024 盛夏出发</span>
         <span>·</span>
-        <span>2027 岁序更新</span>
+        <span>2027 农历新年</span>
         <span>·</span>
         <span>高平一中 612 班</span>
         <span>·</span>
-        <span>祝你我新年胜意</span>
+        <span>祝你我新春胜意</span>
       </section>
 
       <section class="ny-section" id="fortune" aria-labelledby="fortune-title">
         <div class="ny-section-head">
-          <p class="ny-eyebrow">NEW YEAR FORTUNE · 2027 班级上上签</p>
-          <h2 id="fortune-title">抽一支属于 612 班的 2027 新年签</h2>
+          <p class="ny-eyebrow">NEW YEAR FORTUNE · 2027 班级新春上上签</p>
+          <h2 id="fortune-title">抽一支属于 612 班的 2027 新春签</h2>
           <p>
             新的一年总要有个好彩头。点击抽签看看你的 2027 关键词，也可以直接复制祝福发到班级群里。
           </p>
@@ -137,7 +137,7 @@ const initialFortune = newYearFortunes[0];
             </p>
             <div class="ny-fortune-controls">
               <button class="ny-btn ny-btn-primary" id="ny-draw-fortune" type="button">
-                再抽一支新年签
+                再抽一支新春签
               </button>
               <button class="ny-btn ny-btn-ghost" id="ny-copy-fortune" type="button">
                 复制这句祝福
@@ -217,7 +217,7 @@ const initialFortune = newYearFortunes[0];
 
       <section class="ny-section" id="wishes" aria-labelledby="wishes-title">
         <div class="ny-section-head">
-          <p class="ny-eyebrow">2027 WISHES · 新年寄语板</p>
+          <p class="ny-eyebrow">2027 WISHES · 新春寄语板</p>
           <h2 id="wishes-title">把 2027 的愿望留在这里</h2>
           <p>
             可以在这里先记下你的新年 Flag，也可以前往公开留言墙，把话写给所有看到页面的 612 班同学。
@@ -240,7 +240,7 @@ const initialFortune = newYearFortunes[0];
           </div>
 
           <form class="ny-wish-form-card" id="ny-wish-form">
-            <h3>记下我的 2027 新年寄语</h3>
+            <h3>记下我的 2027 新春寄语</h3>
             <p class="ny-wish-form-note">
               提交后会保存在当前浏览器本地，方便你随时回来看；如果想让全班同学都看到，欢迎点下方去公开留言墙。
             </p>
@@ -281,7 +281,7 @@ const initialFortune = newYearFortunes[0];
           <a href="/people/">如今的我们</a>
           <a href="/anniversary/">毕业周年专题</a>
         </div>
-        <p>{site.name} · 2027 新年专题 · 愿我们在新的一年依然热烈、自由、常联系</p>
+        <p>{site.name} · 2027 农历新年专题 · 愿我们在新的一年依然热烈、自由、常联系</p>
       </footer>
     </main>
 
@@ -290,7 +290,7 @@ const initialFortune = newYearFortunes[0];
       let currentFortuneIndex = 0;
 
       const countdownCard = document.querySelector(".ny-countdown-card");
-      const targetIso = countdownCard?.getAttribute("data-target-iso") || "2027-01-01T00:00:00+08:00";
+      const targetIso = countdownCard?.getAttribute("data-target-iso") || "2027-02-06T00:00:00+08:00";
       const gradDate = countdownCard?.getAttribute("data-grad-date") || "2024-06-08";
 
       const titleEl = document.getElementById("ny-countdown-title");
@@ -326,8 +326,8 @@ const initialFortune = newYearFortunes[0];
           const minutes = Math.floor((elapsedSeconds % 3600) / 60);
           const seconds = elapsedSeconds % 60;
 
-          if (titleEl) titleEl.textContent = "2027 新年已抵达";
-          if (pillEl) pillEl.textContent = "新年快乐 · 第 " + days + " 天";
+          if (titleEl) titleEl.textContent = "2027 农历新年已抵达";
+          if (pillEl) pillEl.textContent = "新春快乐 · 第 " + days + " 天";
           if (daysEl) daysEl.textContent = String(days);
           if (hoursEl) hoursEl.textContent = pad(hours);
           if (minutesEl) minutesEl.textContent = pad(minutes);

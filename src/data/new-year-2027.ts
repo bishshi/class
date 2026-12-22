@@ -30,15 +30,15 @@ export interface NewYearWish {
 }
 
 export const newYear2027Meta = {
-  title: "2027 新年专题",
+  title: "2027 农历新年专题",
   description:
-    "高平一中2024届612班 2027 新年专题：跨年倒计时、班级新年上上签、跨过三年的元旦回忆与新年寄语。",
-  eyebrow: "2027 NEW YEAR SPECIAL · 毕业后的第三个新年",
+    "高平一中2024届612班 2027 农历新年（丁未羊年）专题：春节倒计时、班级新春上上签、跨过三年的新年回忆与新春寄语。",
+  eyebrow: "2027 LUNAR NEW YEAR SPECIAL · 毕业后的第三个春节",
   heroTitle: "岁序更新，612班依然热气腾腾",
   heroCopy:
-    "2021 年冬天我们在礼堂唱过元旦的歌，2024 年夏天从高平一中出发。即将到来的 2027，愿散落在不同城市的我们，依然有底气、有热望、有随时能聊起来的老朋友。",
+    "2021 年冬天我们在礼堂唱过元旦的歌，2024 年夏天从高平一中出发。即将到来的 2027 农历新年，愿散落在不同城市的我们，依然有底气、有热望、有随时能聊起来的老朋友。",
   heroImage: "/assets/wechat-archive/wechat-470.webp",
-  targetIso: "2027-01-01T00:00:00+08:00",
+  targetIso: "2027-02-06T00:00:00+08:00",
   graduationDate: "2024-06-08"
 };
 
@@ -65,10 +65,10 @@ export const newYearMilestones: NewYearMilestone[] = [
     href: "/map/"
   },
   {
-    year: "2027.01.01",
-    label: "第三个新年",
+    year: "2027.02.06",
+    label: "第三个春节",
     title: "新岁启封，我们仍在彼此的列表里",
-    text: "不管 2026 过得忙碌、充实还是偶尔迷茫，翻过这一页，2027 依然值得认真期待。记得常回来看看，也记得常联系。",
+    text: "不管 2026 过得忙碌、充实还是偶尔迷茫，翻过这一页，丁未羊年依然值得认真期待。记得常回来看看，也记得常联系。",
     href: "/messages/"
   }
 ];
@@ -186,7 +186,7 @@ export const newYearGallery: NewYearPhoto[] = [
 export const initialNewYearWishes: NewYearWish[] = [
   {
     author: "写给 612 班",
-    tag: "2027 · 新年",
+    tag: "2027 · 新春",
     text: "新的一年，愿大家在各自的学校和城市里都顺顺利利，放假回高平的时候，别忘了再约一张新合照。"
   },
   {

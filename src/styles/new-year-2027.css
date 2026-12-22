@@ -1,15 +1,16 @@
 :root {
-  --ny-bg: #130b10;
-  --ny-surface: #1e1118;
-  --ny-paper: #fbf4e9;
-  --ny-paper-ink: #241517;
-  --ny-crimson: #c8322b;
-  --ny-crimson-deep: #8f1d19;
-  --ny-gold: #e7c06f;
-  --ny-gold-soft: #f5dfb0;
-  --ny-ink: #fff8ee;
-  --ny-muted: rgba(255, 248, 238, 0.72);
-  --ny-line: rgba(231, 192, 111, 0.24);
+  --ny-bg: #fff6e9;
+  --ny-surface: #fffdf8;
+  --ny-paper: #fffdf8;
+  --ny-paper-ink: #3a1c1f;
+  --ny-crimson: #d23b2e;
+  --ny-crimson-deep: #a41f1a;
+  --ny-gold: #d9a441;
+  --ny-gold-soft: #93560f;
+  --ny-ink: #33161a;
+  --ny-muted: #6f4c4e;
+  --ny-line: rgba(190, 125, 47, 0.32);
+  --ny-shadow: 0 16px 38px rgba(150, 76, 32, 0.12);
   font-family:
     "ClassMemoryCipher",
     "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui,
@@ -29,9 +30,10 @@ body {
   min-width: 320px;
   color: var(--ny-ink);
   background:
-    radial-gradient(circle at 12% 8%, rgba(200, 50, 43, 0.24), transparent 34%),
-    radial-gradient(circle at 88% 18%, rgba(231, 192, 111, 0.16), transparent 32%),
-    var(--ny-bg);
+    radial-gradient(circle at 10% 0%, rgba(246, 184, 116, 0.35), transparent 38%),
+    radial-gradient(circle at 90% 12%, rgba(232, 92, 73, 0.2), transparent 34%),
+    linear-gradient(180deg, #fffaf0 0%, #fff3e3 55%, #ffeede 100%);
+  background-attachment: fixed;
   line-height: 1.65;
 }
 
@@ -72,19 +74,19 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.36;
-  filter: saturate(1.08) contrast(1.06);
+  opacity: 0.5;
+  filter: saturate(1.06) brightness(1.04);
 }
 
 .ny-hero-shade {
   z-index: -1;
   background:
-    radial-gradient(circle at 75% 24%, rgba(231, 192, 111, 0.2), transparent 42%),
+    radial-gradient(circle at 78% 20%, rgba(255, 214, 140, 0.5), transparent 42%),
     linear-gradient(
       180deg,
-      rgba(19, 11, 16, 0.72) 0%,
-      rgba(19, 11, 16, 0.56) 45%,
-      rgba(19, 11, 16, 0.96) 100%
+      rgba(255, 250, 240, 0.9) 0%,
+      rgba(255, 245, 229, 0.74) 48%,
+      rgba(255, 243, 226, 0.98) 100%
     );
 }
 
@@ -104,17 +106,18 @@ textarea {
   gap: 10px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--ny-gold-soft);
+  color: var(--ny-crimson-deep);
 }
 
 .ny-home-badge {
   display: inline-grid;
   place-items: center;
   padding: 2px 8px;
-  border: 1px solid var(--ny-gold);
+  border: 1px solid rgba(164, 31, 26, 0.35);
   border-radius: 999px;
   font-size: 12px;
-  color: var(--ny-gold);
+  color: var(--ny-crimson-deep);
+  background: rgba(255, 255, 255, 0.6);
 }
 
 .ny-nav-links {
@@ -126,7 +129,7 @@ textarea {
 }
 
 .ny-nav-links a:hover {
-  color: var(--ny-gold-soft);
+  color: var(--ny-crimson-deep);
 }
 
 .ny-hero-main {
@@ -142,7 +145,7 @@ textarea {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ny-gold);
+  color: var(--ny-crimson-deep);
 }
 
 .ny-hero h1 {
@@ -157,7 +160,7 @@ textarea {
   margin: 18px 0 0;
   max-width: 60ch;
   font-size: clamp(1rem, 1.6vw, 1.12rem);
-  color: var(--ny-muted);
+  color: #59393b;
 }
 
 .ny-hero-actions {
@@ -191,23 +194,24 @@ textarea {
 }
 
 .ny-btn-primary {
-  background: linear-gradient(135deg, var(--ny-crimson), #df4b3a);
+  background: linear-gradient(135deg, var(--ny-crimson), #e75a44);
   color: #fffaf2;
-  border-color: rgba(245, 223, 176, 0.35);
+  border-color: rgba(164, 31, 26, 0.25);
+  box-shadow: 0 8px 20px rgba(200, 50, 43, 0.24);
 }
 
 .ny-btn-primary:hover {
-  background: linear-gradient(135deg, #d73a32, #ea5a48);
+  background: linear-gradient(135deg, #dc4437, #ef6a52);
 }
 
 .ny-btn-ghost {
-  background: rgba(255, 248, 238, 0.06);
-  color: var(--ny-gold-soft);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ny-crimson-deep);
   border-color: var(--ny-line);
 }
 
 .ny-btn-ghost:hover {
-  background: rgba(231, 192, 111, 0.14);
+  background: #ffffff;
   border-color: var(--ny-gold);
 }
 
@@ -217,7 +221,8 @@ textarea {
   border: 1px solid var(--ny-line);
   border-radius: 18px;
   background:
-    linear-gradient(160deg, rgba(200, 50, 43, 0.22), rgba(30, 17, 24, 0.92));
+    linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(255, 239, 217, 0.94));
+  box-shadow: var(--ny-shadow);
   backdrop-filter: blur(10px);
 }
 
@@ -231,16 +236,16 @@ textarea {
 
 .ny-countdown-head strong {
   font-size: 15px;
-  color: var(--ny-gold-soft);
+  color: var(--ny-crimson-deep);
 }
 
 .ny-countdown-pill {
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 12px;
-  background: rgba(231, 192, 111, 0.16);
-  color: var(--ny-gold);
-  border: 1px solid rgba(231, 192, 111, 0.3);
+  background: rgba(210, 59, 46, 0.1);
+  color: var(--ny-crimson-deep);
+  border: 1px solid rgba(210, 59, 46, 0.24);
 }
 
 .ny-countdown-grid {
@@ -253,8 +258,8 @@ textarea {
   padding: 14px 8px;
   text-align: center;
   border-radius: 12px;
-  background: rgba(19, 11, 16, 0.72);
-  border: 1px solid rgba(255, 248, 238, 0.08);
+  background: linear-gradient(180deg, #fffdf8, #fff3e0);
+  border: 1px solid rgba(190, 125, 47, 0.26);
 }
 
 .ny-time-box strong {
@@ -262,7 +267,7 @@ textarea {
   font-size: clamp(1.5rem, 3vw, 2.2rem);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  color: var(--ny-gold-soft);
+  color: var(--ny-crimson-deep);
 }
 
 .ny-time-box span {
@@ -275,13 +280,13 @@ textarea {
 .ny-countdown-foot {
   margin: 16px 0 0;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 248, 238, 0.1);
+  border-top: 1px solid rgba(190, 125, 47, 0.24);
   font-size: 13px;
   color: var(--ny-muted);
 }
 
 .ny-countdown-foot strong {
-  color: var(--ny-gold);
+  color: var(--ny-crimson-deep);
 }
 
 /* Ticker */
@@ -291,12 +296,12 @@ textarea {
   justify-content: center;
   gap: 12px 28px;
   padding: 14px 20px;
-  border-top: 1px solid var(--ny-line);
-  border-bottom: 1px solid var(--ny-line);
-  background: rgba(200, 50, 43, 0.14);
+  border-top: 1px solid rgba(255, 226, 170, 0.5);
+  border-bottom: 1px solid rgba(255, 226, 170, 0.5);
+  background: linear-gradient(90deg, #c93227, #de4d3b 50%, #c93227);
   font-size: 13px;
   letter-spacing: 0.08em;
-  color: var(--ny-gold-soft);
+  color: #fff8ea;
 }
 
 /* Sections */
@@ -315,6 +320,7 @@ textarea {
   margin: 0;
   font-size: clamp(1.6rem, 3.2vw, 2.4rem);
   line-height: 1.2;
+  color: var(--ny-ink);
 }
 
 .ny-section-head p:last-child {
@@ -331,14 +337,15 @@ textarea {
   border-radius: 20px;
   border: 1px solid var(--ny-line);
   background:
-    radial-gradient(circle at 100% 0%, rgba(231, 192, 111, 0.12), transparent 46%),
+    radial-gradient(circle at 100% 0%, rgba(245, 196, 120, 0.28), transparent 46%),
     var(--ny-surface);
+  box-shadow: var(--ny-shadow);
 }
 
 .ny-fortune-intro h3 {
   margin: 0 0 10px;
   font-size: 1.4rem;
-  color: var(--ny-gold-soft);
+  color: var(--ny-crimson-deep);
 }
 
 .ny-fortune-intro p {
@@ -355,7 +362,7 @@ textarea {
 .ny-fortune-status {
   margin: 14px 0 0;
   font-size: 13px;
-  color: var(--ny-gold);
+  color: var(--ny-crimson-deep);
   min-height: 20px;
 }
 
@@ -363,10 +370,12 @@ textarea {
   position: relative;
   padding: 28px;
   border-radius: 16px;
-  background: var(--ny-paper);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(245, 205, 140, 0.3), transparent 42%),
+    var(--ny-paper);
   color: var(--ny-paper-ink);
   border: 2px solid var(--ny-gold);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 18px 40px rgba(150, 76, 32, 0.16);
 }
 
 .ny-fortune-card-top {
@@ -375,7 +384,7 @@ textarea {
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 14px;
-  border-bottom: 1px dashed rgba(36, 21, 23, 0.22);
+  border-bottom: 1px dashed rgba(58, 28, 31, 0.22);
 }
 
 .ny-fortune-rank {
@@ -404,16 +413,16 @@ textarea {
 .ny-fortune-verse {
   margin: 0;
   font-size: 1rem;
-  color: #3a2325;
+  color: #4a2a2c;
 }
 
 .ny-fortune-echo {
   margin: 16px 0 0;
   padding: 12px 14px;
   border-left: 3px solid var(--ny-crimson);
-  background: rgba(200, 50, 43, 0.07);
+  background: rgba(210, 59, 46, 0.07);
   font-size: 13.5px;
-  color: #4f2c2e;
+  color: #5c3335;
 }
 
 /* Milestones */
@@ -430,18 +439,20 @@ textarea {
   border-radius: 16px;
   border: 1px solid var(--ny-line);
   background: var(--ny-surface);
-  transition: border-color 160ms ease, transform 160ms ease;
+  box-shadow: 0 10px 26px rgba(150, 76, 32, 0.08);
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
 
 .ny-milestone-card:hover {
   border-color: var(--ny-gold);
+  box-shadow: var(--ny-shadow);
   transform: translateY(-2px);
 }
 
 .ny-milestone-year {
   font-size: 13px;
   font-weight: 700;
-  color: var(--ny-gold);
+  color: var(--ny-crimson-deep);
   letter-spacing: 0.06em;
 }
 
@@ -456,6 +467,7 @@ textarea {
   margin: 12px 0 8px;
   font-size: 1.12rem;
   line-height: 1.35;
+  color: var(--ny-ink);
 }
 
 .ny-milestone-card p {
@@ -469,7 +481,7 @@ textarea {
   padding-top: 16px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--ny-gold-soft);
+  color: var(--ny-crimson-deep);
 }
 
 /* Gallery */
@@ -485,6 +497,7 @@ textarea {
   overflow: hidden;
   border: 1px solid var(--ny-line);
   background: var(--ny-surface);
+  box-shadow: 0 10px 26px rgba(150, 76, 32, 0.09);
 }
 
 .ny-photo-item img {
@@ -501,7 +514,7 @@ textarea {
 .ny-photo-item strong {
   display: block;
   font-size: 15px;
-  color: var(--ny-gold-soft);
+  color: var(--ny-crimson-deep);
 }
 
 .ny-photo-item span {
@@ -529,6 +542,7 @@ textarea {
   border-radius: 14px;
   border: 1px solid var(--ny-line);
   background: var(--ny-surface);
+  box-shadow: 0 10px 24px rgba(150, 76, 32, 0.08);
 }
 
 .ny-wish-meta {
@@ -541,15 +555,15 @@ textarea {
 }
 
 .ny-wish-meta strong {
-  color: var(--ny-gold-soft);
+  color: var(--ny-crimson-deep);
   font-size: 14px;
 }
 
 .ny-wish-meta span {
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(200, 50, 43, 0.2);
-  color: var(--ny-gold);
+  background: rgba(210, 59, 46, 0.1);
+  color: var(--ny-crimson-deep);
 }
 
 .ny-wish-card p {
@@ -561,8 +575,12 @@ textarea {
 .ny-wish-form-card {
   padding: 24px;
   border-radius: 16px;
-  background: var(--ny-paper);
+  border: 1px solid var(--ny-line);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(245, 196, 120, 0.25), transparent 46%),
+    var(--ny-paper);
   color: var(--ny-paper-ink);
+  box-shadow: var(--ny-shadow);
 }
 
 .ny-wish-form-card h3 {
@@ -574,7 +592,7 @@ textarea {
 .ny-wish-form-note {
   margin: 0 0 16px;
   font-size: 13px;
-  color: #5d3b3d;
+  color: #6b4a45;
 }
 
 .ny-field {
@@ -586,7 +604,7 @@ textarea {
 .ny-field label {
   font-size: 13px;
   font-weight: 600;
-  color: #3a2325;
+  color: #4a2a2c;
 }
 
 .ny-field input,
@@ -594,9 +612,14 @@ textarea {
   width: 100%;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(36, 21, 23, 0.22);
-  background: #fffdf9;
+  border: 1px solid rgba(190, 125, 47, 0.35);
+  background: #fffefb;
   color: var(--ny-paper-ink);
+}
+
+.ny-field input::placeholder,
+.ny-field textarea::placeholder {
+  color: rgba(111, 76, 78, 0.62);
 }
 
 .ny-field textarea {
@@ -613,14 +636,15 @@ textarea {
 
 .ny-form-actions .ny-btn-ghost {
   color: var(--ny-crimson-deep);
-  border-color: rgba(143, 29, 25, 0.28);
-  background: rgba(200, 50, 43, 0.06);
+  border-color: rgba(164, 31, 26, 0.28);
+  background: rgba(255, 255, 255, 0.7);
 }
 
 /* Footer */
 .ny-footer {
   padding: 40px clamp(18px, 5vw, 40px) 56px;
   border-top: 1px solid var(--ny-line);
+  background: rgba(255, 255, 255, 0.45);
   text-align: center;
   color: var(--ny-muted);
   font-size: 14px;
@@ -632,7 +656,7 @@ textarea {
   justify-content: center;
   gap: 18px;
   margin-bottom: 14px;
-  color: var(--ny-gold-soft);
+  color: var(--ny-crimson-deep);
 }
 
 @media (max-width: 960px) {

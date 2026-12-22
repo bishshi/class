@@ -12,15 +12,15 @@ import { newYear2027Meta } from "../data/new-year-2027";
     <button class="ny-dialog-close" type="button" aria-label="关闭新年弹窗" data-ny-close>
       ×
     </button>
-    <p class="ny-dialog-eyebrow">2027 NEW YEAR SPECIAL · 毕业后的第三个新年</p>
+    <p class="ny-dialog-eyebrow">2027 LUNAR NEW YEAR SPECIAL · 毕业后的第三个春节</p>
     <h2 id="ny-dialog-title">岁序更新，612班依然热气腾腾</h2>
     <p class="ny-dialog-copy">
-      高平一中 2024 届 612 班 2027 新年专题已上线。来看看跨年倒计时、抽一支 2027 班级上上签，或写下你的新年 Flag。
+      高平一中 2024 届 612 班 2027 农历新年专题已上线。来看看春节倒计时、抽一支 2027 班级上上签，或写下你的新春 Flag。
     </p>
-    <p class="ny-dialog-countdown" id="ny-dialog-countdown">正在计算 2027 跨年倒计时…</p>
+    <p class="ny-dialog-countdown" id="ny-dialog-countdown">正在计算 2027 春节倒计时…</p>
     <div class="ny-dialog-actions">
       <a class="ny-dialog-primary" href="/new-year-2027/" data-ny-enter>
-        进入 2027 新年专题
+        进入 2027 农历新年专题
       </a>
       <button class="ny-dialog-secondary" type="button" data-ny-close>
         今日不再弹出
@@ -49,17 +49,17 @@ import { newYear2027Meta } from "../data/new-year-2027";
 
   const updateDialogCountdown = () => {
     if (!dialog || !countdownEl) return;
-    const targetIso = dialog.dataset.targetIso || "2027-01-01T00:00:00+08:00";
+    const targetIso = dialog.dataset.targetIso || "2027-02-06T00:00:00+08:00";
     const diffMs = Date.parse(targetIso) - Date.now();
 
     if (diffMs > 0) {
       const totalHours = Math.floor(diffMs / 3600000);
       const days = Math.floor(totalHours / 24);
       const hours = totalHours % 24;
-      countdownEl.textContent = `距离 2027 年元旦还有 ${days} 天 ${hours} 小时`;
+      countdownEl.textContent = `距离 2027 年春节还有 ${days} 天 ${hours} 小时`;
     } else {
       const days = Math.floor(Math.abs(diffMs) / 86400000) + 1;
-      countdownEl.textContent = `2027 新年快乐 · 新岁第 ${days} 天`;
+      countdownEl.textContent = `2027 新春快乐 · 新岁第 ${days} 天`;
     }
   };
 
