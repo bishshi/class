@@ -514,17 +514,6 @@ let questionNumber = 0;
       });
     };
 
-    const syncSelectedOption = (questionNumber, userAnswer) => {
-      document
-        .querySelectorAll(`[data-select-option][data-question-number="${questionNumber}"]`)
-        .forEach((option) =>
-          option.classList.toggle(
-            "is-selected",
-            Boolean(userAnswer) && option.dataset.optionValue === userAnswer
-          )
-        );
-    };
-
     const syncCandidateInfo = () => {
       if (cardCandidateName) {
         cardCandidateName.textContent = candidateName?.value.trim() || "未填写";
