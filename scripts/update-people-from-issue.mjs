@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
+import { createCityResolver } from "./lib/city-lookup.mjs";
 
 const peoplePath = resolve(process.env.PEOPLE_PATH ?? "src/data/people.ts");
 const citiesPath = resolve(process.env.CITIES_PATH ?? "src/data/cities.json");
@@ -77,13 +78,7 @@ function parseIssueForm(body) {
 function loadCityDictionary() {
   const raw = JSON.parse(readFileSync(citiesPath, "utf8"));
   const cities = Array.isArray(raw?.cities) ? raw.cities : [];
-  const byCode = new Map();
-  for (const city of cities) {
-    if (city && typeof city.code === "string") {
-      byCode.set(city.code.trim(), city);
-    }
-  }
-  return byCode;
+  return createCityResolver(cities);
 }
 
 function parseClearFields(rawValue) {
@@ -118,12 +113,19 @@ function parseConsent(rawValue) {
   return /\[[xX]\]/.test(String(rawValue ?? ""));
 }
 
-function validateCityCode(code, cityByCode) {
+function resolveCityInput(rawValue, cityResolver) {
+  const raw = String(rawValue ?? "").trim();
+  if (!raw) return { raw: "", city: null, code: "" };
+  const city = cityResolver.resolve(raw);
+  return { raw, city, code: city?.code ?? "" };
+}
+
+function validateCityCode(code, cityResolver) {
   if (!code) return "";
   if (!/^\d{6}$/.test(code)) {
     throw new Error(`mapCityCode「${code}」必须是六位数字行政区划代码。`);
   }
-  if (!cityByCode.has(code)) {
+  if (!cityResolver.byCode.has(code)) {
     throw new Error(
       `mapCityCode「${code}」不在 src/data/cities.json 城市字典中，请先核验并补充城市字典。`
     );
@@ -165,7 +167,7 @@ function splitKeywords(value) {
  * - enable：必须勾选明确授权；城市变更时必须同时提供新的有效 mapCityCode。
  * - revoke：撤回授权，删除地图配置（不再生成公开地图数据）。
  */
-function resolveMapConfig(existing, input, cityByCode) {
+function resolveMapConfig(existing, input, cityResolver) {
   const action = parseMapAction(input.mapAction);
   const oldMap = existing && existing.map && typeof existing.map === "object" ? existing.map : null;
 
@@ -177,7 +179,13 @@ function resolveMapConfig(existing, input, cityByCode) {
   const hasConsent = parseConsent(input.mapConsent);
   const oldCityCode = typeof oldMap?.cityCode === "string" ? oldMap.cityCode.trim() : "";
   const oldEnabled = Boolean(oldMap?.enabled);
-  const inputCityCode = validateCityCode(String(input.mapCityCode ?? "").trim(), cityByCode);
+  const cityInput = resolveCityInput(input.mapCityCode, cityResolver);
+  const inputCityCode = cityInput.code;
+  if (cityInput.city && cityInput.raw !== inputCityCode) {
+    console.log(
+      `地图城市输入「${cityInput.raw}」已规范为 ${inputCityCode}（${cityInput.city.province}${cityInput.city.fullName}）`
+    );
+  }
   const locationChanged = Boolean(existing) && input.location !== existing.location;
   const cityCodeChanged = Boolean(inputCityCode) && inputCityCode !== oldCityCode;
   const cityChanged = locationChanged || cityCodeChanged;
@@ -195,7 +203,7 @@ function resolveMapConfig(existing, input, cityByCode) {
     if (!nextCityCode) {
       throw new Error("开启地图公开必须填写有效的 mapCityCode。");
     }
-    validateCityCode(nextCityCode, cityByCode);
+    validateCityCode(nextCityCode, cityResolver);
     return { map: { enabled: true, cityCode: nextCityCode }, action };
   }
 
@@ -319,12 +327,12 @@ function main() {
   const input = parseIssueForm(issueBody);
   assertValidRequiredFields(input);
   const clearFieldSet = parseClearFields(input.clearFields);
-  const cityByCode = loadCityDictionary();
+  const cityResolver = loadCityDictionary();
 
   const { peopleIntro, people } = readPeopleModule(peoplePath);
   const existingIndex = people.findIndex((person) => person.slug === input.slug);
   const existing = existingIndex >= 0 ? people[existingIndex] : null;
-  const mapResult = resolveMapConfig(existing, input, cityByCode);
+  const mapResult = resolveMapConfig(existing, input, cityResolver);
   const nextPerson = buildPerson({ existing, input, clearFieldSet, mapResult });
 
   if (existingIndex >= 0) {

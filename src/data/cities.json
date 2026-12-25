@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "description": "班级地图城市字典。城市代码采用六位中国行政区划代码，坐标为 WGS84 经纬度的城市中心点。新增城市前请先核验代码、名称与中心点坐标。",
+  "version": 2,
+  "description": "班级地图城市字典。覆盖 cn-atlas 全国 34 个省级行政区下的 372 个地级/直辖行政单元边界要素，并额外收录高平市（140581）。代码为六位行政区划代码，坐标为 WGS84 经度纬度：北京、高平使用人工核验的城市中心点，其余地级市条目由 cn-atlas 行政边界最大多边形质心近似计算，仅用于班级纪念地图城市中心点示意，不是官方测绘或导航坐标。",
   "coordinateSystem": "WGS84",
   "cities": [
     {
@@ -10,8 +10,333 @@
       "province": "北京市",
       "provinceCode": "110000",
       "prefectureCode": "110000",
-      "coordinates": [116.4074, 39.9042],
-      "aliases": ["北京", "北京市"]
+      "coordinates": [
+        116.4074,
+        39.9042
+      ],
+      "aliases": [
+        "beijing",
+        "京"
+      ]
+    },
+    {
+      "code": "120100",
+      "name": "天津",
+      "fullName": "天津市",
+      "province": "天津市",
+      "provinceCode": "120000",
+      "prefectureCode": "120000",
+      "coordinates": [
+        117.3331,
+        39.29476
+      ],
+      "aliases": [
+        "tianjin"
+      ]
+    },
+    {
+      "code": "130100",
+      "name": "石家庄",
+      "fullName": "石家庄市",
+      "province": "河北省",
+      "provinceCode": "130000",
+      "prefectureCode": "130100",
+      "coordinates": [
+        114.43996,
+        38.13122
+      ],
+      "aliases": [
+        "河北石家庄",
+        "河北石家庄市",
+        "河北省石家庄",
+        "河北省石家庄市",
+        "shijiazhuang"
+      ]
+    },
+    {
+      "code": "130200",
+      "name": "唐山",
+      "fullName": "唐山市",
+      "province": "河北省",
+      "provinceCode": "130000",
+      "prefectureCode": "130200",
+      "coordinates": [
+        118.33586,
+        39.72116
+      ],
+      "aliases": [
+        "河北唐山",
+        "河北唐山市",
+        "河北省唐山",
+        "河北省唐山市",
+        "tangshan"
+      ]
+    },
+    {
+      "code": "130300",
+      "name": "秦皇岛",
+      "fullName": "秦皇岛市",
+      "province": "河北省",
+      "provinceCode": "130000",
+      "prefectureCode": "130300",
+      "coordinates": [
+        119.18557,
+        40.08791
+      ],
+      "aliases": [
+        "河北秦皇岛",
+        "河北秦皇岛市",
+        "河北省秦皇岛",
+        "河北省秦皇岛市",
+        "qinhuangdao"
+      ]
+    },
+    {
+      "code": "130400",
+      "name": "邯郸",
+      "fullName": "邯郸市",
+      "province": "河北省",
+      "provinceCode": "130000",
+      "prefectureCode": "130400",
+      "coordinates": [
+        114.54231,
+        36.55307
+      ],
+      "aliases": [
+        "河北邯郸",
+        "河北邯郸市",
+        "河北省邯郸",
+        "河北省邯郸市",
+        "handan"
+      ]
+    },
+    {
+      "code": "130500",
+      "name": "邢台",
+      "fullName": "邢台市",
+      "province": "河北省",
+      "provinceCode": "130000",
+      "prefectureCode": "130500",
+      "coordinates": [
+        114.81592,
+        37.21248
+      ],
+      "aliases": [
+        "河北邢台",
+        "河北邢台市",
+        "河北省邢台",
+        "河北省邢台市",
+        "xingtai"
+      ]
+    },
+    {
+      "code": "130600",
+      "name": "保定",
+      "fullName": "保定市",
+      "province": "河北省",
+      "provinceCode": "130000",
+      "prefectureCode": "130600",
+      "coordinates": [
+        115.17067,
+        39.02133
+      ],
+      "aliases": [
+        "河北保定",
+        "河北保定市",
+        "河北省保定",
+        "河北省保定市",
+        "baoding"
+      ]
+    },
+    {
+      "code": "130700",
+      "name": "张家口",
+      "fullName": "张家口市",
+      "province": "河北省",
+      "provinceCode": "130000",
+      "prefectureCode": "130700",
+      "coordinates": [
+        115.03255,
+        40.86511
+      ],
+      "aliases": [
+        "河北张家口",
+        "河北张家口市",
+        "河北省张家口",
+        "河北省张家口市",
+        "zhangjiakou"
+      ]
+    },
+    {
+      "code": "130800",
+      "name": "承德",
+      "fullName": "承德市",
+      "province": "河北省",
+      "provinceCode": "130000",
+      "prefectureCode": "130800",
+      "coordinates": [
+        117.54845,
+        41.34754
+      ],
+      "aliases": [
+        "河北承德",
+        "河北承德市",
+        "河北省承德",
+        "河北省承德市",
+        "chengde"
+      ]
+    },
+    {
+      "code": "130900",
+      "name": "沧州",
+      "fullName": "沧州市",
+      "province": "河北省",
+      "provinceCode": "130000",
+      "prefectureCode": "130900",
+      "coordinates": [
+        116.75486,
+        38.26669
+      ],
+      "aliases": [
+        "河北沧州",
+        "河北沧州市",
+        "河北省沧州",
+        "河北省沧州市",
+        "cangzhou"
+      ]
+    },
+    {
+      "code": "131000",
+      "name": "廊坊",
+      "fullName": "廊坊市",
+      "province": "河北省",
+      "provinceCode": "130000",
+      "prefectureCode": "131000",
+      "coordinates": [
+        116.53413,
+        39.10833
+      ],
+      "aliases": [
+        "河北廊坊",
+        "河北廊坊市",
+        "河北省廊坊",
+        "河北省廊坊市",
+        "langfang"
+      ]
+    },
+    {
+      "code": "131100",
+      "name": "衡水",
+      "fullName": "衡水市",
+      "province": "河北省",
+      "provinceCode": "130000",
+      "prefectureCode": "131100",
+      "coordinates": [
+        115.82312,
+        37.76257
+      ],
+      "aliases": [
+        "河北衡水",
+        "河北衡水市",
+        "河北省衡水",
+        "河北省衡水市",
+        "hengshui"
+      ]
+    },
+    {
+      "code": "140100",
+      "name": "太原",
+      "fullName": "太原市",
+      "province": "山西省",
+      "provinceCode": "140000",
+      "prefectureCode": "140100",
+      "coordinates": [
+        112.31606,
+        37.95912
+      ],
+      "aliases": [
+        "山西太原",
+        "山西太原市",
+        "山西省太原",
+        "山西省太原市",
+        "taiyuan"
+      ]
+    },
+    {
+      "code": "140200",
+      "name": "大同",
+      "fullName": "大同市",
+      "province": "山西省",
+      "provinceCode": "140000",
+      "prefectureCode": "140200",
+      "coordinates": [
+        113.72241,
+        39.89955
+      ],
+      "aliases": [
+        "山西大同",
+        "山西大同市",
+        "山西省大同",
+        "山西省大同市",
+        "datong"
+      ]
+    },
+    {
+      "code": "140300",
+      "name": "阳泉",
+      "fullName": "阳泉市",
+      "province": "山西省",
+      "provinceCode": "140000",
+      "prefectureCode": "140300",
+      "coordinates": [
+        113.49893,
+        38.06354
+      ],
+      "aliases": [
+        "山西阳泉",
+        "山西阳泉市",
+        "山西省阳泉",
+        "山西省阳泉市",
+        "yangquan"
+      ]
+    },
+    {
+      "code": "140400",
+      "name": "长治",
+      "fullName": "长治市",
+      "province": "山西省",
+      "provinceCode": "140000",
+      "prefectureCode": "140400",
+      "coordinates": [
+        112.91676,
+        36.4753
+      ],
+      "aliases": [
+        "山西长治",
+        "山西长治市",
+        "山西省长治",
+        "山西省长治市",
+        "changzhi"
+      ]
+    },
+    {
+      "code": "140500",
+      "name": "晋城",
+      "fullName": "晋城市",
+      "province": "山西省",
+      "provinceCode": "140000",
+      "prefectureCode": "140500",
+      "coordinates": [
+        112.70776,
+        35.61055
+      ],
+      "aliases": [
+        "山西晋城",
+        "山西晋城市",
+        "山西省晋城",
+        "山西省晋城市",
+        "jincheng"
+      ]
     },
     {
       "code": "140581",
@@ -20,8 +345,6728 @@
       "province": "山西省",
       "provinceCode": "140000",
       "prefectureCode": "140500",
-      "coordinates": [112.9239, 35.798],
-      "aliases": ["高平", "高平市"]
+      "coordinates": [
+        112.9239,
+        35.798
+      ],
+      "aliases": [
+        "山西高平",
+        "山西高平市",
+        "山西省高平",
+        "山西省高平市",
+        "晋城高平",
+        "晋城高平市",
+        "山西晋城高平",
+        "山西省晋城高平",
+        "山西晋城高平市",
+        "山西省晋城高平市",
+        "gaoping"
+      ]
+    },
+    {
+      "code": "140600",
+      "name": "朔州",
+      "fullName": "朔州市",
+      "province": "山西省",
+      "provinceCode": "140000",
+      "prefectureCode": "140600",
+      "coordinates": [
+        112.64138,
+        39.61731
+      ],
+      "aliases": [
+        "山西朔州",
+        "山西朔州市",
+        "山西省朔州",
+        "山西省朔州市",
+        "shuozhou"
+      ]
+    },
+    {
+      "code": "140700",
+      "name": "晋中",
+      "fullName": "晋中市",
+      "province": "山西省",
+      "provinceCode": "140000",
+      "prefectureCode": "140700",
+      "coordinates": [
+        112.96341,
+        37.32741
+      ],
+      "aliases": [
+        "山西晋中",
+        "山西晋中市",
+        "山西省晋中",
+        "山西省晋中市",
+        "jinzhong"
+      ]
+    },
+    {
+      "code": "140800",
+      "name": "运城",
+      "fullName": "运城市",
+      "province": "山西省",
+      "provinceCode": "140000",
+      "prefectureCode": "140800",
+      "coordinates": [
+        111.06365,
+        35.18667
+      ],
+      "aliases": [
+        "山西运城",
+        "山西运城市",
+        "山西省运城",
+        "山西省运城市",
+        "yuncheng"
+      ]
+    },
+    {
+      "code": "140900",
+      "name": "忻州",
+      "fullName": "忻州市",
+      "province": "山西省",
+      "provinceCode": "140000",
+      "prefectureCode": "140900",
+      "coordinates": [
+        112.40759,
+        38.88178
+      ],
+      "aliases": [
+        "山西忻州",
+        "山西忻州市",
+        "山西省忻州",
+        "山西省忻州市",
+        "xinzhou"
+      ]
+    },
+    {
+      "code": "141000",
+      "name": "临汾",
+      "fullName": "临汾市",
+      "province": "山西省",
+      "provinceCode": "140000",
+      "prefectureCode": "141000",
+      "coordinates": [
+        111.37702,
+        36.22695
+      ],
+      "aliases": [
+        "山西临汾",
+        "山西临汾市",
+        "山西省临汾",
+        "山西省临汾市",
+        "linfen"
+      ]
+    },
+    {
+      "code": "141100",
+      "name": "吕梁",
+      "fullName": "吕梁市",
+      "province": "山西省",
+      "provinceCode": "140000",
+      "prefectureCode": "141100",
+      "coordinates": [
+        111.26319,
+        37.67848
+      ],
+      "aliases": [
+        "山西吕梁",
+        "山西吕梁市",
+        "山西省吕梁",
+        "山西省吕梁市",
+        "lüliang"
+      ]
+    },
+    {
+      "code": "150100",
+      "name": "呼和浩特",
+      "fullName": "呼和浩特市",
+      "province": "内蒙古自治区",
+      "provinceCode": "150000",
+      "prefectureCode": "150100",
+      "coordinates": [
+        111.49826,
+        40.59047
+      ],
+      "aliases": [
+        "内蒙古呼和浩特",
+        "内蒙古呼和浩特市",
+        "内蒙古自治区呼和浩特",
+        "内蒙古自治区呼和浩特市",
+        "huhehaote"
+      ]
+    },
+    {
+      "code": "150200",
+      "name": "包头",
+      "fullName": "包头市",
+      "province": "内蒙古自治区",
+      "provinceCode": "150000",
+      "prefectureCode": "150200",
+      "coordinates": [
+        110.25676,
+        41.55109
+      ],
+      "aliases": [
+        "内蒙古包头",
+        "内蒙古包头市",
+        "内蒙古自治区包头",
+        "内蒙古自治区包头市",
+        "baotou"
+      ]
+    },
+    {
+      "code": "150300",
+      "name": "乌海",
+      "fullName": "乌海市",
+      "province": "内蒙古自治区",
+      "provinceCode": "150000",
+      "prefectureCode": "150300",
+      "coordinates": [
+        106.86919,
+        39.42601
+      ],
+      "aliases": [
+        "内蒙古乌海",
+        "内蒙古乌海市",
+        "内蒙古自治区乌海",
+        "内蒙古自治区乌海市",
+        "wuhai"
+      ]
+    },
+    {
+      "code": "150400",
+      "name": "赤峰",
+      "fullName": "赤峰市",
+      "province": "内蒙古自治区",
+      "provinceCode": "150000",
+      "prefectureCode": "150400",
+      "coordinates": [
+        118.8715,
+        43.22145
+      ],
+      "aliases": [
+        "内蒙古赤峰",
+        "内蒙古赤峰市",
+        "内蒙古自治区赤峰",
+        "内蒙古自治区赤峰市",
+        "chifeng"
+      ]
+    },
+    {
+      "code": "150500",
+      "name": "通辽",
+      "fullName": "通辽市",
+      "province": "内蒙古自治区",
+      "provinceCode": "150000",
+      "prefectureCode": "150500",
+      "coordinates": [
+        121.57038,
+        43.816
+      ],
+      "aliases": [
+        "内蒙古通辽",
+        "内蒙古通辽市",
+        "内蒙古自治区通辽",
+        "内蒙古自治区通辽市",
+        "tongliao"
+      ]
+    },
+    {
+      "code": "150600",
+      "name": "鄂尔多斯",
+      "fullName": "鄂尔多斯市",
+      "province": "内蒙古自治区",
+      "provinceCode": "150000",
+      "prefectureCode": "150600",
+      "coordinates": [
+        108.62911,
+        39.41164
+      ],
+      "aliases": [
+        "内蒙古鄂尔多斯",
+        "内蒙古鄂尔多斯市",
+        "内蒙古自治区鄂尔多斯",
+        "内蒙古自治区鄂尔多斯市",
+        "eerduosi"
+      ]
+    },
+    {
+      "code": "150700",
+      "name": "呼伦贝尔",
+      "fullName": "呼伦贝尔市",
+      "province": "内蒙古自治区",
+      "provinceCode": "150000",
+      "prefectureCode": "150700",
+      "coordinates": [
+        121.1966,
+        49.66139
+      ],
+      "aliases": [
+        "内蒙古呼伦贝尔",
+        "内蒙古呼伦贝尔市",
+        "内蒙古自治区呼伦贝尔",
+        "内蒙古自治区呼伦贝尔市",
+        "hulunbeier"
+      ]
+    },
+    {
+      "code": "150800",
+      "name": "巴彦淖尔",
+      "fullName": "巴彦淖尔市",
+      "province": "内蒙古自治区",
+      "provinceCode": "150000",
+      "prefectureCode": "150800",
+      "coordinates": [
+        107.5649,
+        41.44543
+      ],
+      "aliases": [
+        "内蒙古巴彦淖尔",
+        "内蒙古巴彦淖尔市",
+        "内蒙古自治区巴彦淖尔",
+        "内蒙古自治区巴彦淖尔市",
+        "bayannaoer"
+      ]
+    },
+    {
+      "code": "150900",
+      "name": "乌兰察布",
+      "fullName": "乌兰察布市",
+      "province": "内蒙古自治区",
+      "provinceCode": "150000",
+      "prefectureCode": "150900",
+      "coordinates": [
+        112.44359,
+        41.68203
+      ],
+      "aliases": [
+        "内蒙古乌兰察布",
+        "内蒙古乌兰察布市",
+        "内蒙古自治区乌兰察布",
+        "内蒙古自治区乌兰察布市",
+        "wulanchabu"
+      ]
+    },
+    {
+      "code": "152200",
+      "name": "兴安",
+      "fullName": "兴安盟",
+      "province": "内蒙古自治区",
+      "provinceCode": "150000",
+      "prefectureCode": "152200",
+      "coordinates": [
+        121.33767,
+        46.22484
+      ],
+      "aliases": [
+        "内蒙古兴安",
+        "内蒙古兴安盟",
+        "内蒙古自治区兴安",
+        "内蒙古自治区兴安盟",
+        "xingan"
+      ]
+    },
+    {
+      "code": "152500",
+      "name": "锡林郭勒",
+      "fullName": "锡林郭勒盟",
+      "province": "内蒙古自治区",
+      "provinceCode": "150000",
+      "prefectureCode": "152500",
+      "coordinates": [
+        115.48255,
+        44.19301
+      ],
+      "aliases": [
+        "内蒙古锡林郭勒",
+        "内蒙古锡林郭勒盟",
+        "内蒙古自治区锡林郭勒",
+        "内蒙古自治区锡林郭勒盟",
+        "xilinguole"
+      ]
+    },
+    {
+      "code": "152900",
+      "name": "阿拉善",
+      "fullName": "阿拉善盟",
+      "province": "内蒙古自治区",
+      "provinceCode": "150000",
+      "prefectureCode": "152900",
+      "coordinates": [
+        102.44786,
+        40.49739
+      ],
+      "aliases": [
+        "内蒙古阿拉善",
+        "内蒙古阿拉善盟",
+        "内蒙古自治区阿拉善",
+        "内蒙古自治区阿拉善盟",
+        "alashan"
+      ]
+    },
+    {
+      "code": "210100",
+      "name": "沈阳",
+      "fullName": "沈阳市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "210100",
+      "coordinates": [
+        123.1377,
+        42.0943
+      ],
+      "aliases": [
+        "辽宁沈阳",
+        "辽宁沈阳市",
+        "辽宁省沈阳",
+        "辽宁省沈阳市",
+        "shenyang"
+      ]
+    },
+    {
+      "code": "210200",
+      "name": "大连",
+      "fullName": "大连市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "210200",
+      "coordinates": [
+        122.19712,
+        39.59855
+      ],
+      "aliases": [
+        "辽宁大连",
+        "辽宁大连市",
+        "辽宁省大连",
+        "辽宁省大连市",
+        "dalian"
+      ]
+    },
+    {
+      "code": "210300",
+      "name": "鞍山",
+      "fullName": "鞍山市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "210300",
+      "coordinates": [
+        123.01188,
+        40.7138
+      ],
+      "aliases": [
+        "辽宁鞍山",
+        "辽宁鞍山市",
+        "辽宁省鞍山",
+        "辽宁省鞍山市",
+        "anshan"
+      ]
+    },
+    {
+      "code": "210400",
+      "name": "抚顺",
+      "fullName": "抚顺市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "210400",
+      "coordinates": [
+        124.65589,
+        41.83367
+      ],
+      "aliases": [
+        "辽宁抚顺",
+        "辽宁抚顺市",
+        "辽宁省抚顺",
+        "辽宁省抚顺市",
+        "fushun"
+      ]
+    },
+    {
+      "code": "210500",
+      "name": "本溪",
+      "fullName": "本溪市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "210500",
+      "coordinates": [
+        124.56923,
+        41.22837
+      ],
+      "aliases": [
+        "辽宁本溪",
+        "辽宁本溪市",
+        "辽宁省本溪",
+        "辽宁省本溪市",
+        "benxi"
+      ]
+    },
+    {
+      "code": "210600",
+      "name": "丹东",
+      "fullName": "丹东市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "210600",
+      "coordinates": [
+        124.40605,
+        40.53593
+      ],
+      "aliases": [
+        "辽宁丹东",
+        "辽宁丹东市",
+        "辽宁省丹东",
+        "辽宁省丹东市",
+        "dandong"
+      ]
+    },
+    {
+      "code": "210700",
+      "name": "锦州",
+      "fullName": "锦州市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "210700",
+      "coordinates": [
+        121.61395,
+        41.46148
+      ],
+      "aliases": [
+        "辽宁锦州",
+        "辽宁锦州市",
+        "辽宁省锦州",
+        "辽宁省锦州市",
+        "jinzhou"
+      ]
+    },
+    {
+      "code": "210800",
+      "name": "营口",
+      "fullName": "营口市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "210800",
+      "coordinates": [
+        122.46236,
+        40.39153
+      ],
+      "aliases": [
+        "辽宁营口",
+        "辽宁营口市",
+        "辽宁省营口",
+        "辽宁省营口市",
+        "yingkou"
+      ]
+    },
+    {
+      "code": "210900",
+      "name": "阜新",
+      "fullName": "阜新市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "210900",
+      "coordinates": [
+        121.95511,
+        42.27918
+      ],
+      "aliases": [
+        "辽宁阜新",
+        "辽宁阜新市",
+        "辽宁省阜新",
+        "辽宁省阜新市",
+        "fuxin"
+      ]
+    },
+    {
+      "code": "211000",
+      "name": "辽阳",
+      "fullName": "辽阳市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "211000",
+      "coordinates": [
+        123.24641,
+        41.18072
+      ],
+      "aliases": [
+        "辽宁辽阳",
+        "辽宁辽阳市",
+        "辽宁省辽阳",
+        "辽宁省辽阳市",
+        "liaoyang"
+      ]
+    },
+    {
+      "code": "211100",
+      "name": "盘锦",
+      "fullName": "盘锦市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "211100",
+      "coordinates": [
+        121.99975,
+        41.0748
+      ],
+      "aliases": [
+        "辽宁盘锦",
+        "辽宁盘锦市",
+        "辽宁省盘锦",
+        "辽宁省盘锦市",
+        "panjin"
+      ]
+    },
+    {
+      "code": "211200",
+      "name": "铁岭",
+      "fullName": "铁岭市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "211200",
+      "coordinates": [
+        124.17073,
+        42.64407
+      ],
+      "aliases": [
+        "辽宁铁岭",
+        "辽宁铁岭市",
+        "辽宁省铁岭",
+        "辽宁省铁岭市",
+        "tieling"
+      ]
+    },
+    {
+      "code": "211300",
+      "name": "朝阳",
+      "fullName": "朝阳市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "211300",
+      "coordinates": [
+        120.01544,
+        41.51132
+      ],
+      "aliases": [
+        "辽宁朝阳",
+        "辽宁朝阳市",
+        "辽宁省朝阳",
+        "辽宁省朝阳市",
+        "chaoyang"
+      ]
+    },
+    {
+      "code": "211400",
+      "name": "葫芦岛",
+      "fullName": "葫芦岛市",
+      "province": "辽宁省",
+      "provinceCode": "210000",
+      "prefectureCode": "211400",
+      "coordinates": [
+        120.19774,
+        40.62454
+      ],
+      "aliases": [
+        "辽宁葫芦岛",
+        "辽宁葫芦岛市",
+        "辽宁省葫芦岛",
+        "辽宁省葫芦岛市",
+        "huludao"
+      ]
+    },
+    {
+      "code": "220100",
+      "name": "长春",
+      "fullName": "长春市",
+      "province": "吉林省",
+      "provinceCode": "220000",
+      "prefectureCode": "220100",
+      "coordinates": [
+        125.5841,
+        44.28344
+      ],
+      "aliases": [
+        "吉林长春",
+        "吉林长春市",
+        "吉林省长春",
+        "吉林省长春市",
+        "changchun"
+      ]
+    },
+    {
+      "code": "220200",
+      "name": "吉林",
+      "fullName": "吉林市",
+      "province": "吉林省",
+      "provinceCode": "220000",
+      "prefectureCode": "220200",
+      "coordinates": [
+        126.84337,
+        43.57986
+      ],
+      "aliases": [
+        "吉林省吉林",
+        "吉林省吉林市",
+        "jilin"
+      ]
+    },
+    {
+      "code": "220300",
+      "name": "四平",
+      "fullName": "四平市",
+      "province": "吉林省",
+      "provinceCode": "220000",
+      "prefectureCode": "220300",
+      "coordinates": [
+        124.38403,
+        43.48357
+      ],
+      "aliases": [
+        "吉林四平",
+        "吉林四平市",
+        "吉林省四平",
+        "吉林省四平市",
+        "siping"
+      ]
+    },
+    {
+      "code": "220400",
+      "name": "辽源",
+      "fullName": "辽源市",
+      "province": "吉林省",
+      "provinceCode": "220000",
+      "prefectureCode": "220400",
+      "coordinates": [
+        125.30571,
+        42.81101
+      ],
+      "aliases": [
+        "吉林辽源",
+        "吉林辽源市",
+        "吉林省辽源",
+        "吉林省辽源市",
+        "liaoyuan"
+      ]
+    },
+    {
+      "code": "220500",
+      "name": "通化",
+      "fullName": "通化市",
+      "province": "吉林省",
+      "provinceCode": "220000",
+      "prefectureCode": "220500",
+      "coordinates": [
+        125.95014,
+        41.95377
+      ],
+      "aliases": [
+        "吉林通化",
+        "吉林通化市",
+        "吉林省通化",
+        "吉林省通化市",
+        "tonghua"
+      ]
+    },
+    {
+      "code": "220600",
+      "name": "白山",
+      "fullName": "白山市",
+      "province": "吉林省",
+      "provinceCode": "220000",
+      "prefectureCode": "220600",
+      "coordinates": [
+        127.28339,
+        42.06824
+      ],
+      "aliases": [
+        "吉林白山",
+        "吉林白山市",
+        "吉林省白山",
+        "吉林省白山市",
+        "baishan"
+      ]
+    },
+    {
+      "code": "220700",
+      "name": "松原",
+      "fullName": "松原市",
+      "province": "吉林省",
+      "provinceCode": "220000",
+      "prefectureCode": "220700",
+      "coordinates": [
+        124.47589,
+        44.80103
+      ],
+      "aliases": [
+        "吉林松原",
+        "吉林松原市",
+        "吉林省松原",
+        "吉林省松原市",
+        "songyuan"
+      ]
+    },
+    {
+      "code": "220800",
+      "name": "白城",
+      "fullName": "白城市",
+      "province": "吉林省",
+      "provinceCode": "220000",
+      "prefectureCode": "220800",
+      "coordinates": [
+        123.01257,
+        45.34551
+      ],
+      "aliases": [
+        "吉林白城",
+        "吉林白城市",
+        "吉林省白城",
+        "吉林省白城市",
+        "baicheng"
+      ]
+    },
+    {
+      "code": "222400",
+      "name": "延边",
+      "fullName": "延边朝鲜族自治州",
+      "province": "吉林省",
+      "provinceCode": "220000",
+      "prefectureCode": "222400",
+      "coordinates": [
+        129.1249,
+        43.14145
+      ],
+      "aliases": [
+        "吉林延边",
+        "吉林延边朝鲜族自治州",
+        "吉林省延边",
+        "吉林省延边朝鲜族自治州",
+        "yanbianchaoxianzu"
+      ]
+    },
+    {
+      "code": "230100",
+      "name": "哈尔滨",
+      "fullName": "哈尔滨市",
+      "province": "黑龙江省",
+      "provinceCode": "230000",
+      "prefectureCode": "230100",
+      "coordinates": [
+        127.9573,
+        45.63734
+      ],
+      "aliases": [
+        "黑龙江哈尔滨",
+        "黑龙江哈尔滨市",
+        "黑龙江省哈尔滨",
+        "黑龙江省哈尔滨市",
+        "haerbin"
+      ]
+    },
+    {
+      "code": "230200",
+      "name": "齐齐哈尔",
+      "fullName": "齐齐哈尔市",
+      "province": "黑龙江省",
+      "provinceCode": "230000",
+      "prefectureCode": "230200",
+      "coordinates": [
+        124.54591,
+        47.69996
+      ],
+      "aliases": [
+        "黑龙江齐齐哈尔",
+        "黑龙江齐齐哈尔市",
+        "黑龙江省齐齐哈尔",
+        "黑龙江省齐齐哈尔市",
+        "qiqihaer"
+      ]
+    },
+    {
+      "code": "230300",
+      "name": "鸡西",
+      "fullName": "鸡西市",
+      "province": "黑龙江省",
+      "provinceCode": "230000",
+      "prefectureCode": "230300",
+      "coordinates": [
+        132.28625,
+        45.62951
+      ],
+      "aliases": [
+        "黑龙江鸡西",
+        "黑龙江鸡西市",
+        "黑龙江省鸡西",
+        "黑龙江省鸡西市",
+        "jixi"
+      ]
+    },
+    {
+      "code": "230400",
+      "name": "鹤岗",
+      "fullName": "鹤岗市",
+      "province": "黑龙江省",
+      "provinceCode": "230000",
+      "prefectureCode": "230400",
+      "coordinates": [
+        130.79885,
+        47.63987
+      ],
+      "aliases": [
+        "黑龙江鹤岗",
+        "黑龙江鹤岗市",
+        "黑龙江省鹤岗",
+        "黑龙江省鹤岗市",
+        "hegang"
+      ]
+    },
+    {
+      "code": "230500",
+      "name": "双鸭山",
+      "fullName": "双鸭山市",
+      "province": "黑龙江省",
+      "provinceCode": "230000",
+      "prefectureCode": "230500",
+      "coordinates": [
+        132.54252,
+        46.67972
+      ],
+      "aliases": [
+        "黑龙江双鸭山",
+        "黑龙江双鸭山市",
+        "黑龙江省双鸭山",
+        "黑龙江省双鸭山市",
+        "shuangyashan"
+      ]
+    },
+    {
+      "code": "230600",
+      "name": "大庆",
+      "fullName": "大庆市",
+      "province": "黑龙江省",
+      "provinceCode": "230000",
+      "prefectureCode": "230600",
+      "coordinates": [
+        124.69965,
+        46.34676
+      ],
+      "aliases": [
+        "黑龙江大庆",
+        "黑龙江大庆市",
+        "黑龙江省大庆",
+        "黑龙江省大庆市",
+        "daqing"
+      ]
+    },
+    {
+      "code": "230700",
+      "name": "伊春",
+      "fullName": "伊春市",
+      "province": "黑龙江省",
+      "provinceCode": "230000",
+      "prefectureCode": "230700",
+      "coordinates": [
+        129.21128,
+        47.81162
+      ],
+      "aliases": [
+        "黑龙江伊春",
+        "黑龙江伊春市",
+        "黑龙江省伊春",
+        "黑龙江省伊春市",
+        "yichun"
+      ]
+    },
+    {
+      "code": "230800",
+      "name": "佳木斯",
+      "fullName": "佳木斯市",
+      "province": "黑龙江省",
+      "provinceCode": "230000",
+      "prefectureCode": "230800",
+      "coordinates": [
+        132.24005,
+        47.24591
+      ],
+      "aliases": [
+        "黑龙江佳木斯",
+        "黑龙江佳木斯市",
+        "黑龙江省佳木斯",
+        "黑龙江省佳木斯市",
+        "jiamusi"
+      ]
+    },
+    {
+      "code": "230900",
+      "name": "七台河",
+      "fullName": "七台河市",
+      "province": "黑龙江省",
+      "provinceCode": "230000",
+      "prefectureCode": "230900",
+      "coordinates": [
+        130.94236,
+        45.88185
+      ],
+      "aliases": [
+        "黑龙江七台河",
+        "黑龙江七台河市",
+        "黑龙江省七台河",
+        "黑龙江省七台河市",
+        "qitaihe"
+      ]
+    },
+    {
+      "code": "231000",
+      "name": "牡丹江",
+      "fullName": "牡丹江市",
+      "province": "黑龙江省",
+      "provinceCode": "230000",
+      "prefectureCode": "231000",
+      "coordinates": [
+        129.888,
+        44.5963
+      ],
+      "aliases": [
+        "黑龙江牡丹江",
+        "黑龙江牡丹江市",
+        "黑龙江省牡丹江",
+        "黑龙江省牡丹江市",
+        "mudanjiang"
+      ]
+    },
+    {
+      "code": "231100",
+      "name": "黑河",
+      "fullName": "黑河市",
+      "province": "黑龙江省",
+      "provinceCode": "230000",
+      "prefectureCode": "231100",
+      "coordinates": [
+        126.98597,
+        49.26325
+      ],
+      "aliases": [
+        "黑龙江黑河",
+        "黑龙江黑河市",
+        "黑龙江省黑河",
+        "黑龙江省黑河市",
+        "heihe"
+      ]
+    },
+    {
+      "code": "231200",
+      "name": "绥化",
+      "fullName": "绥化市",
+      "province": "黑龙江省",
+      "provinceCode": "230000",
+      "prefectureCode": "231200",
+      "coordinates": [
+        126.64558,
+        46.89371
+      ],
+      "aliases": [
+        "黑龙江绥化",
+        "黑龙江绥化市",
+        "黑龙江省绥化",
+        "黑龙江省绥化市",
+        "suihua"
+      ]
+    },
+    {
+      "code": "232700",
+      "name": "大兴安岭",
+      "fullName": "大兴安岭地区",
+      "province": "黑龙江省",
+      "provinceCode": "230000",
+      "prefectureCode": "232700",
+      "coordinates": [
+        124.20374,
+        52.3258
+      ],
+      "aliases": [
+        "黑龙江大兴安岭",
+        "黑龙江大兴安岭地区",
+        "黑龙江省大兴安岭",
+        "黑龙江省大兴安岭地区",
+        "daxinganling"
+      ]
+    },
+    {
+      "code": "310100",
+      "name": "上海",
+      "fullName": "上海市",
+      "province": "上海市",
+      "provinceCode": "310000",
+      "prefectureCode": "310000",
+      "coordinates": [
+        121.47329,
+        31.24027
+      ],
+      "aliases": [
+        "shanghai"
+      ]
+    },
+    {
+      "code": "320100",
+      "name": "南京",
+      "fullName": "南京市",
+      "province": "江苏省",
+      "provinceCode": "320000",
+      "prefectureCode": "320100",
+      "coordinates": [
+        118.84284,
+        31.9275
+      ],
+      "aliases": [
+        "江苏南京",
+        "江苏南京市",
+        "江苏省南京",
+        "江苏省南京市",
+        "nanjing"
+      ]
+    },
+    {
+      "code": "320200",
+      "name": "无锡",
+      "fullName": "无锡市",
+      "province": "江苏省",
+      "provinceCode": "320000",
+      "prefectureCode": "320200",
+      "coordinates": [
+        120.07656,
+        31.52692
+      ],
+      "aliases": [
+        "江苏无锡",
+        "江苏无锡市",
+        "江苏省无锡",
+        "江苏省无锡市",
+        "wuxi"
+      ]
+    },
+    {
+      "code": "320300",
+      "name": "徐州",
+      "fullName": "徐州市",
+      "province": "江苏省",
+      "provinceCode": "320000",
+      "prefectureCode": "320300",
+      "coordinates": [
+        117.51376,
+        34.35761
+      ],
+      "aliases": [
+        "江苏徐州",
+        "江苏徐州市",
+        "江苏省徐州",
+        "江苏省徐州市",
+        "xuzhou"
+      ]
+    },
+    {
+      "code": "320400",
+      "name": "常州",
+      "fullName": "常州市",
+      "province": "江苏省",
+      "provinceCode": "320000",
+      "prefectureCode": "320400",
+      "coordinates": [
+        119.63741,
+        31.62513
+      ],
+      "aliases": [
+        "江苏常州",
+        "江苏常州市",
+        "江苏省常州",
+        "江苏省常州市",
+        "changzhou"
+      ]
+    },
+    {
+      "code": "320500",
+      "name": "苏州",
+      "fullName": "苏州市",
+      "province": "江苏省",
+      "provinceCode": "320000",
+      "prefectureCode": "320500",
+      "coordinates": [
+        120.65154,
+        31.3812
+      ],
+      "aliases": [
+        "江苏苏州",
+        "江苏苏州市",
+        "江苏省苏州",
+        "江苏省苏州市",
+        "suzhou"
+      ]
+    },
+    {
+      "code": "320600",
+      "name": "南通",
+      "fullName": "南通市",
+      "province": "江苏省",
+      "provinceCode": "320000",
+      "prefectureCode": "320600",
+      "coordinates": [
+        121.02271,
+        32.18547
+      ],
+      "aliases": [
+        "江苏南通",
+        "江苏南通市",
+        "江苏省南通",
+        "江苏省南通市",
+        "nantong"
+      ]
+    },
+    {
+      "code": "320700",
+      "name": "连云港",
+      "fullName": "连云港市",
+      "province": "江苏省",
+      "provinceCode": "320000",
+      "prefectureCode": "320700",
+      "coordinates": [
+        119.13329,
+        34.53319
+      ],
+      "aliases": [
+        "江苏连云港",
+        "江苏连云港市",
+        "江苏省连云港",
+        "江苏省连云港市",
+        "lianyungang"
+      ]
+    },
+    {
+      "code": "320800",
+      "name": "淮安",
+      "fullName": "淮安市",
+      "province": "江苏省",
+      "provinceCode": "320000",
+      "prefectureCode": "320800",
+      "coordinates": [
+        118.96397,
+        33.35293
+      ],
+      "aliases": [
+        "江苏淮安",
+        "江苏淮安市",
+        "江苏省淮安",
+        "江苏省淮安市",
+        "huaian"
+      ]
+    },
+    {
+      "code": "320900",
+      "name": "盐城",
+      "fullName": "盐城市",
+      "province": "江苏省",
+      "provinceCode": "320000",
+      "prefectureCode": "320900",
+      "coordinates": [
+        120.18394,
+        33.50828
+      ],
+      "aliases": [
+        "江苏盐城",
+        "江苏盐城市",
+        "江苏省盐城",
+        "江苏省盐城市",
+        "yancheng"
+      ]
+    },
+    {
+      "code": "321000",
+      "name": "扬州",
+      "fullName": "扬州市",
+      "province": "江苏省",
+      "provinceCode": "320000",
+      "prefectureCode": "321000",
+      "coordinates": [
+        119.47424,
+        32.73804
+      ],
+      "aliases": [
+        "江苏扬州",
+        "江苏扬州市",
+        "江苏省扬州",
+        "江苏省扬州市",
+        "yangzhou"
+      ]
+    },
+    {
+      "code": "321100",
+      "name": "镇江",
+      "fullName": "镇江市",
+      "province": "江苏省",
+      "provinceCode": "320000",
+      "prefectureCode": "321100",
+      "coordinates": [
+        119.4539,
+        32.01674
+      ],
+      "aliases": [
+        "江苏镇江",
+        "江苏镇江市",
+        "江苏省镇江",
+        "江苏省镇江市",
+        "zhenjiang"
+      ]
+    },
+    {
+      "code": "321200",
+      "name": "泰州",
+      "fullName": "泰州市",
+      "province": "江苏省",
+      "provinceCode": "320000",
+      "prefectureCode": "321200",
+      "coordinates": [
+        120.05668,
+        32.57157
+      ],
+      "aliases": [
+        "江苏泰州",
+        "江苏泰州市",
+        "江苏省泰州",
+        "江苏省泰州市",
+        "taizhou"
+      ]
+    },
+    {
+      "code": "321300",
+      "name": "宿迁",
+      "fullName": "宿迁市",
+      "province": "江苏省",
+      "provinceCode": "320000",
+      "prefectureCode": "321300",
+      "coordinates": [
+        118.52046,
+        33.78427
+      ],
+      "aliases": [
+        "江苏宿迁",
+        "江苏宿迁市",
+        "江苏省宿迁",
+        "江苏省宿迁市",
+        "suqian"
+      ]
+    },
+    {
+      "code": "330100",
+      "name": "杭州",
+      "fullName": "杭州市",
+      "province": "浙江省",
+      "provinceCode": "330000",
+      "prefectureCode": "330100",
+      "coordinates": [
+        119.46999,
+        29.90031
+      ],
+      "aliases": [
+        "浙江杭州",
+        "浙江杭州市",
+        "浙江省杭州",
+        "浙江省杭州市",
+        "hangzhou"
+      ]
+    },
+    {
+      "code": "330200",
+      "name": "宁波",
+      "fullName": "宁波市",
+      "province": "浙江省",
+      "provinceCode": "330000",
+      "prefectureCode": "330200",
+      "coordinates": [
+        121.45017,
+        29.75415
+      ],
+      "aliases": [
+        "浙江宁波",
+        "浙江宁波市",
+        "浙江省宁波",
+        "浙江省宁波市",
+        "ningbo"
+      ]
+    },
+    {
+      "code": "330300",
+      "name": "温州",
+      "fullName": "温州市",
+      "province": "浙江省",
+      "provinceCode": "330000",
+      "prefectureCode": "330300",
+      "coordinates": [
+        120.43537,
+        27.90411
+      ],
+      "aliases": [
+        "浙江温州",
+        "浙江温州市",
+        "浙江省温州",
+        "浙江省温州市",
+        "wenzhou"
+      ]
+    },
+    {
+      "code": "330400",
+      "name": "嘉兴",
+      "fullName": "嘉兴市",
+      "province": "浙江省",
+      "provinceCode": "330000",
+      "prefectureCode": "330400",
+      "coordinates": [
+        120.80345,
+        30.61651
+      ],
+      "aliases": [
+        "浙江嘉兴",
+        "浙江嘉兴市",
+        "浙江省嘉兴",
+        "浙江省嘉兴市",
+        "jiaxing"
+      ]
+    },
+    {
+      "code": "330500",
+      "name": "湖州",
+      "fullName": "湖州市",
+      "province": "浙江省",
+      "provinceCode": "330000",
+      "prefectureCode": "330500",
+      "coordinates": [
+        119.86864,
+        30.74423
+      ],
+      "aliases": [
+        "浙江湖州",
+        "浙江湖州市",
+        "浙江省湖州",
+        "浙江省湖州市",
+        "huzhou"
+      ]
+    },
+    {
+      "code": "330600",
+      "name": "绍兴",
+      "fullName": "绍兴市",
+      "province": "浙江省",
+      "provinceCode": "330000",
+      "prefectureCode": "330600",
+      "coordinates": [
+        120.63646,
+        29.73509
+      ],
+      "aliases": [
+        "浙江绍兴",
+        "浙江绍兴市",
+        "浙江省绍兴",
+        "浙江省绍兴市",
+        "shaoxing"
+      ]
+    },
+    {
+      "code": "330700",
+      "name": "金华",
+      "fullName": "金华市",
+      "province": "浙江省",
+      "provinceCode": "330000",
+      "prefectureCode": "330700",
+      "coordinates": [
+        119.95233,
+        29.11818
+      ],
+      "aliases": [
+        "浙江金华",
+        "浙江金华市",
+        "浙江省金华",
+        "浙江省金华市",
+        "jinhua"
+      ]
+    },
+    {
+      "code": "330800",
+      "name": "衢州",
+      "fullName": "衢州市",
+      "province": "浙江省",
+      "provinceCode": "330000",
+      "prefectureCode": "330800",
+      "coordinates": [
+        118.67474,
+        28.93435
+      ],
+      "aliases": [
+        "浙江衢州",
+        "浙江衢州市",
+        "浙江省衢州",
+        "浙江省衢州市",
+        "quzhou"
+      ]
+    },
+    {
+      "code": "330900",
+      "name": "舟山",
+      "fullName": "舟山市",
+      "province": "浙江省",
+      "provinceCode": "330000",
+      "prefectureCode": "330900",
+      "coordinates": [
+        122.1418,
+        30.05885
+      ],
+      "aliases": [
+        "浙江舟山",
+        "浙江舟山市",
+        "浙江省舟山",
+        "浙江省舟山市",
+        "zhoushan"
+      ]
+    },
+    {
+      "code": "331000",
+      "name": "台州",
+      "fullName": "台州市",
+      "province": "浙江省",
+      "provinceCode": "330000",
+      "prefectureCode": "331000",
+      "coordinates": [
+        121.10675,
+        28.77279
+      ],
+      "aliases": [
+        "浙江台州",
+        "浙江台州市",
+        "浙江省台州",
+        "浙江省台州市",
+        "taizhou"
+      ]
+    },
+    {
+      "code": "331100",
+      "name": "丽水",
+      "fullName": "丽水市",
+      "province": "浙江省",
+      "provinceCode": "330000",
+      "prefectureCode": "331100",
+      "coordinates": [
+        119.51191,
+        28.19932
+      ],
+      "aliases": [
+        "浙江丽水",
+        "浙江丽水市",
+        "浙江省丽水",
+        "浙江省丽水市",
+        "lishui"
+      ]
+    },
+    {
+      "code": "340100",
+      "name": "合肥",
+      "fullName": "合肥市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "340100",
+      "coordinates": [
+        117.35569,
+        31.76334
+      ],
+      "aliases": [
+        "安徽合肥",
+        "安徽合肥市",
+        "安徽省合肥",
+        "安徽省合肥市",
+        "hefei"
+      ]
+    },
+    {
+      "code": "340200",
+      "name": "芜湖",
+      "fullName": "芜湖市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "340200",
+      "coordinates": [
+        118.13497,
+        31.1626
+      ],
+      "aliases": [
+        "安徽芜湖",
+        "安徽芜湖市",
+        "安徽省芜湖",
+        "安徽省芜湖市",
+        "wuhu"
+      ]
+    },
+    {
+      "code": "340300",
+      "name": "蚌埠",
+      "fullName": "蚌埠市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "340300",
+      "coordinates": [
+        117.32559,
+        33.10862
+      ],
+      "aliases": [
+        "安徽蚌埠",
+        "安徽蚌埠市",
+        "安徽省蚌埠",
+        "安徽省蚌埠市",
+        "bengbu"
+      ]
+    },
+    {
+      "code": "340400",
+      "name": "淮南",
+      "fullName": "淮南市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "340400",
+      "coordinates": [
+        116.76857,
+        32.47226
+      ],
+      "aliases": [
+        "安徽淮南",
+        "安徽淮南市",
+        "安徽省淮南",
+        "安徽省淮南市",
+        "huainan"
+      ]
+    },
+    {
+      "code": "340500",
+      "name": "马鞍山",
+      "fullName": "马鞍山市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "340500",
+      "coordinates": [
+        118.3649,
+        31.63711
+      ],
+      "aliases": [
+        "安徽马鞍山",
+        "安徽马鞍山市",
+        "安徽省马鞍山",
+        "安徽省马鞍山市",
+        "maanshan"
+      ]
+    },
+    {
+      "code": "340600",
+      "name": "淮北",
+      "fullName": "淮北市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "340600",
+      "coordinates": [
+        116.73945,
+        33.71961
+      ],
+      "aliases": [
+        "安徽淮北",
+        "安徽淮北市",
+        "安徽省淮北",
+        "安徽省淮北市",
+        "huaibei"
+      ]
+    },
+    {
+      "code": "340700",
+      "name": "铜陵",
+      "fullName": "铜陵市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "340700",
+      "coordinates": [
+        117.56239,
+        30.89
+      ],
+      "aliases": [
+        "安徽铜陵",
+        "安徽铜陵市",
+        "安徽省铜陵",
+        "安徽省铜陵市",
+        "tongling"
+      ]
+    },
+    {
+      "code": "340800",
+      "name": "安庆",
+      "fullName": "安庆市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "340800",
+      "coordinates": [
+        116.48707,
+        30.57618
+      ],
+      "aliases": [
+        "安徽安庆",
+        "安徽安庆市",
+        "安徽省安庆",
+        "安徽省安庆市",
+        "anqing"
+      ]
+    },
+    {
+      "code": "341000",
+      "name": "黄山",
+      "fullName": "黄山市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "341000",
+      "coordinates": [
+        118.07105,
+        29.90678
+      ],
+      "aliases": [
+        "安徽黄山",
+        "安徽黄山市",
+        "安徽省黄山",
+        "安徽省黄山市",
+        "huangshan"
+      ]
+    },
+    {
+      "code": "341100",
+      "name": "滁州",
+      "fullName": "滁州市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "341100",
+      "coordinates": [
+        118.10254,
+        32.54422
+      ],
+      "aliases": [
+        "安徽滁州",
+        "安徽滁州市",
+        "安徽省滁州",
+        "安徽省滁州市",
+        "chuzhou"
+      ]
+    },
+    {
+      "code": "341200",
+      "name": "阜阳",
+      "fullName": "阜阳市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "341200",
+      "coordinates": [
+        115.70365,
+        32.91741
+      ],
+      "aliases": [
+        "安徽阜阳",
+        "安徽阜阳市",
+        "安徽省阜阳",
+        "安徽省阜阳市",
+        "fuyang"
+      ]
+    },
+    {
+      "code": "341300",
+      "name": "宿州",
+      "fullName": "宿州市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "341300",
+      "coordinates": [
+        117.21105,
+        33.85851
+      ],
+      "aliases": [
+        "安徽宿州",
+        "安徽宿州市",
+        "安徽省宿州",
+        "安徽省宿州市",
+        "suzhou"
+      ]
+    },
+    {
+      "code": "341500",
+      "name": "六安",
+      "fullName": "六安市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "341500",
+      "coordinates": [
+        116.22958,
+        31.66015
+      ],
+      "aliases": [
+        "安徽六安",
+        "安徽六安市",
+        "安徽省六安",
+        "安徽省六安市",
+        "liuan"
+      ]
+    },
+    {
+      "code": "341600",
+      "name": "亳州",
+      "fullName": "亳州市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "341600",
+      "coordinates": [
+        116.18069,
+        33.43544
+      ],
+      "aliases": [
+        "安徽亳州",
+        "安徽亳州市",
+        "安徽省亳州",
+        "安徽省亳州市",
+        "bozhou"
+      ]
+    },
+    {
+      "code": "341700",
+      "name": "池州",
+      "fullName": "池州市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "341700",
+      "coordinates": [
+        117.36487,
+        30.28455
+      ],
+      "aliases": [
+        "安徽池州",
+        "安徽池州市",
+        "安徽省池州",
+        "安徽省池州市",
+        "chizhou"
+      ]
+    },
+    {
+      "code": "341800",
+      "name": "宣城",
+      "fullName": "宣城市",
+      "province": "安徽省",
+      "provinceCode": "340000",
+      "prefectureCode": "341800",
+      "coordinates": [
+        118.85239,
+        30.68625
+      ],
+      "aliases": [
+        "安徽宣城",
+        "安徽宣城市",
+        "安徽省宣城",
+        "安徽省宣城市",
+        "xuancheng"
+      ]
+    },
+    {
+      "code": "350100",
+      "name": "福州",
+      "fullName": "福州市",
+      "province": "福建省",
+      "provinceCode": "350000",
+      "prefectureCode": "350100",
+      "coordinates": [
+        119.1588,
+        26.06375
+      ],
+      "aliases": [
+        "福建福州",
+        "福建福州市",
+        "福建省福州",
+        "福建省福州市",
+        "fuzhou"
+      ]
+    },
+    {
+      "code": "350200",
+      "name": "厦门",
+      "fullName": "厦门市",
+      "province": "福建省",
+      "provinceCode": "350000",
+      "prefectureCode": "350200",
+      "coordinates": [
+        118.11145,
+        24.69667
+      ],
+      "aliases": [
+        "福建厦门",
+        "福建厦门市",
+        "福建省厦门",
+        "福建省厦门市",
+        "xiamen"
+      ]
+    },
+    {
+      "code": "350300",
+      "name": "莆田",
+      "fullName": "莆田市",
+      "province": "福建省",
+      "provinceCode": "350000",
+      "prefectureCode": "350300",
+      "coordinates": [
+        118.88112,
+        25.45583
+      ],
+      "aliases": [
+        "福建莆田",
+        "福建莆田市",
+        "福建省莆田",
+        "福建省莆田市",
+        "putian"
+      ]
+    },
+    {
+      "code": "350400",
+      "name": "三明",
+      "fullName": "三明市",
+      "province": "福建省",
+      "provinceCode": "350000",
+      "prefectureCode": "350400",
+      "coordinates": [
+        117.39559,
+        26.2987
+      ],
+      "aliases": [
+        "福建三明",
+        "福建三明市",
+        "福建省三明",
+        "福建省三明市",
+        "sanming"
+      ]
+    },
+    {
+      "code": "350500",
+      "name": "泉州",
+      "fullName": "泉州市",
+      "province": "福建省",
+      "provinceCode": "350000",
+      "prefectureCode": "350500",
+      "coordinates": [
+        118.25552,
+        25.21003
+      ],
+      "aliases": [
+        "福建泉州",
+        "福建泉州市",
+        "福建省泉州",
+        "福建省泉州市",
+        "quanzhou"
+      ]
+    },
+    {
+      "code": "350600",
+      "name": "漳州",
+      "fullName": "漳州市",
+      "province": "福建省",
+      "provinceCode": "350000",
+      "prefectureCode": "350600",
+      "coordinates": [
+        117.44297,
+        24.36539
+      ],
+      "aliases": [
+        "福建漳州",
+        "福建漳州市",
+        "福建省漳州",
+        "福建省漳州市",
+        "zhangzhou"
+      ]
+    },
+    {
+      "code": "350700",
+      "name": "南平",
+      "fullName": "南平市",
+      "province": "福建省",
+      "provinceCode": "350000",
+      "prefectureCode": "350700",
+      "coordinates": [
+        118.1421,
+        27.33882
+      ],
+      "aliases": [
+        "福建南平",
+        "福建南平市",
+        "福建省南平",
+        "福建省南平市",
+        "nanping"
+      ]
+    },
+    {
+      "code": "350800",
+      "name": "龙岩",
+      "fullName": "龙岩市",
+      "province": "福建省",
+      "provinceCode": "350000",
+      "prefectureCode": "350800",
+      "coordinates": [
+        116.73892,
+        25.29295
+      ],
+      "aliases": [
+        "福建龙岩",
+        "福建龙岩市",
+        "福建省龙岩",
+        "福建省龙岩市",
+        "longyan"
+      ]
+    },
+    {
+      "code": "350900",
+      "name": "宁德",
+      "fullName": "宁德市",
+      "province": "福建省",
+      "provinceCode": "350000",
+      "prefectureCode": "350900",
+      "coordinates": [
+        119.46795,
+        26.97753
+      ],
+      "aliases": [
+        "福建宁德",
+        "福建宁德市",
+        "福建省宁德",
+        "福建省宁德市",
+        "ningde"
+      ]
+    },
+    {
+      "code": "360100",
+      "name": "南昌",
+      "fullName": "南昌市",
+      "province": "江西省",
+      "provinceCode": "360000",
+      "prefectureCode": "360100",
+      "coordinates": [
+        116.01909,
+        28.64918
+      ],
+      "aliases": [
+        "江西南昌",
+        "江西南昌市",
+        "江西省南昌",
+        "江西省南昌市",
+        "nanchang"
+      ]
+    },
+    {
+      "code": "360200",
+      "name": "景德镇",
+      "fullName": "景德镇市",
+      "province": "江西省",
+      "provinceCode": "360000",
+      "prefectureCode": "360200",
+      "coordinates": [
+        117.2698,
+        29.30757
+      ],
+      "aliases": [
+        "江西景德镇",
+        "江西景德镇市",
+        "江西省景德镇",
+        "江西省景德镇市",
+        "jingdezhen"
+      ]
+    },
+    {
+      "code": "360300",
+      "name": "萍乡",
+      "fullName": "萍乡市",
+      "province": "江西省",
+      "provinceCode": "360000",
+      "prefectureCode": "360300",
+      "coordinates": [
+        113.90275,
+        27.51147
+      ],
+      "aliases": [
+        "江西萍乡",
+        "江西萍乡市",
+        "江西省萍乡",
+        "江西省萍乡市",
+        "pingxiang"
+      ]
+    },
+    {
+      "code": "360400",
+      "name": "九江",
+      "fullName": "九江市",
+      "province": "江西省",
+      "provinceCode": "360000",
+      "prefectureCode": "360400",
+      "coordinates": [
+        115.45254,
+        29.32176
+      ],
+      "aliases": [
+        "江西九江",
+        "江西九江市",
+        "江西省九江",
+        "江西省九江市",
+        "jiujiang"
+      ]
+    },
+    {
+      "code": "360500",
+      "name": "新余",
+      "fullName": "新余市",
+      "province": "江西省",
+      "provinceCode": "360000",
+      "prefectureCode": "360500",
+      "coordinates": [
+        114.85219,
+        27.8452
+      ],
+      "aliases": [
+        "江西新余",
+        "江西新余市",
+        "江西省新余",
+        "江西省新余市",
+        "xinyu"
+      ]
+    },
+    {
+      "code": "360600",
+      "name": "鹰潭",
+      "fullName": "鹰潭市",
+      "province": "江西省",
+      "provinceCode": "360000",
+      "prefectureCode": "360600",
+      "coordinates": [
+        117.10858,
+        28.22413
+      ],
+      "aliases": [
+        "江西鹰潭",
+        "江西鹰潭市",
+        "江西省鹰潭",
+        "江西省鹰潭市",
+        "yingtan"
+      ]
+    },
+    {
+      "code": "360700",
+      "name": "赣州",
+      "fullName": "赣州市",
+      "province": "江西省",
+      "provinceCode": "360000",
+      "prefectureCode": "360700",
+      "coordinates": [
+        115.27302,
+        25.70892
+      ],
+      "aliases": [
+        "江西赣州",
+        "江西赣州市",
+        "江西省赣州",
+        "江西省赣州市",
+        "ganzhou"
+      ]
+    },
+    {
+      "code": "360800",
+      "name": "吉安",
+      "fullName": "吉安市",
+      "province": "江西省",
+      "provinceCode": "360000",
+      "prefectureCode": "360800",
+      "coordinates": [
+        114.82469,
+        26.9738
+      ],
+      "aliases": [
+        "江西吉安",
+        "江西吉安市",
+        "江西省吉安",
+        "江西省吉安市",
+        "jian"
+      ]
+    },
+    {
+      "code": "360900",
+      "name": "宜春",
+      "fullName": "宜春市",
+      "province": "江西省",
+      "provinceCode": "360000",
+      "prefectureCode": "360900",
+      "coordinates": [
+        114.97267,
+        28.30614
+      ],
+      "aliases": [
+        "江西宜春",
+        "江西宜春市",
+        "江西省宜春",
+        "江西省宜春市",
+        "yichun"
+      ]
+    },
+    {
+      "code": "361000",
+      "name": "抚州",
+      "fullName": "抚州市",
+      "province": "江西省",
+      "provinceCode": "360000",
+      "prefectureCode": "361000",
+      "coordinates": [
+        116.43434,
+        27.5099
+      ],
+      "aliases": [
+        "江西抚州",
+        "江西抚州市",
+        "江西省抚州",
+        "江西省抚州市",
+        "fuzhou"
+      ]
+    },
+    {
+      "code": "361100",
+      "name": "上饶",
+      "fullName": "上饶市",
+      "province": "江西省",
+      "provinceCode": "360000",
+      "prefectureCode": "361100",
+      "coordinates": [
+        117.47213,
+        28.77341
+      ],
+      "aliases": [
+        "江西上饶",
+        "江西上饶市",
+        "江西省上饶",
+        "江西省上饶市",
+        "shangrao"
+      ]
+    },
+    {
+      "code": "370100",
+      "name": "济南",
+      "fullName": "济南市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "370100",
+      "coordinates": [
+        117.21475,
+        36.63685
+      ],
+      "aliases": [
+        "山东济南",
+        "山东济南市",
+        "山东省济南",
+        "山东省济南市",
+        "jinan"
+      ]
+    },
+    {
+      "code": "370200",
+      "name": "青岛",
+      "fullName": "青岛市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "370200",
+      "coordinates": [
+        120.14212,
+        36.45318
+      ],
+      "aliases": [
+        "山东青岛",
+        "山东青岛市",
+        "山东省青岛",
+        "山东省青岛市",
+        "qingdao"
+      ]
+    },
+    {
+      "code": "370300",
+      "name": "淄博",
+      "fullName": "淄博市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "370300",
+      "coordinates": [
+        118.0534,
+        36.60798
+      ],
+      "aliases": [
+        "山东淄博",
+        "山东淄博市",
+        "山东省淄博",
+        "山东省淄博市",
+        "zibo"
+      ]
+    },
+    {
+      "code": "370400",
+      "name": "枣庄",
+      "fullName": "枣庄市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "370400",
+      "coordinates": [
+        117.3933,
+        34.91595
+      ],
+      "aliases": [
+        "山东枣庄",
+        "山东枣庄市",
+        "山东省枣庄",
+        "山东省枣庄市",
+        "zaozhuang"
+      ]
+    },
+    {
+      "code": "370500",
+      "name": "东营",
+      "fullName": "东营市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "370500",
+      "coordinates": [
+        118.60252,
+        37.62219
+      ],
+      "aliases": [
+        "山东东营",
+        "山东东营市",
+        "山东省东营",
+        "山东省东营市",
+        "dongying"
+      ]
+    },
+    {
+      "code": "370600",
+      "name": "烟台",
+      "fullName": "烟台市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "370600",
+      "coordinates": [
+        120.7982,
+        37.23672
+      ],
+      "aliases": [
+        "山东烟台",
+        "山东烟台市",
+        "山东省烟台",
+        "山东省烟台市",
+        "yantai"
+      ]
+    },
+    {
+      "code": "370700",
+      "name": "潍坊",
+      "fullName": "潍坊市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "370700",
+      "coordinates": [
+        119.07093,
+        36.54581
+      ],
+      "aliases": [
+        "山东潍坊",
+        "山东潍坊市",
+        "山东省潍坊",
+        "山东省潍坊市",
+        "weifang"
+      ]
+    },
+    {
+      "code": "370800",
+      "name": "济宁",
+      "fullName": "济宁市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "370800",
+      "coordinates": [
+        116.73237,
+        35.374
+      ],
+      "aliases": [
+        "山东济宁",
+        "山东济宁市",
+        "山东省济宁",
+        "山东省济宁市",
+        "jining"
+      ]
+    },
+    {
+      "code": "370900",
+      "name": "泰安",
+      "fullName": "泰安市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "370900",
+      "coordinates": [
+        117.02596,
+        36.00103
+      ],
+      "aliases": [
+        "山东泰安",
+        "山东泰安市",
+        "山东省泰安",
+        "山东省泰安市",
+        "taian"
+      ]
+    },
+    {
+      "code": "371000",
+      "name": "威海",
+      "fullName": "威海市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "371000",
+      "coordinates": [
+        121.98222,
+        37.12016
+      ],
+      "aliases": [
+        "山东威海",
+        "山东威海市",
+        "山东省威海",
+        "山东省威海市",
+        "weihai"
+      ]
+    },
+    {
+      "code": "371100",
+      "name": "日照",
+      "fullName": "日照市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "371100",
+      "coordinates": [
+        119.13528,
+        35.58272
+      ],
+      "aliases": [
+        "山东日照",
+        "山东日照市",
+        "山东省日照",
+        "山东省日照市",
+        "rizhao"
+      ]
+    },
+    {
+      "code": "371300",
+      "name": "临沂",
+      "fullName": "临沂市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "371300",
+      "coordinates": [
+        118.28049,
+        35.30887
+      ],
+      "aliases": [
+        "山东临沂",
+        "山东临沂市",
+        "山东省临沂",
+        "山东省临沂市",
+        "linyi"
+      ]
+    },
+    {
+      "code": "371400",
+      "name": "德州",
+      "fullName": "德州市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "371400",
+      "coordinates": [
+        116.6463,
+        37.2476
+      ],
+      "aliases": [
+        "山东德州",
+        "山东德州市",
+        "山东省德州",
+        "山东省德州市",
+        "dezhou"
+      ]
+    },
+    {
+      "code": "371500",
+      "name": "聊城",
+      "fullName": "聊城市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "371500",
+      "coordinates": [
+        115.88082,
+        36.4586
+      ],
+      "aliases": [
+        "山东聊城",
+        "山东聊城市",
+        "山东省聊城",
+        "山东省聊城市",
+        "liaocheng"
+      ]
+    },
+    {
+      "code": "371600",
+      "name": "滨州",
+      "fullName": "滨州市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "371600",
+      "coordinates": [
+        117.83869,
+        37.53315
+      ],
+      "aliases": [
+        "山东滨州",
+        "山东滨州市",
+        "山东省滨州",
+        "山东省滨州市",
+        "binzhou"
+      ]
+    },
+    {
+      "code": "371700",
+      "name": "菏泽",
+      "fullName": "菏泽市",
+      "province": "山东省",
+      "provinceCode": "370000",
+      "prefectureCode": "371700",
+      "coordinates": [
+        115.69249,
+        35.15063
+      ],
+      "aliases": [
+        "山东菏泽",
+        "山东菏泽市",
+        "山东省菏泽",
+        "山东省菏泽市",
+        "heze"
+      ]
+    },
+    {
+      "code": "410100",
+      "name": "郑州",
+      "fullName": "郑州市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "410100",
+      "coordinates": [
+        113.48086,
+        34.62186
+      ],
+      "aliases": [
+        "河南郑州",
+        "河南郑州市",
+        "河南省郑州",
+        "河南省郑州市",
+        "zhengzhou"
+      ]
+    },
+    {
+      "code": "410200",
+      "name": "开封",
+      "fullName": "开封市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "410200",
+      "coordinates": [
+        114.55335,
+        34.61082
+      ],
+      "aliases": [
+        "河南开封",
+        "河南开封市",
+        "河南省开封",
+        "河南省开封市",
+        "kaifeng"
+      ]
+    },
+    {
+      "code": "410300",
+      "name": "洛阳",
+      "fullName": "洛阳市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "410300",
+      "coordinates": [
+        112.03137,
+        34.29111
+      ],
+      "aliases": [
+        "河南洛阳",
+        "河南洛阳市",
+        "河南省洛阳",
+        "河南省洛阳市",
+        "luoyang"
+      ]
+    },
+    {
+      "code": "410400",
+      "name": "平顶山",
+      "fullName": "平顶山市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "410400",
+      "coordinates": [
+        113.01183,
+        33.79542
+      ],
+      "aliases": [
+        "河南平顶山",
+        "河南平顶山市",
+        "河南省平顶山",
+        "河南省平顶山市",
+        "pingdingshan"
+      ]
+    },
+    {
+      "code": "410500",
+      "name": "安阳",
+      "fullName": "安阳市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "410500",
+      "coordinates": [
+        114.35386,
+        35.8768
+      ],
+      "aliases": [
+        "河南安阳",
+        "河南安阳市",
+        "河南省安阳",
+        "河南省安阳市",
+        "anyang"
+      ]
+    },
+    {
+      "code": "410600",
+      "name": "鹤壁",
+      "fullName": "鹤壁市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "410600",
+      "coordinates": [
+        114.3109,
+        35.72204
+      ],
+      "aliases": [
+        "河南鹤壁",
+        "河南鹤壁市",
+        "河南省鹤壁",
+        "河南省鹤壁市",
+        "hebi"
+      ]
+    },
+    {
+      "code": "410700",
+      "name": "新乡",
+      "fullName": "新乡市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "410700",
+      "coordinates": [
+        114.08865,
+        35.26213
+      ],
+      "aliases": [
+        "河南新乡",
+        "河南新乡市",
+        "河南省新乡",
+        "河南省新乡市",
+        "xinxiang"
+      ]
+    },
+    {
+      "code": "410800",
+      "name": "焦作",
+      "fullName": "焦作市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "410800",
+      "coordinates": [
+        113.1291,
+        35.11671
+      ],
+      "aliases": [
+        "河南焦作",
+        "河南焦作市",
+        "河南省焦作",
+        "河南省焦作市",
+        "jiaozuo"
+      ]
+    },
+    {
+      "code": "410900",
+      "name": "濮阳",
+      "fullName": "濮阳市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "410900",
+      "coordinates": [
+        115.28214,
+        35.80836
+      ],
+      "aliases": [
+        "河南濮阳",
+        "河南濮阳市",
+        "河南省濮阳",
+        "河南省濮阳市",
+        "puyang"
+      ]
+    },
+    {
+      "code": "411000",
+      "name": "许昌",
+      "fullName": "许昌市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "411000",
+      "coordinates": [
+        113.70977,
+        34.07245
+      ],
+      "aliases": [
+        "河南许昌",
+        "河南许昌市",
+        "河南省许昌",
+        "河南省许昌市",
+        "xuchang"
+      ]
+    },
+    {
+      "code": "411100",
+      "name": "漯河",
+      "fullName": "漯河市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "411100",
+      "coordinates": [
+        113.89998,
+        33.65583
+      ],
+      "aliases": [
+        "河南漯河",
+        "河南漯河市",
+        "河南省漯河",
+        "河南省漯河市",
+        "luohe"
+      ]
+    },
+    {
+      "code": "411200",
+      "name": "三门峡",
+      "fullName": "三门峡市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "411200",
+      "coordinates": [
+        111.10591,
+        34.36081
+      ],
+      "aliases": [
+        "河南三门峡",
+        "河南三门峡市",
+        "河南省三门峡",
+        "河南省三门峡市",
+        "sanmenxia"
+      ]
+    },
+    {
+      "code": "411300",
+      "name": "南阳",
+      "fullName": "南阳市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "411300",
+      "coordinates": [
+        112.2842,
+        33.04293
+      ],
+      "aliases": [
+        "河南南阳",
+        "河南南阳市",
+        "河南省南阳",
+        "河南省南阳市",
+        "nanyang"
+      ]
+    },
+    {
+      "code": "411400",
+      "name": "商丘",
+      "fullName": "商丘市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "411400",
+      "coordinates": [
+        115.69816,
+        34.28838
+      ],
+      "aliases": [
+        "河南商丘",
+        "河南商丘市",
+        "河南省商丘",
+        "河南省商丘市",
+        "shangqiu"
+      ]
+    },
+    {
+      "code": "411500",
+      "name": "信阳",
+      "fullName": "信阳市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "411500",
+      "coordinates": [
+        114.88354,
+        32.08121
+      ],
+      "aliases": [
+        "河南信阳",
+        "河南信阳市",
+        "河南省信阳",
+        "河南省信阳市",
+        "xinyang"
+      ]
+    },
+    {
+      "code": "411600",
+      "name": "周口",
+      "fullName": "周口市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "411600",
+      "coordinates": [
+        114.87771,
+        33.72179
+      ],
+      "aliases": [
+        "河南周口",
+        "河南周口市",
+        "河南省周口",
+        "河南省周口市",
+        "zhoukou"
+      ]
+    },
+    {
+      "code": "411700",
+      "name": "驻马店",
+      "fullName": "驻马店市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "411700",
+      "coordinates": [
+        114.15079,
+        32.92342
+      ],
+      "aliases": [
+        "河南驻马店",
+        "河南驻马店市",
+        "河南省驻马店",
+        "河南省驻马店市",
+        "zhumadian"
+      ]
+    },
+    {
+      "code": "419001",
+      "name": "济源",
+      "fullName": "济源市",
+      "province": "河南省",
+      "provinceCode": "410000",
+      "prefectureCode": "419001",
+      "coordinates": [
+        112.39154,
+        35.10014
+      ],
+      "aliases": [
+        "河南济源",
+        "河南济源市",
+        "河南省济源",
+        "河南省济源市",
+        "jiyuan"
+      ]
+    },
+    {
+      "code": "420100",
+      "name": "武汉",
+      "fullName": "武汉市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "420100",
+      "coordinates": [
+        114.34296,
+        30.62352
+      ],
+      "aliases": [
+        "湖北武汉",
+        "湖北武汉市",
+        "湖北省武汉",
+        "湖北省武汉市",
+        "wuhan"
+      ]
+    },
+    {
+      "code": "420200",
+      "name": "黄石",
+      "fullName": "黄石市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "420200",
+      "coordinates": [
+        115.02551,
+        29.92688
+      ],
+      "aliases": [
+        "湖北黄石",
+        "湖北黄石市",
+        "湖北省黄石",
+        "湖北省黄石市",
+        "huangshi"
+      ]
+    },
+    {
+      "code": "420300",
+      "name": "十堰",
+      "fullName": "十堰市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "420300",
+      "coordinates": [
+        110.44179,
+        32.45599
+      ],
+      "aliases": [
+        "湖北十堰",
+        "湖北十堰市",
+        "湖北省十堰",
+        "湖北省十堰市",
+        "shiyan"
+      ]
+    },
+    {
+      "code": "420500",
+      "name": "宜昌",
+      "fullName": "宜昌市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "420500",
+      "coordinates": [
+        111.13512,
+        30.74706
+      ],
+      "aliases": [
+        "湖北宜昌",
+        "湖北宜昌市",
+        "湖北省宜昌",
+        "湖北省宜昌市",
+        "yichang"
+      ]
+    },
+    {
+      "code": "420600",
+      "name": "襄阳",
+      "fullName": "襄阳市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "420600",
+      "coordinates": [
+        111.937,
+        31.93104
+      ],
+      "aliases": [
+        "湖北襄阳",
+        "湖北襄阳市",
+        "湖北省襄阳",
+        "湖北省襄阳市",
+        "xiangyang"
+      ]
+    },
+    {
+      "code": "420700",
+      "name": "鄂州",
+      "fullName": "鄂州市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "420700",
+      "coordinates": [
+        114.75575,
+        30.32824
+      ],
+      "aliases": [
+        "湖北鄂州",
+        "湖北鄂州市",
+        "湖北省鄂州",
+        "湖北省鄂州市",
+        "ezhou"
+      ]
+    },
+    {
+      "code": "420800",
+      "name": "荆门",
+      "fullName": "荆门市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "420800",
+      "coordinates": [
+        112.60811,
+        31.06891
+      ],
+      "aliases": [
+        "湖北荆门",
+        "湖北荆门市",
+        "湖北省荆门",
+        "湖北省荆门市",
+        "jingmen"
+      ]
+    },
+    {
+      "code": "420900",
+      "name": "孝感",
+      "fullName": "孝感市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "420900",
+      "coordinates": [
+        113.87925,
+        31.11836
+      ],
+      "aliases": [
+        "湖北孝感",
+        "湖北孝感市",
+        "湖北省孝感",
+        "湖北省孝感市",
+        "xiaogan"
+      ]
+    },
+    {
+      "code": "421000",
+      "name": "荆州",
+      "fullName": "荆州市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "421000",
+      "coordinates": [
+        112.5699,
+        29.99605
+      ],
+      "aliases": [
+        "湖北荆州",
+        "湖北荆州市",
+        "湖北省荆州",
+        "湖北省荆州市",
+        "jingzhou"
+      ]
+    },
+    {
+      "code": "421100",
+      "name": "黄冈",
+      "fullName": "黄冈市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "421100",
+      "coordinates": [
+        115.33975,
+        30.71597
+      ],
+      "aliases": [
+        "湖北黄冈",
+        "湖北黄冈市",
+        "湖北省黄冈",
+        "湖北省黄冈市",
+        "huanggang"
+      ]
+    },
+    {
+      "code": "421200",
+      "name": "咸宁",
+      "fullName": "咸宁市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "421200",
+      "coordinates": [
+        114.17529,
+        29.62372
+      ],
+      "aliases": [
+        "湖北咸宁",
+        "湖北咸宁市",
+        "湖北省咸宁",
+        "湖北省咸宁市",
+        "xianning"
+      ]
+    },
+    {
+      "code": "421300",
+      "name": "随州",
+      "fullName": "随州市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "421300",
+      "coordinates": [
+        113.42398,
+        31.82869
+      ],
+      "aliases": [
+        "湖北随州",
+        "湖北随州市",
+        "湖北省随州",
+        "湖北省随州市",
+        "suizhou"
+      ]
+    },
+    {
+      "code": "422800",
+      "name": "恩施",
+      "fullName": "恩施土家族苗族自治州",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "422800",
+      "coordinates": [
+        109.54922,
+        30.19142
+      ],
+      "aliases": [
+        "湖北恩施",
+        "湖北恩施土家族苗族自治州",
+        "湖北省恩施",
+        "湖北省恩施土家族苗族自治州",
+        "enshitujiazumiaozu"
+      ]
+    },
+    {
+      "code": "429004",
+      "name": "仙桃",
+      "fullName": "仙桃市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "429004",
+      "coordinates": [
+        113.37435,
+        30.29016
+      ],
+      "aliases": [
+        "湖北仙桃",
+        "湖北仙桃市",
+        "湖北省仙桃",
+        "湖北省仙桃市",
+        "xiantao"
+      ]
+    },
+    {
+      "code": "429005",
+      "name": "潜江",
+      "fullName": "潜江市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "429005",
+      "coordinates": [
+        112.75587,
+        30.33851
+      ],
+      "aliases": [
+        "湖北潜江",
+        "湖北潜江市",
+        "湖北省潜江",
+        "湖北省潜江市",
+        "qianjiang"
+      ]
+    },
+    {
+      "code": "429006",
+      "name": "天门",
+      "fullName": "天门市",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "429006",
+      "coordinates": [
+        113.11114,
+        30.64475
+      ],
+      "aliases": [
+        "湖北天门",
+        "湖北天门市",
+        "湖北省天门",
+        "湖北省天门市",
+        "tianmen"
+      ]
+    },
+    {
+      "code": "429021",
+      "name": "神农架",
+      "fullName": "神农架林区",
+      "province": "湖北省",
+      "provinceCode": "420000",
+      "prefectureCode": "429021",
+      "coordinates": [
+        110.47501,
+        31.59059
+      ],
+      "aliases": [
+        "湖北神农架",
+        "湖北神农架林区",
+        "湖北省神农架",
+        "湖北省神农架林区",
+        "shennongjialin"
+      ]
+    },
+    {
+      "code": "430100",
+      "name": "长沙",
+      "fullName": "长沙市",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "430100",
+      "coordinates": [
+        113.15286,
+        28.22681
+      ],
+      "aliases": [
+        "湖南长沙",
+        "湖南长沙市",
+        "湖南省长沙",
+        "湖南省长沙市",
+        "changsha"
+      ]
+    },
+    {
+      "code": "430200",
+      "name": "株洲",
+      "fullName": "株洲市",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "430200",
+      "coordinates": [
+        113.51659,
+        27.11991
+      ],
+      "aliases": [
+        "湖南株洲",
+        "湖南株洲市",
+        "湖南省株洲",
+        "湖南省株洲市",
+        "zhuzhou"
+      ]
+    },
+    {
+      "code": "430300",
+      "name": "湘潭",
+      "fullName": "湘潭市",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "430300",
+      "coordinates": [
+        112.60276,
+        27.73111
+      ],
+      "aliases": [
+        "湖南湘潭",
+        "湖南湘潭市",
+        "湖南省湘潭",
+        "湖南省湘潭市",
+        "xiangtan"
+      ]
+    },
+    {
+      "code": "430400",
+      "name": "衡阳",
+      "fullName": "衡阳市",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "430400",
+      "coordinates": [
+        112.57433,
+        26.79429
+      ],
+      "aliases": [
+        "湖南衡阳",
+        "湖南衡阳市",
+        "湖南省衡阳",
+        "湖南省衡阳市",
+        "hengyang"
+      ]
+    },
+    {
+      "code": "430500",
+      "name": "邵阳",
+      "fullName": "邵阳市",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "430500",
+      "coordinates": [
+        110.87468,
+        26.91363
+      ],
+      "aliases": [
+        "湖南邵阳",
+        "湖南邵阳市",
+        "湖南省邵阳",
+        "湖南省邵阳市",
+        "shaoyang"
+      ]
+    },
+    {
+      "code": "430600",
+      "name": "岳阳",
+      "fullName": "岳阳市",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "430600",
+      "coordinates": [
+        113.25429,
+        29.06552
+      ],
+      "aliases": [
+        "湖南岳阳",
+        "湖南岳阳市",
+        "湖南省岳阳",
+        "湖南省岳阳市",
+        "yueyang"
+      ]
+    },
+    {
+      "code": "430700",
+      "name": "常德",
+      "fullName": "常德市",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "430700",
+      "coordinates": [
+        111.51959,
+        29.30006
+      ],
+      "aliases": [
+        "湖南常德",
+        "湖南常德市",
+        "湖南省常德",
+        "湖南省常德市",
+        "changde"
+      ]
+    },
+    {
+      "code": "430800",
+      "name": "张家界",
+      "fullName": "张家界市",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "430800",
+      "coordinates": [
+        110.5255,
+        29.39335
+      ],
+      "aliases": [
+        "湖南张家界",
+        "湖南张家界市",
+        "湖南省张家界",
+        "湖南省张家界市",
+        "zhangjiajie"
+      ]
+    },
+    {
+      "code": "430900",
+      "name": "益阳",
+      "fullName": "益阳市",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "430900",
+      "coordinates": [
+        111.95118,
+        28.57505
+      ],
+      "aliases": [
+        "湖南益阳",
+        "湖南益阳市",
+        "湖南省益阳",
+        "湖南省益阳市",
+        "yiyang"
+      ]
+    },
+    {
+      "code": "431000",
+      "name": "郴州",
+      "fullName": "郴州市",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "431000",
+      "coordinates": [
+        113.13677,
+        25.81454
+      ],
+      "aliases": [
+        "湖南郴州",
+        "湖南郴州市",
+        "湖南省郴州",
+        "湖南省郴州市",
+        "chenzhou"
+      ]
+    },
+    {
+      "code": "431100",
+      "name": "永州",
+      "fullName": "永州市",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "431100",
+      "coordinates": [
+        111.72958,
+        25.77462
+      ],
+      "aliases": [
+        "湖南永州",
+        "湖南永州市",
+        "湖南省永州",
+        "湖南省永州市",
+        "yongzhou"
+      ]
+    },
+    {
+      "code": "431200",
+      "name": "怀化",
+      "fullName": "怀化市",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "431200",
+      "coordinates": [
+        110.07529,
+        27.54862
+      ],
+      "aliases": [
+        "湖南怀化",
+        "湖南怀化市",
+        "湖南省怀化",
+        "湖南省怀化市",
+        "huaihua"
+      ]
+    },
+    {
+      "code": "431300",
+      "name": "娄底",
+      "fullName": "娄底市",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "431300",
+      "coordinates": [
+        111.61419,
+        27.73923
+      ],
+      "aliases": [
+        "湖南娄底",
+        "湖南娄底市",
+        "湖南省娄底",
+        "湖南省娄底市",
+        "loudi"
+      ]
+    },
+    {
+      "code": "433100",
+      "name": "湘西",
+      "fullName": "湘西土家族苗族自治州",
+      "province": "湖南省",
+      "provinceCode": "430000",
+      "prefectureCode": "433100",
+      "coordinates": [
+        109.727,
+        28.6945
+      ],
+      "aliases": [
+        "湖南湘西",
+        "湖南湘西土家族苗族自治州",
+        "湖南省湘西",
+        "湖南省湘西土家族苗族自治州",
+        "xiangxitujiazumiaozu"
+      ]
+    },
+    {
+      "code": "440100",
+      "name": "广州",
+      "fullName": "广州市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "440100",
+      "coordinates": [
+        113.53476,
+        23.35312
+      ],
+      "aliases": [
+        "广东广州",
+        "广东广州市",
+        "广东省广州",
+        "广东省广州市",
+        "guangzhou"
+      ]
+    },
+    {
+      "code": "440200",
+      "name": "韶关",
+      "fullName": "韶关市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "440200",
+      "coordinates": [
+        113.7747,
+        24.82055
+      ],
+      "aliases": [
+        "广东韶关",
+        "广东韶关市",
+        "广东省韶关",
+        "广东省韶关市",
+        "shaoguan"
+      ]
+    },
+    {
+      "code": "440300",
+      "name": "深圳",
+      "fullName": "深圳市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "440300",
+      "coordinates": [
+        114.12682,
+        22.65416
+      ],
+      "aliases": [
+        "广东深圳",
+        "广东深圳市",
+        "广东省深圳",
+        "广东省深圳市",
+        "shenzhen"
+      ]
+    },
+    {
+      "code": "440400",
+      "name": "珠海",
+      "fullName": "珠海市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "440400",
+      "coordinates": [
+        113.32169,
+        22.17804
+      ],
+      "aliases": [
+        "广东珠海",
+        "广东珠海市",
+        "广东省珠海",
+        "广东省珠海市",
+        "zhuhai"
+      ]
+    },
+    {
+      "code": "440500",
+      "name": "汕头",
+      "fullName": "汕头市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "440500",
+      "coordinates": [
+        116.55878,
+        23.32787
+      ],
+      "aliases": [
+        "广东汕头",
+        "广东汕头市",
+        "广东省汕头",
+        "广东省汕头市",
+        "shantou"
+      ]
+    },
+    {
+      "code": "440600",
+      "name": "佛山",
+      "fullName": "佛山市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "440600",
+      "coordinates": [
+        112.94459,
+        23.00613
+      ],
+      "aliases": [
+        "广东佛山",
+        "广东佛山市",
+        "广东省佛山",
+        "广东省佛山市",
+        "foshan"
+      ]
+    },
+    {
+      "code": "440700",
+      "name": "江门",
+      "fullName": "江门市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "440700",
+      "coordinates": [
+        112.66865,
+        22.29741
+      ],
+      "aliases": [
+        "广东江门",
+        "广东江门市",
+        "广东省江门",
+        "广东省江门市",
+        "jiangmen"
+      ]
+    },
+    {
+      "code": "440800",
+      "name": "湛江",
+      "fullName": "湛江市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "440800",
+      "coordinates": [
+        110.15174,
+        21.09757
+      ],
+      "aliases": [
+        "广东湛江",
+        "广东湛江市",
+        "广东省湛江",
+        "广东省湛江市",
+        "zhanjiang"
+      ]
+    },
+    {
+      "code": "440900",
+      "name": "茂名",
+      "fullName": "茂名市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "440900",
+      "coordinates": [
+        110.95116,
+        22.01524
+      ],
+      "aliases": [
+        "广东茂名",
+        "广东茂名市",
+        "广东省茂名",
+        "广东省茂名市",
+        "maoming"
+      ]
+    },
+    {
+      "code": "441200",
+      "name": "肇庆",
+      "fullName": "肇庆市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "441200",
+      "coordinates": [
+        112.20543,
+        23.53765
+      ],
+      "aliases": [
+        "广东肇庆",
+        "广东肇庆市",
+        "广东省肇庆",
+        "广东省肇庆市",
+        "zhaoqing"
+      ]
+    },
+    {
+      "code": "441300",
+      "name": "惠州",
+      "fullName": "惠州市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "441300",
+      "coordinates": [
+        114.49804,
+        23.24337
+      ],
+      "aliases": [
+        "广东惠州",
+        "广东惠州市",
+        "广东省惠州",
+        "广东省惠州市",
+        "huizhou"
+      ]
+    },
+    {
+      "code": "441400",
+      "name": "梅州",
+      "fullName": "梅州市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "441400",
+      "coordinates": [
+        116.07927,
+        24.20309
+      ],
+      "aliases": [
+        "广东梅州",
+        "广东梅州市",
+        "广东省梅州",
+        "广东省梅州市",
+        "meizhou"
+      ]
+    },
+    {
+      "code": "441500",
+      "name": "汕尾",
+      "fullName": "汕尾市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "441500",
+      "coordinates": [
+        115.53208,
+        23.01458
+      ],
+      "aliases": [
+        "广东汕尾",
+        "广东汕尾市",
+        "广东省汕尾",
+        "广东省汕尾市",
+        "shanwei"
+      ]
+    },
+    {
+      "code": "441600",
+      "name": "河源",
+      "fullName": "河源市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "441600",
+      "coordinates": [
+        114.95768,
+        24.04451
+      ],
+      "aliases": [
+        "广东河源",
+        "广东河源市",
+        "广东省河源",
+        "广东省河源市",
+        "heyuan"
+      ]
+    },
+    {
+      "code": "441700",
+      "name": "阳江",
+      "fullName": "阳江市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "441700",
+      "coordinates": [
+        111.7698,
+        22.04505
+      ],
+      "aliases": [
+        "广东阳江",
+        "广东阳江市",
+        "广东省阳江",
+        "广东省阳江市",
+        "yangjiang"
+      ]
+    },
+    {
+      "code": "441800",
+      "name": "清远",
+      "fullName": "清远市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "441800",
+      "coordinates": [
+        112.87476,
+        24.31436
+      ],
+      "aliases": [
+        "广东清远",
+        "广东清远市",
+        "广东省清远",
+        "广东省清远市",
+        "qingyuan"
+      ]
+    },
+    {
+      "code": "441900",
+      "name": "东莞",
+      "fullName": "东莞市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "441900",
+      "coordinates": [
+        113.87558,
+        22.93516
+      ],
+      "aliases": [
+        "广东东莞",
+        "广东东莞市",
+        "广东省东莞",
+        "广东省东莞市",
+        "dongguan"
+      ]
+    },
+    {
+      "code": "442000",
+      "name": "中山",
+      "fullName": "中山市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "442000",
+      "coordinates": [
+        113.38423,
+        22.52043
+      ],
+      "aliases": [
+        "广东中山",
+        "广东中山市",
+        "广东省中山",
+        "广东省中山市",
+        "zhongshan"
+      ]
+    },
+    {
+      "code": "445100",
+      "name": "潮州",
+      "fullName": "潮州市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "445100",
+      "coordinates": [
+        116.77223,
+        23.79623
+      ],
+      "aliases": [
+        "广东潮州",
+        "广东潮州市",
+        "广东省潮州",
+        "广东省潮州市",
+        "chaozhou"
+      ]
+    },
+    {
+      "code": "445200",
+      "name": "揭阳",
+      "fullName": "揭阳市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "445200",
+      "coordinates": [
+        116.117,
+        23.33814
+      ],
+      "aliases": [
+        "广东揭阳",
+        "广东揭阳市",
+        "广东省揭阳",
+        "广东省揭阳市",
+        "jieyang"
+      ]
+    },
+    {
+      "code": "445300",
+      "name": "云浮",
+      "fullName": "云浮市",
+      "province": "广东省",
+      "provinceCode": "440000",
+      "prefectureCode": "445300",
+      "coordinates": [
+        111.79393,
+        22.81606
+      ],
+      "aliases": [
+        "广东云浮",
+        "广东云浮市",
+        "广东省云浮",
+        "广东省云浮市",
+        "yunfu"
+      ]
+    },
+    {
+      "code": "450100",
+      "name": "南宁",
+      "fullName": "南宁市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "450100",
+      "coordinates": [
+        108.46305,
+        23.057
+      ],
+      "aliases": [
+        "广西南宁",
+        "广西南宁市",
+        "广西壮族自治区南宁",
+        "广西壮族自治区南宁市",
+        "nanning"
+      ]
+    },
+    {
+      "code": "450200",
+      "name": "柳州",
+      "fullName": "柳州市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "450200",
+      "coordinates": [
+        109.37151,
+        24.94751
+      ],
+      "aliases": [
+        "广西柳州",
+        "广西柳州市",
+        "广西壮族自治区柳州",
+        "广西壮族自治区柳州市",
+        "liuzhou"
+      ]
+    },
+    {
+      "code": "450300",
+      "name": "桂林",
+      "fullName": "桂林市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "450300",
+      "coordinates": [
+        110.5141,
+        25.35485
+      ],
+      "aliases": [
+        "广西桂林",
+        "广西桂林市",
+        "广西壮族自治区桂林",
+        "广西壮族自治区桂林市",
+        "guilin"
+      ]
+    },
+    {
+      "code": "450400",
+      "name": "梧州",
+      "fullName": "梧州市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "450400",
+      "coordinates": [
+        110.99056,
+        23.48087
+      ],
+      "aliases": [
+        "广西梧州",
+        "广西梧州市",
+        "广西壮族自治区梧州",
+        "广西壮族自治区梧州市",
+        "wuzhou"
+      ]
+    },
+    {
+      "code": "450500",
+      "name": "北海",
+      "fullName": "北海市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "450500",
+      "coordinates": [
+        109.33448,
+        21.68151
+      ],
+      "aliases": [
+        "广西北海",
+        "广西北海市",
+        "广西壮族自治区北海",
+        "广西壮族自治区北海市",
+        "beihai"
+      ]
+    },
+    {
+      "code": "450600",
+      "name": "防城港",
+      "fullName": "防城港市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "450600",
+      "coordinates": [
+        107.99615,
+        21.8839
+      ],
+      "aliases": [
+        "广西防城港",
+        "广西防城港市",
+        "广西壮族自治区防城港",
+        "广西壮族自治区防城港市",
+        "fangchenggang"
+      ]
+    },
+    {
+      "code": "450700",
+      "name": "钦州",
+      "fullName": "钦州市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "450700",
+      "coordinates": [
+        109.02545,
+        22.18364
+      ],
+      "aliases": [
+        "广西钦州",
+        "广西钦州市",
+        "广西壮族自治区钦州",
+        "广西壮族自治区钦州市",
+        "qinzhou"
+      ]
+    },
+    {
+      "code": "450800",
+      "name": "贵港",
+      "fullName": "贵港市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "450800",
+      "coordinates": [
+        109.9985,
+        23.30834
+      ],
+      "aliases": [
+        "广西贵港",
+        "广西贵港市",
+        "广西壮族自治区贵港",
+        "广西壮族自治区贵港市",
+        "guigang"
+      ]
+    },
+    {
+      "code": "450900",
+      "name": "玉林",
+      "fullName": "玉林市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "450900",
+      "coordinates": [
+        110.18149,
+        22.4413
+      ],
+      "aliases": [
+        "广西玉林",
+        "广西玉林市",
+        "广西壮族自治区玉林",
+        "广西壮族自治区玉林市",
+        "yulin"
+      ]
+    },
+    {
+      "code": "451000",
+      "name": "百色",
+      "fullName": "百色市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "451000",
+      "coordinates": [
+        106.28689,
+        23.98598
+      ],
+      "aliases": [
+        "广西百色",
+        "广西百色市",
+        "广西壮族自治区百色",
+        "广西壮族自治区百色市",
+        "baise"
+      ]
+    },
+    {
+      "code": "451100",
+      "name": "贺州",
+      "fullName": "贺州市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "451100",
+      "coordinates": [
+        111.36216,
+        24.35994
+      ],
+      "aliases": [
+        "广西贺州",
+        "广西贺州市",
+        "广西壮族自治区贺州",
+        "广西壮族自治区贺州市",
+        "hezhou"
+      ]
+    },
+    {
+      "code": "451200",
+      "name": "河池",
+      "fullName": "河池市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "451200",
+      "coordinates": [
+        107.84193,
+        24.64222
+      ],
+      "aliases": [
+        "广西河池",
+        "广西河池市",
+        "广西壮族自治区河池",
+        "广西壮族自治区河池市",
+        "hechi"
+      ]
+    },
+    {
+      "code": "451300",
+      "name": "来宾",
+      "fullName": "来宾市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "451300",
+      "coordinates": [
+        109.41285,
+        23.85396
+      ],
+      "aliases": [
+        "广西来宾",
+        "广西来宾市",
+        "广西壮族自治区来宾",
+        "广西壮族自治区来宾市",
+        "laibin"
+      ]
+    },
+    {
+      "code": "451400",
+      "name": "崇左",
+      "fullName": "崇左市",
+      "province": "广西壮族自治区",
+      "provinceCode": "450000",
+      "prefectureCode": "451400",
+      "coordinates": [
+        107.27299,
+        22.50269
+      ],
+      "aliases": [
+        "广西崇左",
+        "广西崇左市",
+        "广西壮族自治区崇左",
+        "广西壮族自治区崇左市",
+        "chongzuo"
+      ]
+    },
+    {
+      "code": "460100",
+      "name": "海口",
+      "fullName": "海口市",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "460100",
+      "coordinates": [
+        110.42115,
+        19.83213
+      ],
+      "aliases": [
+        "海南海口",
+        "海南海口市",
+        "海南省海口",
+        "海南省海口市",
+        "haikou"
+      ]
+    },
+    {
+      "code": "460200",
+      "name": "三亚",
+      "fullName": "三亚市",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "460200",
+      "coordinates": [
+        109.41834,
+        18.39321
+      ],
+      "aliases": [
+        "海南三亚",
+        "海南三亚市",
+        "海南省三亚",
+        "海南省三亚市",
+        "sanya"
+      ]
+    },
+    {
+      "code": "460300",
+      "name": "三沙",
+      "fullName": "三沙市",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "460300",
+      "coordinates": [
+        114.24741,
+        7.73291
+      ],
+      "aliases": [
+        "海南三沙",
+        "海南三沙市",
+        "海南省三沙",
+        "海南省三沙市",
+        "sansha"
+      ]
+    },
+    {
+      "code": "460400",
+      "name": "儋州",
+      "fullName": "儋州市",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "460400",
+      "coordinates": [
+        109.40197,
+        19.56793
+      ],
+      "aliases": [
+        "海南儋州",
+        "海南儋州市",
+        "海南省儋州",
+        "海南省儋州市",
+        "danzhou"
+      ]
+    },
+    {
+      "code": "469001",
+      "name": "五指山",
+      "fullName": "五指山市",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469001",
+      "coordinates": [
+        109.50741,
+        18.82547
+      ],
+      "aliases": [
+        "海南五指山",
+        "海南五指山市",
+        "海南省五指山",
+        "海南省五指山市",
+        "wuzhishan"
+      ]
+    },
+    {
+      "code": "469002",
+      "name": "琼海",
+      "fullName": "琼海市",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469002",
+      "coordinates": [
+        110.40237,
+        19.21036
+      ],
+      "aliases": [
+        "海南琼海",
+        "海南琼海市",
+        "海南省琼海",
+        "海南省琼海市",
+        "qionghai"
+      ]
+    },
+    {
+      "code": "469005",
+      "name": "文昌",
+      "fullName": "文昌市",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469005",
+      "coordinates": [
+        110.76933,
+        19.74521
+      ],
+      "aliases": [
+        "海南文昌",
+        "海南文昌市",
+        "海南省文昌",
+        "海南省文昌市",
+        "wenchang"
+      ]
+    },
+    {
+      "code": "469006",
+      "name": "万宁",
+      "fullName": "万宁市",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469006",
+      "coordinates": [
+        110.28133,
+        18.83545
+      ],
+      "aliases": [
+        "海南万宁",
+        "海南万宁市",
+        "海南省万宁",
+        "海南省万宁市",
+        "wanning"
+      ]
+    },
+    {
+      "code": "469007",
+      "name": "东方",
+      "fullName": "东方市",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469007",
+      "coordinates": [
+        108.83972,
+        18.99485
+      ],
+      "aliases": [
+        "海南东方",
+        "海南东方市",
+        "海南省东方",
+        "海南省东方市",
+        "dongfang"
+      ]
+    },
+    {
+      "code": "469021",
+      "name": "定安",
+      "fullName": "定安县",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469021",
+      "coordinates": [
+        110.30762,
+        19.48526
+      ],
+      "aliases": [
+        "海南定安",
+        "海南定安县",
+        "海南省定安",
+        "海南省定安县",
+        "dingan"
+      ]
+    },
+    {
+      "code": "469022",
+      "name": "屯昌",
+      "fullName": "屯昌县",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469022",
+      "coordinates": [
+        110.05112,
+        19.34317
+      ],
+      "aliases": [
+        "海南屯昌",
+        "海南屯昌县",
+        "海南省屯昌",
+        "海南省屯昌县",
+        "tunchang"
+      ]
+    },
+    {
+      "code": "469023",
+      "name": "澄迈",
+      "fullName": "澄迈县",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469023",
+      "coordinates": [
+        109.98515,
+        19.6877
+      ],
+      "aliases": [
+        "海南澄迈",
+        "海南澄迈县",
+        "海南省澄迈",
+        "海南省澄迈县",
+        "chengmai"
+      ]
+    },
+    {
+      "code": "469024",
+      "name": "临高",
+      "fullName": "临高县",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469024",
+      "coordinates": [
+        109.71364,
+        19.80221
+      ],
+      "aliases": [
+        "海南临高",
+        "海南临高县",
+        "海南省临高",
+        "海南省临高县",
+        "lingao"
+      ]
+    },
+    {
+      "code": "469025",
+      "name": "白沙",
+      "fullName": "白沙黎族自治县",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469025",
+      "coordinates": [
+        109.34799,
+        19.21105
+      ],
+      "aliases": [
+        "海南白沙",
+        "海南白沙黎族自治县",
+        "海南省白沙",
+        "海南省白沙黎族自治县",
+        "baishalizu"
+      ]
+    },
+    {
+      "code": "469026",
+      "name": "昌江",
+      "fullName": "昌江黎族自治县",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469026",
+      "coordinates": [
+        109.00046,
+        19.21799
+      ],
+      "aliases": [
+        "海南昌江",
+        "海南昌江黎族自治县",
+        "海南省昌江",
+        "海南省昌江黎族自治县",
+        "changjianglizu"
+      ]
+    },
+    {
+      "code": "469027",
+      "name": "乐东",
+      "fullName": "乐东黎族自治县",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469027",
+      "coordinates": [
+        109.05216,
+        18.65443
+      ],
+      "aliases": [
+        "海南乐东",
+        "海南乐东黎族自治县",
+        "海南省乐东",
+        "海南省乐东黎族自治县",
+        "ledonglizu"
+      ]
+    },
+    {
+      "code": "469028",
+      "name": "陵水",
+      "fullName": "陵水黎族自治县",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469028",
+      "coordinates": [
+        109.93798,
+        18.57115
+      ],
+      "aliases": [
+        "海南陵水",
+        "海南陵水黎族自治县",
+        "海南省陵水",
+        "海南省陵水黎族自治县",
+        "lingshuilizu"
+      ]
+    },
+    {
+      "code": "469029",
+      "name": "保亭",
+      "fullName": "保亭黎族苗族自治县",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469029",
+      "coordinates": [
+        109.6466,
+        18.59164
+      ],
+      "aliases": [
+        "海南保亭",
+        "海南保亭黎族苗族自治县",
+        "海南省保亭",
+        "海南省保亭黎族苗族自治县",
+        "baotinglizumiaozu"
+      ]
+    },
+    {
+      "code": "469030",
+      "name": "琼中",
+      "fullName": "琼中黎族苗族自治县",
+      "province": "海南省",
+      "provinceCode": "460000",
+      "prefectureCode": "469030",
+      "coordinates": [
+        109.8509,
+        19.03525
+      ],
+      "aliases": [
+        "海南琼中",
+        "海南琼中黎族苗族自治县",
+        "海南省琼中",
+        "海南省琼中黎族苗族自治县",
+        "qiongzhonglizuandmiaozu"
+      ]
+    },
+    {
+      "code": "500100",
+      "name": "重庆",
+      "fullName": "重庆市",
+      "province": "重庆市",
+      "provinceCode": "500000",
+      "prefectureCode": "500000",
+      "coordinates": [
+        107.87446,
+        30.05741
+      ],
+      "aliases": [
+        "chongqing"
+      ]
+    },
+    {
+      "code": "510100",
+      "name": "成都",
+      "fullName": "成都市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "510100",
+      "coordinates": [
+        103.92982,
+        30.65354
+      ],
+      "aliases": [
+        "四川成都",
+        "四川成都市",
+        "四川省成都",
+        "四川省成都市",
+        "chengdu"
+      ]
+    },
+    {
+      "code": "510300",
+      "name": "自贡",
+      "fullName": "自贡市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "510300",
+      "coordinates": [
+        104.68286,
+        29.28655
+      ],
+      "aliases": [
+        "四川自贡",
+        "四川自贡市",
+        "四川省自贡",
+        "四川省自贡市",
+        "zigong"
+      ]
+    },
+    {
+      "code": "510400",
+      "name": "攀枝花",
+      "fullName": "攀枝花市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "510400",
+      "coordinates": [
+        101.73017,
+        26.80663
+      ],
+      "aliases": [
+        "四川攀枝花",
+        "四川攀枝花市",
+        "四川省攀枝花",
+        "四川省攀枝花市",
+        "panzhihua"
+      ]
+    },
+    {
+      "code": "510500",
+      "name": "泸州",
+      "fullName": "泸州市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "510500",
+      "coordinates": [
+        105.66667,
+        28.44013
+      ],
+      "aliases": [
+        "四川泸州",
+        "四川泸州市",
+        "四川省泸州",
+        "四川省泸州市",
+        "luzhou"
+      ]
+    },
+    {
+      "code": "510600",
+      "name": "德阳",
+      "fullName": "德阳市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "510600",
+      "coordinates": [
+        104.43536,
+        31.13019
+      ],
+      "aliases": [
+        "四川德阳",
+        "四川德阳市",
+        "四川省德阳",
+        "四川省德阳市",
+        "deyang"
+      ]
+    },
+    {
+      "code": "510700",
+      "name": "绵阳",
+      "fullName": "绵阳市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "510700",
+      "coordinates": [
+        104.70347,
+        31.84893
+      ],
+      "aliases": [
+        "四川绵阳",
+        "四川绵阳市",
+        "四川省绵阳",
+        "四川省绵阳市",
+        "mianyang"
+      ]
+    },
+    {
+      "code": "510800",
+      "name": "广元",
+      "fullName": "广元市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "510800",
+      "coordinates": [
+        105.78238,
+        32.26211
+      ],
+      "aliases": [
+        "四川广元",
+        "四川广元市",
+        "四川省广元",
+        "四川省广元市",
+        "guangyuan"
+      ]
+    },
+    {
+      "code": "510900",
+      "name": "遂宁",
+      "fullName": "遂宁市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "510900",
+      "coordinates": [
+        105.47169,
+        30.63146
+      ],
+      "aliases": [
+        "四川遂宁",
+        "四川遂宁市",
+        "四川省遂宁",
+        "四川省遂宁市",
+        "suining"
+      ]
+    },
+    {
+      "code": "511000",
+      "name": "内江",
+      "fullName": "内江市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "511000",
+      "coordinates": [
+        104.91125,
+        29.64081
+      ],
+      "aliases": [
+        "四川内江",
+        "四川内江市",
+        "四川省内江",
+        "四川省内江市",
+        "neijiang"
+      ]
+    },
+    {
+      "code": "511100",
+      "name": "乐山",
+      "fullName": "乐山市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "511100",
+      "coordinates": [
+        103.57039,
+        29.21604
+      ],
+      "aliases": [
+        "四川乐山",
+        "四川乐山市",
+        "四川省乐山",
+        "四川省乐山市",
+        "leshan"
+      ]
+    },
+    {
+      "code": "511300",
+      "name": "南充",
+      "fullName": "南充市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "511300",
+      "coordinates": [
+        106.20389,
+        31.19571
+      ],
+      "aliases": [
+        "四川南充",
+        "四川南充市",
+        "四川省南充",
+        "四川省南充市",
+        "nanchong"
+      ]
+    },
+    {
+      "code": "511400",
+      "name": "眉山",
+      "fullName": "眉山市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "511400",
+      "coordinates": [
+        103.75803,
+        29.92994
+      ],
+      "aliases": [
+        "四川眉山",
+        "四川眉山市",
+        "四川省眉山",
+        "四川省眉山市",
+        "meishan"
+      ]
+    },
+    {
+      "code": "511500",
+      "name": "宜宾",
+      "fullName": "宜宾市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "511500",
+      "coordinates": [
+        104.63578,
+        28.57316
+      ],
+      "aliases": [
+        "四川宜宾",
+        "四川宜宾市",
+        "四川省宜宾",
+        "四川省宜宾市",
+        "yibin"
+      ]
+    },
+    {
+      "code": "511600",
+      "name": "广安",
+      "fullName": "广安市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "511600",
+      "coordinates": [
+        106.66288,
+        30.42614
+      ],
+      "aliases": [
+        "四川广安",
+        "四川广安市",
+        "四川省广安",
+        "四川省广安市",
+        "guangan"
+      ]
+    },
+    {
+      "code": "511700",
+      "name": "达州",
+      "fullName": "达州市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "511700",
+      "coordinates": [
+        107.6446,
+        31.36575
+      ],
+      "aliases": [
+        "四川达州",
+        "四川达州市",
+        "四川省达州",
+        "四川省达州市",
+        "dazhou"
+      ]
+    },
+    {
+      "code": "511800",
+      "name": "雅安",
+      "fullName": "雅安市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "511800",
+      "coordinates": [
+        102.66386,
+        29.91232
+      ],
+      "aliases": [
+        "四川雅安",
+        "四川雅安市",
+        "四川省雅安",
+        "四川省雅安市",
+        "yaan"
+      ]
+    },
+    {
+      "code": "511900",
+      "name": "巴中",
+      "fullName": "巴中市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "511900",
+      "coordinates": [
+        107.03792,
+        32.01689
+      ],
+      "aliases": [
+        "四川巴中",
+        "四川巴中市",
+        "四川省巴中",
+        "四川省巴中市",
+        "bazhong"
+      ]
+    },
+    {
+      "code": "512000",
+      "name": "资阳",
+      "fullName": "资阳市",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "512000",
+      "coordinates": [
+        105.11527,
+        30.1007
+      ],
+      "aliases": [
+        "四川资阳",
+        "四川资阳市",
+        "四川省资阳",
+        "四川省资阳市",
+        "ziyang"
+      ]
+    },
+    {
+      "code": "513200",
+      "name": "阿坝",
+      "fullName": "阿坝藏族羌族自治州",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "513200",
+      "coordinates": [
+        102.60945,
+        32.40038
+      ],
+      "aliases": [
+        "四川阿坝",
+        "四川阿坝藏族羌族自治州",
+        "四川省阿坝",
+        "四川省阿坝藏族羌族自治州",
+        "abazangzuqiangzu"
+      ]
+    },
+    {
+      "code": "513300",
+      "name": "甘孜",
+      "fullName": "甘孜藏族自治州",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "513300",
+      "coordinates": [
+        99.99723,
+        30.94914
+      ],
+      "aliases": [
+        "四川甘孜",
+        "四川甘孜藏族自治州",
+        "四川省甘孜",
+        "四川省甘孜藏族自治州",
+        "ganzizangzu"
+      ]
+    },
+    {
+      "code": "513400",
+      "name": "凉山",
+      "fullName": "凉山彝族自治州",
+      "province": "四川省",
+      "provinceCode": "510000",
+      "prefectureCode": "513400",
+      "coordinates": [
+        102.07959,
+        27.88702
+      ],
+      "aliases": [
+        "四川凉山",
+        "四川凉山彝族自治州",
+        "四川省凉山",
+        "四川省凉山彝族自治州",
+        "liangshanyizu"
+      ]
+    },
+    {
+      "code": "520100",
+      "name": "贵阳",
+      "fullName": "贵阳市",
+      "province": "贵州省",
+      "provinceCode": "520000",
+      "prefectureCode": "520100",
+      "coordinates": [
+        106.70668,
+        26.84149
+      ],
+      "aliases": [
+        "贵州贵阳",
+        "贵州贵阳市",
+        "贵州省贵阳",
+        "贵州省贵阳市",
+        "guiyang"
+      ]
+    },
+    {
+      "code": "520200",
+      "name": "六盘水",
+      "fullName": "六盘水市",
+      "province": "贵州省",
+      "provinceCode": "520000",
+      "prefectureCode": "520200",
+      "coordinates": [
+        104.8936,
+        26.12919
+      ],
+      "aliases": [
+        "贵州六盘水",
+        "贵州六盘水市",
+        "贵州省六盘水",
+        "贵州省六盘水市",
+        "liupanshui"
+      ]
+    },
+    {
+      "code": "520300",
+      "name": "遵义",
+      "fullName": "遵义市",
+      "province": "贵州省",
+      "provinceCode": "520000",
+      "prefectureCode": "520300",
+      "coordinates": [
+        107.08501,
+        28.16866
+      ],
+      "aliases": [
+        "贵州遵义",
+        "贵州遵义市",
+        "贵州省遵义",
+        "贵州省遵义市",
+        "zunyi"
+      ]
+    },
+    {
+      "code": "520400",
+      "name": "安顺",
+      "fullName": "安顺市",
+      "province": "贵州省",
+      "provinceCode": "520000",
+      "prefectureCode": "520400",
+      "coordinates": [
+        105.949,
+        25.99527
+      ],
+      "aliases": [
+        "贵州安顺",
+        "贵州安顺市",
+        "贵州省安顺",
+        "贵州省安顺市",
+        "anshun"
+      ]
+    },
+    {
+      "code": "520500",
+      "name": "毕节",
+      "fullName": "毕节市",
+      "province": "贵州省",
+      "provinceCode": "520000",
+      "prefectureCode": "520500",
+      "coordinates": [
+        105.21289,
+        27.06641
+      ],
+      "aliases": [
+        "贵州毕节",
+        "贵州毕节市",
+        "贵州省毕节",
+        "贵州省毕节市",
+        "bijie"
+      ]
+    },
+    {
+      "code": "520600",
+      "name": "铜仁",
+      "fullName": "铜仁市",
+      "province": "贵州省",
+      "provinceCode": "520000",
+      "prefectureCode": "520600",
+      "coordinates": [
+        108.54141,
+        27.97178
+      ],
+      "aliases": [
+        "贵州铜仁",
+        "贵州铜仁市",
+        "贵州省铜仁",
+        "贵州省铜仁市",
+        "tongren"
+      ]
+    },
+    {
+      "code": "522300",
+      "name": "黔西南",
+      "fullName": "黔西南布依族苗族自治州",
+      "province": "贵州省",
+      "provinceCode": "520000",
+      "prefectureCode": "522300",
+      "coordinates": [
+        105.46454,
+        25.26567
+      ],
+      "aliases": [
+        "贵州黔西南",
+        "贵州黔西南布依族苗族自治州",
+        "贵州省黔西南",
+        "贵州省黔西南布依族苗族自治州",
+        "qianxinanbuyizumiaozu"
+      ]
+    },
+    {
+      "code": "522600",
+      "name": "黔东南",
+      "fullName": "黔东南苗族侗族自治州",
+      "province": "贵州省",
+      "provinceCode": "520000",
+      "prefectureCode": "522600",
+      "coordinates": [
+        108.55759,
+        26.5055
+      ],
+      "aliases": [
+        "贵州黔东南",
+        "贵州黔东南苗族侗族自治州",
+        "贵州省黔东南",
+        "贵州省黔东南苗族侗族自治州",
+        "qiandongnanmiaozudongzu"
+      ]
+    },
+    {
+      "code": "522700",
+      "name": "黔南",
+      "fullName": "黔南布依族苗族自治州",
+      "province": "贵州省",
+      "provinceCode": "520000",
+      "prefectureCode": "522700",
+      "coordinates": [
+        107.25017,
+        26.01307
+      ],
+      "aliases": [
+        "贵州黔南",
+        "贵州黔南布依族苗族自治州",
+        "贵州省黔南",
+        "贵州省黔南布依族苗族自治州",
+        "qiannanbuyizumiaozu"
+      ]
+    },
+    {
+      "code": "530100",
+      "name": "昆明",
+      "fullName": "昆明市",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "530100",
+      "coordinates": [
+        102.87271,
+        25.38709
+      ],
+      "aliases": [
+        "云南昆明",
+        "云南昆明市",
+        "云南省昆明",
+        "云南省昆明市",
+        "kunming"
+      ]
+    },
+    {
+      "code": "530300",
+      "name": "曲靖",
+      "fullName": "曲靖市",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "530300",
+      "coordinates": [
+        103.93786,
+        25.7032
+      ],
+      "aliases": [
+        "云南曲靖",
+        "云南曲靖市",
+        "云南省曲靖",
+        "云南省曲靖市",
+        "qujing"
+      ]
+    },
+    {
+      "code": "530400",
+      "name": "玉溪",
+      "fullName": "玉溪市",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "530400",
+      "coordinates": [
+        102.20191,
+        24.13953
+      ],
+      "aliases": [
+        "云南玉溪",
+        "云南玉溪市",
+        "云南省玉溪",
+        "云南省玉溪市",
+        "yuxi"
+      ]
+    },
+    {
+      "code": "530500",
+      "name": "保山",
+      "fullName": "保山市",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "530500",
+      "coordinates": [
+        98.97044,
+        24.97716
+      ],
+      "aliases": [
+        "云南保山",
+        "云南保山市",
+        "云南省保山",
+        "云南省保山市",
+        "baoshan"
+      ]
+    },
+    {
+      "code": "530600",
+      "name": "昭通",
+      "fullName": "昭通市",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "530600",
+      "coordinates": [
+        104.00201,
+        27.65331
+      ],
+      "aliases": [
+        "云南昭通",
+        "云南昭通市",
+        "云南省昭通",
+        "云南省昭通市",
+        "zhaotong"
+      ]
+    },
+    {
+      "code": "530700",
+      "name": "丽江",
+      "fullName": "丽江市",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "530700",
+      "coordinates": [
+        100.52404,
+        26.94057
+      ],
+      "aliases": [
+        "云南丽江",
+        "云南丽江市",
+        "云南省丽江",
+        "云南省丽江市",
+        "lijiang"
+      ]
+    },
+    {
+      "code": "530800",
+      "name": "普洱",
+      "fullName": "普洱市",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "530800",
+      "coordinates": [
+        100.71982,
+        23.18594
+      ],
+      "aliases": [
+        "云南普洱",
+        "云南普洱市",
+        "云南省普洱",
+        "云南省普洱市",
+        "puer"
+      ]
+    },
+    {
+      "code": "530900",
+      "name": "临沧",
+      "fullName": "临沧市",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "530900",
+      "coordinates": [
+        99.67218,
+        23.93877
+      ],
+      "aliases": [
+        "云南临沧",
+        "云南临沧市",
+        "云南省临沧",
+        "云南省临沧市",
+        "lincang"
+      ]
+    },
+    {
+      "code": "532300",
+      "name": "楚雄",
+      "fullName": "楚雄彝族自治州",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "532300",
+      "coordinates": [
+        101.56807,
+        25.35191
+      ],
+      "aliases": [
+        "云南楚雄",
+        "云南楚雄彝族自治州",
+        "云南省楚雄",
+        "云南省楚雄彝族自治州",
+        "chuxiongyizu"
+      ]
+    },
+    {
+      "code": "532500",
+      "name": "红河",
+      "fullName": "红河哈尼族彝族自治州",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "532500",
+      "coordinates": [
+        103.03485,
+        23.44062
+      ],
+      "aliases": [
+        "云南红河",
+        "云南红河哈尼族彝族自治州",
+        "云南省红河",
+        "云南省红河哈尼族彝族自治州",
+        "honghehanizuyizu"
+      ]
+    },
+    {
+      "code": "532600",
+      "name": "文山",
+      "fullName": "文山壮族苗族自治州",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "532600",
+      "coordinates": [
+        104.71443,
+        23.6894
+      ],
+      "aliases": [
+        "云南文山",
+        "云南文山壮族苗族自治州",
+        "云南省文山",
+        "云南省文山壮族苗族自治州",
+        "wenshanzhuangzumiaozu"
+      ]
+    },
+    {
+      "code": "532800",
+      "name": "西双版纳",
+      "fullName": "西双版纳傣族自治州",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "532800",
+      "coordinates": [
+        100.94254,
+        21.93158
+      ],
+      "aliases": [
+        "云南西双版纳",
+        "云南西双版纳傣族自治州",
+        "云南省西双版纳",
+        "云南省西双版纳傣族自治州",
+        "xishuangbannadaizu"
+      ]
+    },
+    {
+      "code": "532900",
+      "name": "大理",
+      "fullName": "大理白族自治州",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "532900",
+      "coordinates": [
+        100.03914,
+        25.72793
+      ],
+      "aliases": [
+        "云南大理",
+        "云南大理白族自治州",
+        "云南省大理",
+        "云南省大理白族自治州",
+        "dalibaizu"
+      ]
+    },
+    {
+      "code": "533100",
+      "name": "德宏",
+      "fullName": "德宏傣族景颇族自治州",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "533100",
+      "coordinates": [
+        98.08487,
+        24.55938
+      ],
+      "aliases": [
+        "云南德宏",
+        "云南德宏傣族景颇族自治州",
+        "云南省德宏",
+        "云南省德宏傣族景颇族自治州",
+        "dehongdaizujingpozu"
+      ]
+    },
+    {
+      "code": "533300",
+      "name": "怒江",
+      "fullName": "怒江傈僳族自治州",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "533300",
+      "coordinates": [
+        98.86951,
+        26.95918
+      ],
+      "aliases": [
+        "云南怒江",
+        "云南怒江傈僳族自治州",
+        "云南省怒江",
+        "云南省怒江傈僳族自治州",
+        "nujianglisuzu"
+      ]
+    },
+    {
+      "code": "533400",
+      "name": "迪庆",
+      "fullName": "迪庆藏族自治州",
+      "province": "云南省",
+      "provinceCode": "530000",
+      "prefectureCode": "533400",
+      "coordinates": [
+        99.43971,
+        27.95707
+      ],
+      "aliases": [
+        "云南迪庆",
+        "云南迪庆藏族自治州",
+        "云南省迪庆",
+        "云南省迪庆藏族自治州",
+        "diqingzangzu"
+      ]
+    },
+    {
+      "code": "540100",
+      "name": "拉萨",
+      "fullName": "拉萨市",
+      "province": "西藏自治区",
+      "provinceCode": "540000",
+      "prefectureCode": "540100",
+      "coordinates": [
+        91.08977,
+        30.03698
+      ],
+      "aliases": [
+        "西藏拉萨",
+        "西藏拉萨市",
+        "西藏自治区拉萨",
+        "西藏自治区拉萨市",
+        "lasa"
+      ]
+    },
+    {
+      "code": "540200",
+      "name": "日喀则",
+      "fullName": "日喀则市",
+      "province": "西藏自治区",
+      "provinceCode": "540000",
+      "prefectureCode": "540200",
+      "coordinates": [
+        86.48772,
+        29.48874
+      ],
+      "aliases": [
+        "西藏日喀则",
+        "西藏日喀则市",
+        "西藏自治区日喀则",
+        "西藏自治区日喀则市",
+        "rikaze"
+      ]
+    },
+    {
+      "code": "540300",
+      "name": "昌都",
+      "fullName": "昌都市",
+      "province": "西藏自治区",
+      "provinceCode": "540000",
+      "prefectureCode": "540300",
+      "coordinates": [
+        97.03841,
+        30.77464
+      ],
+      "aliases": [
+        "西藏昌都",
+        "西藏昌都市",
+        "西藏自治区昌都",
+        "西藏自治区昌都市",
+        "changdu"
+      ]
+    },
+    {
+      "code": "540400",
+      "name": "林芝",
+      "fullName": "林芝市",
+      "province": "西藏自治区",
+      "provinceCode": "540000",
+      "prefectureCode": "540400",
+      "coordinates": [
+        95.24127,
+        29.19439
+      ],
+      "aliases": [
+        "西藏林芝",
+        "西藏林芝市",
+        "西藏自治区林芝",
+        "西藏自治区林芝市",
+        "linzhi"
+      ]
+    },
+    {
+      "code": "540500",
+      "name": "山南",
+      "fullName": "山南市",
+      "province": "西藏自治区",
+      "provinceCode": "540000",
+      "prefectureCode": "540500",
+      "coordinates": [
+        92.26902,
+        28.29955
+      ],
+      "aliases": [
+        "西藏山南",
+        "西藏山南市",
+        "西藏自治区山南",
+        "西藏自治区山南市",
+        "shannan"
+      ]
+    },
+    {
+      "code": "540600",
+      "name": "那曲",
+      "fullName": "那曲市",
+      "province": "西藏自治区",
+      "provinceCode": "540000",
+      "prefectureCode": "540600",
+      "coordinates": [
+        89.2639,
+        32.73974
+      ],
+      "aliases": [
+        "西藏那曲",
+        "西藏那曲市",
+        "西藏自治区那曲",
+        "西藏自治区那曲市",
+        "naqu"
+      ]
+    },
+    {
+      "code": "542500",
+      "name": "阿里",
+      "fullName": "阿里地区",
+      "province": "西藏自治区",
+      "provinceCode": "540000",
+      "prefectureCode": "542500",
+      "coordinates": [
+        82.55813,
+        33.03029
+      ],
+      "aliases": [
+        "西藏阿里",
+        "西藏阿里地区",
+        "西藏自治区阿里",
+        "西藏自治区阿里地区",
+        "ali"
+      ]
+    },
+    {
+      "code": "610100",
+      "name": "西安",
+      "fullName": "西安市",
+      "province": "陕西省",
+      "provinceCode": "610000",
+      "prefectureCode": "610100",
+      "coordinates": [
+        108.79176,
+        34.10679
+      ],
+      "aliases": [
+        "陕西西安",
+        "陕西西安市",
+        "陕西省西安",
+        "陕西省西安市",
+        "xian"
+      ]
+    },
+    {
+      "code": "610200",
+      "name": "铜川",
+      "fullName": "铜川市",
+      "province": "陕西省",
+      "provinceCode": "610000",
+      "prefectureCode": "610200",
+      "coordinates": [
+        109.03241,
+        35.19599
+      ],
+      "aliases": [
+        "陕西铜川",
+        "陕西铜川市",
+        "陕西省铜川",
+        "陕西省铜川市",
+        "tongchuan"
+      ]
+    },
+    {
+      "code": "610300",
+      "name": "宝鸡",
+      "fullName": "宝鸡市",
+      "province": "陕西省",
+      "provinceCode": "610000",
+      "prefectureCode": "610300",
+      "coordinates": [
+        107.20002,
+        34.37869
+      ],
+      "aliases": [
+        "陕西宝鸡",
+        "陕西宝鸡市",
+        "陕西省宝鸡",
+        "陕西省宝鸡市",
+        "baoji"
+      ]
+    },
+    {
+      "code": "610400",
+      "name": "咸阳",
+      "fullName": "咸阳市",
+      "province": "陕西省",
+      "provinceCode": "610000",
+      "prefectureCode": "610400",
+      "coordinates": [
+        108.39015,
+        34.78481
+      ],
+      "aliases": [
+        "陕西咸阳",
+        "陕西咸阳市",
+        "陕西省咸阳",
+        "陕西省咸阳市",
+        "xianyang"
+      ]
+    },
+    {
+      "code": "610500",
+      "name": "渭南",
+      "fullName": "渭南市",
+      "province": "陕西省",
+      "provinceCode": "610000",
+      "prefectureCode": "610500",
+      "coordinates": [
+        109.85092,
+        34.95003
+      ],
+      "aliases": [
+        "陕西渭南",
+        "陕西渭南市",
+        "陕西省渭南",
+        "陕西省渭南市",
+        "weinan"
+      ]
+    },
+    {
+      "code": "610600",
+      "name": "延安",
+      "fullName": "延安市",
+      "province": "陕西省",
+      "provinceCode": "610000",
+      "prefectureCode": "610600",
+      "coordinates": [
+        109.31504,
+        36.43725
+      ],
+      "aliases": [
+        "陕西延安",
+        "陕西延安市",
+        "陕西省延安",
+        "陕西省延安市",
+        "yanan"
+      ]
+    },
+    {
+      "code": "610700",
+      "name": "汉中",
+      "fullName": "汉中市",
+      "province": "陕西省",
+      "provinceCode": "610000",
+      "prefectureCode": "610700",
+      "coordinates": [
+        107.10169,
+        33.09053
+      ],
+      "aliases": [
+        "陕西汉中",
+        "陕西汉中市",
+        "陕西省汉中",
+        "陕西省汉中市",
+        "hanzhong"
+      ]
+    },
+    {
+      "code": "610800",
+      "name": "榆林",
+      "fullName": "榆林市",
+      "province": "陕西省",
+      "provinceCode": "610000",
+      "prefectureCode": "610800",
+      "coordinates": [
+        109.56635,
+        38.03828
+      ],
+      "aliases": [
+        "陕西榆林",
+        "陕西榆林市",
+        "陕西省榆林",
+        "陕西省榆林市",
+        "yulin"
+      ]
+    },
+    {
+      "code": "610900",
+      "name": "安康",
+      "fullName": "安康市",
+      "province": "陕西省",
+      "provinceCode": "610000",
+      "prefectureCode": "610900",
+      "coordinates": [
+        108.92665,
+        32.75733
+      ],
+      "aliases": [
+        "陕西安康",
+        "陕西安康市",
+        "陕西省安康",
+        "陕西省安康市",
+        "ankang"
+      ]
+    },
+    {
+      "code": "611000",
+      "name": "商洛",
+      "fullName": "商洛市",
+      "province": "陕西省",
+      "provinceCode": "610000",
+      "prefectureCode": "611000",
+      "coordinates": [
+        109.90146,
+        33.64708
+      ],
+      "aliases": [
+        "陕西商洛",
+        "陕西商洛市",
+        "陕西省商洛",
+        "陕西省商洛市",
+        "shangluo"
+      ]
+    },
+    {
+      "code": "620100",
+      "name": "兰州",
+      "fullName": "兰州市",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "620100",
+      "coordinates": [
+        103.6544,
+        36.34997
+      ],
+      "aliases": [
+        "甘肃兰州",
+        "甘肃兰州市",
+        "甘肃省兰州",
+        "甘肃省兰州市",
+        "lanzhou"
+      ]
+    },
+    {
+      "code": "620200",
+      "name": "嘉峪关",
+      "fullName": "嘉峪关市",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "620200",
+      "coordinates": [
+        98.2097,
+        39.829
+      ],
+      "aliases": [
+        "甘肃嘉峪关",
+        "甘肃嘉峪关市",
+        "甘肃省嘉峪关",
+        "甘肃省嘉峪关市",
+        "jiayuguan"
+      ]
+    },
+    {
+      "code": "620300",
+      "name": "金昌",
+      "fullName": "金昌市",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "620300",
+      "coordinates": [
+        102.04289,
+        38.43022
+      ],
+      "aliases": [
+        "甘肃金昌",
+        "甘肃金昌市",
+        "甘肃省金昌",
+        "甘肃省金昌市",
+        "jinchang"
+      ]
+    },
+    {
+      "code": "620400",
+      "name": "白银",
+      "fullName": "白银市",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "620400",
+      "coordinates": [
+        104.62143,
+        36.61357
+      ],
+      "aliases": [
+        "甘肃白银",
+        "甘肃白银市",
+        "甘肃省白银",
+        "甘肃省白银市",
+        "baiyin"
+      ]
+    },
+    {
+      "code": "620500",
+      "name": "天水",
+      "fullName": "天水市",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "620500",
+      "coordinates": [
+        105.73726,
+        34.6478
+      ],
+      "aliases": [
+        "甘肃天水",
+        "甘肃天水市",
+        "甘肃省天水",
+        "甘肃省天水市",
+        "tianshui"
+      ]
+    },
+    {
+      "code": "620600",
+      "name": "武威",
+      "fullName": "武威市",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "620600",
+      "coordinates": [
+        103.05902,
+        38.17692
+      ],
+      "aliases": [
+        "甘肃武威",
+        "甘肃武威市",
+        "甘肃省武威",
+        "甘肃省武威市",
+        "wuwei"
+      ]
+    },
+    {
+      "code": "620700",
+      "name": "张掖",
+      "fullName": "张掖市",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "620700",
+      "coordinates": [
+        99.82599,
+        38.95415
+      ],
+      "aliases": [
+        "甘肃张掖",
+        "甘肃张掖市",
+        "甘肃省张掖",
+        "甘肃省张掖市",
+        "zhangye"
+      ]
+    },
+    {
+      "code": "620800",
+      "name": "平凉",
+      "fullName": "平凉市",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "620800",
+      "coordinates": [
+        106.64218,
+        35.30659
+      ],
+      "aliases": [
+        "甘肃平凉",
+        "甘肃平凉市",
+        "甘肃省平凉",
+        "甘肃省平凉市",
+        "pingliang"
+      ]
+    },
+    {
+      "code": "620900",
+      "name": "酒泉",
+      "fullName": "酒泉市",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "620900",
+      "coordinates": [
+        96.0558,
+        40.26024
+      ],
+      "aliases": [
+        "甘肃酒泉",
+        "甘肃酒泉市",
+        "甘肃省酒泉",
+        "甘肃省酒泉市",
+        "jiuquan"
+      ]
+    },
+    {
+      "code": "621000",
+      "name": "庆阳",
+      "fullName": "庆阳市",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "621000",
+      "coordinates": [
+        107.59023,
+        36.16207
+      ],
+      "aliases": [
+        "甘肃庆阳",
+        "甘肃庆阳市",
+        "甘肃省庆阳",
+        "甘肃省庆阳市",
+        "qingyang"
+      ]
+    },
+    {
+      "code": "621100",
+      "name": "定西",
+      "fullName": "定西市",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "621100",
+      "coordinates": [
+        104.45246,
+        35.11984
+      ],
+      "aliases": [
+        "甘肃定西",
+        "甘肃定西市",
+        "甘肃省定西",
+        "甘肃省定西市",
+        "dingxi"
+      ]
+    },
+    {
+      "code": "621200",
+      "name": "陇南",
+      "fullName": "陇南市",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "621200",
+      "coordinates": [
+        105.22044,
+        33.59729
+      ],
+      "aliases": [
+        "甘肃陇南",
+        "甘肃陇南市",
+        "甘肃省陇南",
+        "甘肃省陇南市",
+        "longnan"
+      ]
+    },
+    {
+      "code": "622900",
+      "name": "临夏",
+      "fullName": "临夏回族自治州",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "622900",
+      "coordinates": [
+        103.28708,
+        35.62376
+      ],
+      "aliases": [
+        "甘肃临夏",
+        "甘肃临夏回族自治州",
+        "甘肃省临夏",
+        "甘肃省临夏回族自治州",
+        "linxiahuizu"
+      ]
+    },
+    {
+      "code": "623000",
+      "name": "甘南",
+      "fullName": "甘南藏族自治州",
+      "province": "甘肃省",
+      "provinceCode": "620000",
+      "prefectureCode": "623000",
+      "coordinates": [
+        102.76435,
+        34.32173
+      ],
+      "aliases": [
+        "甘肃甘南",
+        "甘肃甘南藏族自治州",
+        "甘肃省甘南",
+        "甘肃省甘南藏族自治州",
+        "gannanzangzu"
+      ]
+    },
+    {
+      "code": "630100",
+      "name": "西宁",
+      "fullName": "西宁市",
+      "province": "青海省",
+      "provinceCode": "630000",
+      "prefectureCode": "630100",
+      "coordinates": [
+        101.4374,
+        36.82828
+      ],
+      "aliases": [
+        "青海西宁",
+        "青海西宁市",
+        "青海省西宁",
+        "青海省西宁市",
+        "xining"
+      ]
+    },
+    {
+      "code": "630200",
+      "name": "海东",
+      "fullName": "海东市",
+      "province": "青海省",
+      "provinceCode": "630000",
+      "prefectureCode": "630200",
+      "coordinates": [
+        102.34365,
+        36.3318
+      ],
+      "aliases": [
+        "青海海东",
+        "青海海东市",
+        "青海省海东",
+        "青海省海东市",
+        "haidong"
+      ]
+    },
+    {
+      "code": "632200",
+      "name": "海北",
+      "fullName": "海北藏族自治州",
+      "province": "青海省",
+      "provinceCode": "630000",
+      "prefectureCode": "632200",
+      "coordinates": [
+        100.30262,
+        37.7591
+      ],
+      "aliases": [
+        "青海海北",
+        "青海海北藏族自治州",
+        "青海省海北",
+        "青海省海北藏族自治州",
+        "haibeizangzu"
+      ]
+    },
+    {
+      "code": "632300",
+      "name": "黄南",
+      "fullName": "黄南藏族自治州",
+      "province": "青海省",
+      "provinceCode": "630000",
+      "prefectureCode": "632300",
+      "coordinates": [
+        101.62761,
+        35.02397
+      ],
+      "aliases": [
+        "青海黄南",
+        "青海黄南藏族自治州",
+        "青海省黄南",
+        "青海省黄南藏族自治州",
+        "huangnanzangzu"
+      ]
+    },
+    {
+      "code": "632500",
+      "name": "海南",
+      "fullName": "海南藏族自治州",
+      "province": "青海省",
+      "provinceCode": "630000",
+      "prefectureCode": "632500",
+      "coordinates": [
+        100.25328,
+        35.90228
+      ],
+      "aliases": [
+        "青海海南",
+        "青海海南藏族自治州",
+        "青海省海南",
+        "青海省海南藏族自治州",
+        "hainanzangzu"
+      ]
+    },
+    {
+      "code": "632600",
+      "name": "果洛",
+      "fullName": "果洛藏族自治州",
+      "province": "青海省",
+      "provinceCode": "630000",
+      "prefectureCode": "632600",
+      "coordinates": [
+        99.41984,
+        34.11569
+      ],
+      "aliases": [
+        "青海果洛",
+        "青海果洛藏族自治州",
+        "青海省果洛",
+        "青海省果洛藏族自治州",
+        "guoluozangzu"
+      ]
+    },
+    {
+      "code": "632700",
+      "name": "玉树",
+      "fullName": "玉树藏族自治州",
+      "province": "青海省",
+      "provinceCode": "630000",
+      "prefectureCode": "632700",
+      "coordinates": [
+        94.32146,
+        34.21077
+      ],
+      "aliases": [
+        "青海玉树",
+        "青海玉树藏族自治州",
+        "青海省玉树",
+        "青海省玉树藏族自治州",
+        "yushuzangzu"
+      ]
+    },
+    {
+      "code": "632800",
+      "name": "海西",
+      "fullName": "海西蒙古族藏族自治州",
+      "province": "青海省",
+      "provinceCode": "630000",
+      "prefectureCode": "632800",
+      "coordinates": [
+        95.12075,
+        37.2226
+      ],
+      "aliases": [
+        "青海海西",
+        "青海海西蒙古族藏族自治州",
+        "青海省海西",
+        "青海省海西蒙古族藏族自治州",
+        "haiximengguzuzangzu"
+      ]
+    },
+    {
+      "code": "640100",
+      "name": "银川",
+      "fullName": "银川市",
+      "province": "宁夏回族自治区",
+      "provinceCode": "640000",
+      "prefectureCode": "640100",
+      "coordinates": [
+        106.34512,
+        38.28
+      ],
+      "aliases": [
+        "宁夏银川",
+        "宁夏银川市",
+        "宁夏回族自治区银川",
+        "宁夏回族自治区银川市",
+        "yinchuan"
+      ]
+    },
+    {
+      "code": "640200",
+      "name": "石嘴山",
+      "fullName": "石嘴山市",
+      "province": "宁夏回族自治区",
+      "provinceCode": "640000",
+      "prefectureCode": "640200",
+      "coordinates": [
+        106.51309,
+        39.00655
+      ],
+      "aliases": [
+        "宁夏石嘴山",
+        "宁夏石嘴山市",
+        "宁夏回族自治区石嘴山",
+        "宁夏回族自治区石嘴山市",
+        "shizuishan"
+      ]
+    },
+    {
+      "code": "640300",
+      "name": "吴忠",
+      "fullName": "吴忠市",
+      "province": "宁夏回族自治区",
+      "provinceCode": "640000",
+      "prefectureCode": "640300",
+      "coordinates": [
+        106.52769,
+        37.46178
+      ],
+      "aliases": [
+        "宁夏吴忠",
+        "宁夏吴忠市",
+        "宁夏回族自治区吴忠",
+        "宁夏回族自治区吴忠市",
+        "wuzhong"
+      ]
+    },
+    {
+      "code": "640400",
+      "name": "固原",
+      "fullName": "固原市",
+      "province": "宁夏回族自治区",
+      "provinceCode": "640000",
+      "prefectureCode": "640400",
+      "coordinates": [
+        106.18143,
+        35.91725
+      ],
+      "aliases": [
+        "宁夏固原",
+        "宁夏固原市",
+        "宁夏回族自治区固原",
+        "宁夏回族自治区固原市",
+        "guyuan"
+      ]
+    },
+    {
+      "code": "640500",
+      "name": "中卫",
+      "fullName": "中卫市",
+      "province": "宁夏回族自治区",
+      "provinceCode": "640000",
+      "prefectureCode": "640500",
+      "coordinates": [
+        105.50083,
+        37.01383
+      ],
+      "aliases": [
+        "宁夏中卫",
+        "宁夏中卫市",
+        "宁夏回族自治区中卫",
+        "宁夏回族自治区中卫市",
+        "zhongwei"
+      ]
+    },
+    {
+      "code": "650100",
+      "name": "乌鲁木齐",
+      "fullName": "乌鲁木齐市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "650100",
+      "coordinates": [
+        87.78651,
+        43.75356
+      ],
+      "aliases": [
+        "新疆乌鲁木齐",
+        "新疆乌鲁木齐市",
+        "新疆维吾尔自治区乌鲁木齐",
+        "新疆维吾尔自治区乌鲁木齐市",
+        "wulumuqi"
+      ]
+    },
+    {
+      "code": "650200",
+      "name": "克拉玛依",
+      "fullName": "克拉玛依市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "650200",
+      "coordinates": [
+        85.22003,
+        45.56262
+      ],
+      "aliases": [
+        "新疆克拉玛依",
+        "新疆克拉玛依市",
+        "新疆维吾尔自治区克拉玛依",
+        "新疆维吾尔自治区克拉玛依市",
+        "kelamayi"
+      ]
+    },
+    {
+      "code": "650400",
+      "name": "吐鲁番",
+      "fullName": "吐鲁番市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "650400",
+      "coordinates": [
+        89.81544,
+        42.39132
+      ],
+      "aliases": [
+        "新疆吐鲁番",
+        "新疆吐鲁番市",
+        "新疆维吾尔自治区吐鲁番",
+        "新疆维吾尔自治区吐鲁番市",
+        "tulufan"
+      ]
+    },
+    {
+      "code": "650500",
+      "name": "哈密",
+      "fullName": "哈密市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "650500",
+      "coordinates": [
+        93.51473,
+        43.0389
+      ],
+      "aliases": [
+        "新疆哈密",
+        "新疆哈密市",
+        "新疆维吾尔自治区哈密",
+        "新疆维吾尔自治区哈密市",
+        "hami"
+      ]
+    },
+    {
+      "code": "652300",
+      "name": "昌吉",
+      "fullName": "昌吉回族自治州",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "652300",
+      "coordinates": [
+        89.78844,
+        44.34424
+      ],
+      "aliases": [
+        "新疆昌吉",
+        "新疆昌吉回族自治州",
+        "新疆维吾尔自治区昌吉",
+        "新疆维吾尔自治区昌吉回族自治州",
+        "changjihuizu"
+      ]
+    },
+    {
+      "code": "652700",
+      "name": "博尔塔拉",
+      "fullName": "博尔塔拉蒙古自治州",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "652700",
+      "coordinates": [
+        82.11294,
+        44.73476
+      ],
+      "aliases": [
+        "新疆博尔塔拉",
+        "新疆博尔塔拉蒙古自治州",
+        "新疆维吾尔自治区博尔塔拉",
+        "新疆维吾尔自治区博尔塔拉蒙古自治州",
+        "boertalamenggu"
+      ]
+    },
+    {
+      "code": "652800",
+      "name": "巴音郭楞",
+      "fullName": "巴音郭楞蒙古自治州",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "652800",
+      "coordinates": [
+        87.46379,
+        39.4938
+      ],
+      "aliases": [
+        "新疆巴音郭楞",
+        "新疆巴音郭楞蒙古自治州",
+        "新疆维吾尔自治区巴音郭楞",
+        "新疆维吾尔自治区巴音郭楞蒙古自治州",
+        "bayinguolengmenggu"
+      ]
+    },
+    {
+      "code": "652900",
+      "name": "阿克苏",
+      "fullName": "阿克苏地区",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "652900",
+      "coordinates": [
+        81.54153,
+        40.95192
+      ],
+      "aliases": [
+        "新疆阿克苏",
+        "新疆阿克苏地区",
+        "新疆维吾尔自治区阿克苏",
+        "新疆维吾尔自治区阿克苏地区",
+        "akesu"
+      ]
+    },
+    {
+      "code": "653000",
+      "name": "克孜勒苏",
+      "fullName": "克孜勒苏柯尔克孜自治州",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "653000",
+      "coordinates": [
+        75.94555,
+        39.65604
+      ],
+      "aliases": [
+        "新疆克孜勒苏",
+        "新疆克孜勒苏柯尔克孜自治州",
+        "新疆维吾尔自治区克孜勒苏",
+        "新疆维吾尔自治区克孜勒苏柯尔克孜自治州",
+        "kezilesukeerkezi"
+      ]
+    },
+    {
+      "code": "653100",
+      "name": "喀什",
+      "fullName": "喀什地区",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "653100",
+      "coordinates": [
+        77.22121,
+        38.15713
+      ],
+      "aliases": [
+        "新疆喀什",
+        "新疆喀什地区",
+        "新疆维吾尔自治区喀什",
+        "新疆维吾尔自治区喀什地区",
+        "kashi"
+      ]
+    },
+    {
+      "code": "653200",
+      "name": "和田",
+      "fullName": "和田地区",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "653200",
+      "coordinates": [
+        80.91591,
+        37.07314
+      ],
+      "aliases": [
+        "新疆和田",
+        "新疆和田地区",
+        "新疆维吾尔自治区和田",
+        "新疆维吾尔自治区和田地区",
+        "hetian"
+      ]
+    },
+    {
+      "code": "654000",
+      "name": "伊犁",
+      "fullName": "伊犁哈萨克自治州",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "654000",
+      "coordinates": [
+        82.07537,
+        43.43298
+      ],
+      "aliases": [
+        "新疆伊犁",
+        "新疆伊犁哈萨克自治州",
+        "新疆维吾尔自治区伊犁",
+        "新疆维吾尔自治区伊犁哈萨克自治州",
+        "yilihasake"
+      ]
+    },
+    {
+      "code": "654200",
+      "name": "塔城",
+      "fullName": "塔城地区",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "654200",
+      "coordinates": [
+        84.85514,
+        45.5939
+      ],
+      "aliases": [
+        "新疆塔城",
+        "新疆塔城地区",
+        "新疆维吾尔自治区塔城",
+        "新疆维吾尔自治区塔城地区",
+        "tacheng"
+      ]
+    },
+    {
+      "code": "654300",
+      "name": "阿勒泰",
+      "fullName": "阿勒泰地区",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "654300",
+      "coordinates": [
+        88.40109,
+        46.9095
+      ],
+      "aliases": [
+        "新疆阿勒泰",
+        "新疆阿勒泰地区",
+        "新疆维吾尔自治区阿勒泰",
+        "新疆维吾尔自治区阿勒泰地区",
+        "aletai"
+      ]
+    },
+    {
+      "code": "659001",
+      "name": "石河子",
+      "fullName": "石河子市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "659001",
+      "coordinates": [
+        86.03554,
+        44.30551
+      ],
+      "aliases": [
+        "新疆石河子",
+        "新疆石河子市",
+        "新疆维吾尔自治区石河子",
+        "新疆维吾尔自治区石河子市",
+        "shihezi"
+      ]
+    },
+    {
+      "code": "659002",
+      "name": "阿拉尔",
+      "fullName": "阿拉尔市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "659002",
+      "coordinates": [
+        81.31037,
+        40.59834
+      ],
+      "aliases": [
+        "新疆阿拉尔",
+        "新疆阿拉尔市",
+        "新疆维吾尔自治区阿拉尔",
+        "新疆维吾尔自治区阿拉尔市",
+        "alaer"
+      ]
+    },
+    {
+      "code": "659003",
+      "name": "图木舒克",
+      "fullName": "图木舒克市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "659003",
+      "coordinates": [
+        79.16235,
+        39.86981
+      ],
+      "aliases": [
+        "新疆图木舒克",
+        "新疆图木舒克市",
+        "新疆维吾尔自治区图木舒克",
+        "新疆维吾尔自治区图木舒克市",
+        "tumushuke"
+      ]
+    },
+    {
+      "code": "659004",
+      "name": "五家渠",
+      "fullName": "五家渠市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "659004",
+      "coordinates": [
+        87.55483,
+        44.36167
+      ],
+      "aliases": [
+        "新疆五家渠",
+        "新疆五家渠市",
+        "新疆维吾尔自治区五家渠",
+        "新疆维吾尔自治区五家渠市",
+        "wujiaqu"
+      ]
+    },
+    {
+      "code": "659005",
+      "name": "北屯",
+      "fullName": "北屯市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "659005",
+      "coordinates": [
+        87.98306,
+        47.24181
+      ],
+      "aliases": [
+        "新疆北屯",
+        "新疆北屯市",
+        "新疆维吾尔自治区北屯",
+        "新疆维吾尔自治区北屯市",
+        "beitun"
+      ]
+    },
+    {
+      "code": "659006",
+      "name": "铁门关",
+      "fullName": "铁门关市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "659006",
+      "coordinates": [
+        88.9157,
+        39.17551
+      ],
+      "aliases": [
+        "新疆铁门关",
+        "新疆铁门关市",
+        "新疆维吾尔自治区铁门关",
+        "新疆维吾尔自治区铁门关市",
+        "tiemenguan"
+      ]
+    },
+    {
+      "code": "659007",
+      "name": "双河",
+      "fullName": "双河市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "659007",
+      "coordinates": [
+        82.4554,
+        44.82674
+      ],
+      "aliases": [
+        "新疆双河",
+        "新疆双河市",
+        "新疆维吾尔自治区双河",
+        "新疆维吾尔自治区双河市",
+        "shuanghe"
+      ]
+    },
+    {
+      "code": "659008",
+      "name": "可克达拉",
+      "fullName": "可克达拉市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "659008",
+      "coordinates": [
+        80.60007,
+        43.99792
+      ],
+      "aliases": [
+        "新疆可克达拉",
+        "新疆可克达拉市",
+        "新疆维吾尔自治区可克达拉",
+        "新疆维吾尔自治区可克达拉市",
+        "kekedala"
+      ]
+    },
+    {
+      "code": "659009",
+      "name": "昆玉",
+      "fullName": "昆玉市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "659009",
+      "coordinates": [
+        78.45513,
+        37.68193
+      ],
+      "aliases": [
+        "新疆昆玉",
+        "新疆昆玉市",
+        "新疆维吾尔自治区昆玉",
+        "新疆维吾尔自治区昆玉市",
+        "kunyu"
+      ]
+    },
+    {
+      "code": "659010",
+      "name": "胡杨河",
+      "fullName": "胡杨河市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "659010",
+      "coordinates": [
+        84.78419,
+        44.84125
+      ],
+      "aliases": [
+        "新疆胡杨河",
+        "新疆胡杨河市",
+        "新疆维吾尔自治区胡杨河",
+        "新疆维吾尔自治区胡杨河市",
+        "huyanghe"
+      ]
+    },
+    {
+      "code": "659011",
+      "name": "新星",
+      "fullName": "新星市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "659011",
+      "coordinates": [
+        93.73949,
+        42.68673
+      ],
+      "aliases": [
+        "新疆新星",
+        "新疆新星市",
+        "新疆维吾尔自治区新星",
+        "新疆维吾尔自治区新星市",
+        "xinxing"
+      ]
+    },
+    {
+      "code": "659012",
+      "name": "白杨",
+      "fullName": "白杨市",
+      "province": "新疆维吾尔自治区",
+      "provinceCode": "650000",
+      "prefectureCode": "659012",
+      "coordinates": [
+        82.50773,
+        45.93391
+      ],
+      "aliases": [
+        "新疆白杨",
+        "新疆白杨市",
+        "新疆维吾尔自治区白杨",
+        "新疆维吾尔自治区白杨市",
+        "baiyang"
+      ]
+    },
+    {
+      "code": "710000",
+      "name": "台湾省",
+      "fullName": "台湾省",
+      "province": "台湾省",
+      "provinceCode": "710000",
+      "prefectureCode": "710000",
+      "coordinates": [
+        120.97245,
+        23.75086
+      ],
+      "aliases": [
+        "台湾台湾省",
+        "taiwansheng"
+      ]
+    },
+    {
+      "code": "810000",
+      "name": "香港",
+      "fullName": "香港特别行政区",
+      "province": "香港特别行政区",
+      "provinceCode": "810000",
+      "prefectureCode": "810000",
+      "coordinates": [
+        114.16091,
+        22.42409
+      ],
+      "aliases": [
+        "hongkong"
+      ]
+    },
+    {
+      "code": "820000",
+      "name": "澳门",
+      "fullName": "澳门特别行政区",
+      "province": "澳门特别行政区",
+      "provinceCode": "820000",
+      "prefectureCode": "820000",
+      "coordinates": [
+        113.5664,
+        22.1423
+      ],
+      "aliases": [
+        "macao"
+      ]
     }
   ]
 }

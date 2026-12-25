@@ -49,7 +49,8 @@ function city(
   province: string,
   provinceCode: string,
   coordinates: [number, number],
-  people: PublicMapPerson[]
+  people: PublicMapPerson[],
+  aliases: string[] = []
 ): MapCity {
   return {
     key: code,
@@ -64,7 +65,7 @@ function city(
     latitude: coordinates[1],
     people,
     peopleCount: people.length,
-    aliases: []
+    aliases
   };
 }
 
@@ -82,7 +83,8 @@ const gaoping = city(
   "山西省",
   "140000",
   [112.9239, 35.798],
-  [person("biss", "毕爽爽", "测绘工程", "山东理工大学")]
+  [person("biss", "毕爽爽", "测绘工程", "山东理工大学")],
+  ["山西高平", "山西晋城高平"]
 );
 const dataset: MapDataset = {
   cities: [beijing, gaoping],
@@ -192,6 +194,12 @@ test("搜索索引覆盖姓名、城市、省份、学校、专业并支持中�
   const byCity = searchMap(index, "北京");
   assert.equal(byCity[0]?.kind, "city");
   assert.equal(byCity[0]?.cityCode, "110100");
+
+  // 城市别名支持省份+城市名的简写写法。
+  const byCityAlias = searchMap(index, "山西高平");
+  assert.equal(byCityAlias[0]?.kind, "city");
+  assert.equal(byCityAlias[0]?.cityCode, "140581");
+  assert.equal(searchMap(index, "山西晋城高平")[0]?.cityCode, "140581");
 
   // 传入省级索引后，即使某省暂无公开同学也能被搜索并定位。
   const withAllProvinces = buildSearchIndex(dataset, [

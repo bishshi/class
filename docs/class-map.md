@@ -8,7 +8,7 @@
 - 多级行政区：全国边界、34 个省级行政区、372 个地级行政区；地级边界按当前视野从本地分片懒加载。
 - 动态聚合：同城多人合并为城市标记；不同城市按屏幕空间距离随缩放动态聚合，标记数字始终为真实公开人数之和（不使用 MapLibre 默认 `point_count`）。
 - 省份交互：悬停提示与高亮、点击省份定位并展示该省公开统计与城市列表；优先使用 Feature State。
-- 搜索：按姓名、城市、省份、学校、专业/方向匹配公开资料；全部 34 个省级行政区均可搜索定位（暂无公开同学的省份会显示空状态提示），支持中文输入法组合输入、模糊匹配、方向键/Enter/Escape 键盘操作。
+- 搜索：按姓名、城市、省份、学校、专业/方向匹配公开资料，支持城市别名与省份+城市名简写（如「山西太原」「山西高平」）；全部 34 个省级行政区均可搜索定位（暂无公开同学的省份会显示空状态提示），支持中文输入法组合输入、模糊匹配、方向键/Enter/Escape 键盘操作。
 - URL 分享：保存和恢复城市、省份、中心点、缩放、主题与纪念连线开关。
 - 母校纪念连线：以高平市城市中心点作为纪念性示意起点，大圆弧曲线、流动虚线动画、按公开人数加权，选中城市时高亮；**不代表真实行程或迁徙路线，也不代表学校校区精确位置**。
 - 主题：默认「纪念」主题（背景 `#F5F3E9`、陆地 `#F8FAF4`、边界 `#A3B9AA`、标记 `#27866B`、选中 `#E76F51`、水系 `#DCEBF1`、文字 `#19364A`），可切换「浅色」「深色」；仅在部署者配置合法瓦片源后显示「卫星」。
@@ -29,25 +29,26 @@
 
 ### 城市字典 `src/data/cities.json`
 
-城市标记不直接存储坐标，而是通过六位行政区划代码关联到独立城市字典：
+城市标记不直接存储坐标，而是通过六位行政区划代码关联到独立城市字典。字典由 `scripts/generate-cities-from-atlas.mjs` 从本地安装的 `cn-atlas` 生成，共 373 条，覆盖 34 个省级行政区下的 372 个地级/直辖行政单元边界要素（直辖市映射为北京 `110100`、天津 `120100`、上海 `310100`、重庆 `500100`），并额外收录高平市（`140581`，山西省，晋城 `140500`，同时作为母校连线示意起点）。
 
 ```json
 {
-  "code": "110100",
-  "name": "北京",
-  "fullName": "北京市",
-  "province": "北京市",
-  "provinceCode": "110000",
-  "prefectureCode": "110000",
-  "coordinates": [116.4074, 39.9042],
-  "aliases": []
+  "code": "140100",
+  "name": "太原",
+  "fullName": "太原市",
+  "province": "山西省",
+  "provinceCode": "140000",
+  "prefectureCode": "140100",
+  "coordinates": [112.31606, 37.95912],
+  "aliases": ["山西太原", "山西太原市", "山西省太原", "山西省太原市", "taiyuan"]
 }
 ```
 
-- `coordinates` 为 WGS84 `[经度, 纬度]`，只填写城市中心点近似值，精度不需要也不应超过城市范围。
+- 重新生成：`pnpm map:cities`。`pnpm map:build` 与 `pnpm map:validate` 会校验城市字典是否覆盖全部 cn-atlas 地级边界要素，缺失时失败并提示重新生成。
+- `coordinates` 为 WGS84 `[经度, 纬度]`，只表示城市中心点近似值：北京与高平使用人工核验坐标，其余条目由 cn-atlas 行政边界最大多边形质心计算，仅用于纪念地图城市中心点示意，不是官方测绘、导航坐标或市政中心精确位置。
 - `provinceCode` 为所属省级代码；`prefectureCode` 用于匹配 cn-atlas 地级边界（直辖市使用省级代码）。
-- 当前仅核验并收录两个城市条目：北京（`110100`）与高平（`140581`，山西省，晋城 `140500`，同时作为母校连线示意起点）。它们是示例兼已确认条目；新增城市前请自行核验行政区划代码、所属省份、地级代码与 WGS84 坐标，并在 PR 中说明依据。
-- 新增城市：编辑 `src/data/cities.json` 后运行 `pnpm map:build && pnpm map:validate`。未知城市代码、重复代码、坐标越界或坐标系声明错误都会使构建失败，不会静默忽略。
+- `aliases` 包含城市全称/简称、省份+城市名（如「山西太原」「山西省太原市」）、拼音及少量人工补充别名；输入支持空格和常见分隔符，填写到区县（如「山西省太原市小店区」）时会按最长的地级市名称前缀归到所属城市。
+- 修改或补充城市后运行 `pnpm map:build && pnpm map:validate`。未知城市代码、重复代码、坐标越界、坐标系声明错误或未覆盖全部地级单元都会使构建失败，不会静默忽略。
 
 ### 同学公开资料
 
@@ -74,7 +75,7 @@ map: { enabled: true, cityCode: "110100" }
 ```text
 src/
 |-- data/
-|   |-- cities.json                  # 城市字典（WGS84 城市中心点）
+|   |-- cities.json                  # 自动生成：全国地级及以上城市字典与别名（WGS84 城市中心点）
 |   |-- people.ts                    # 同学资料与 map 授权字段
 |   |-- class-map.ts                 # 运行时导出（数据、统计、母校起点、历史足迹占位）
 |   |-- class-map.generated.json     # 自动生成：公开地图数据与统计
@@ -97,8 +98,10 @@ src/
 |-- pages/map.astro                  # 地图页
 `-- styles/map.css                   # 地图主题与响应式样式
 scripts/
+|-- generate-cities-from-atlas.mjs   # 从 cn-atlas 生成全国城市字典与别名
 |-- build-map-data.mjs               # 边界转换、数据校验、统计生成
 |-- update-people-from-issue.mjs     # Issue 表单更新脚本
+|-- lib/city-lookup.mjs              # 城市名/别名/代码解析器
 `-- map-tests/                       # 单元与流程测试
 public/maps/boundaries/              # 生成的 GeoJSON 边界（本地优先）
 ```
@@ -149,6 +152,7 @@ public/maps/boundaries/              # 生成的 GeoJSON 边界（本地优先�
 ### 本地命令
 
 ```bash
+pnpm map:cities     # 从 cn-atlas 重新生成全国城市字典 src/data/cities.json
 pnpm map:build      # 校验 people/cities 并生成边界、公开数据、索引与 manifest
 pnpm map:validate   # 校验生成物是否为最新（CI/提交前）
 pnpm map:test       # 运行地图模块、构建与 Issue 更新脚本测试
@@ -160,7 +164,7 @@ pnpm build          # prebuild 自动执行 map:build
 
 ### `build-map-data.mjs` 校验内容
 
-- `cities.json` 的 `coordinateSystem` 必须为 WGS84；代码/名称/省份等必填；六位代码不重复；坐标在合法经纬度范围内。
+- `cities.json` 的 `coordinateSystem` 必须为 WGS84；代码/名称/省份等必填；六位代码不重复；坐标在合法经纬度范围内；必须覆盖全部 cn-atlas 地级边界要素对应的 `prefectureCode`。
 - `people.ts` 的 `slug` 必须唯一且通过小写字母/数字/短横线格式校验；`map.enabled=true` 时必须有合法城市代码且存在于字典。
 - 计算数据版本（12 位哈希），生成带 `?v=` 的边界 URL；`--check` 会逐字节比较所有生成物（含 34 个地级分片），任何不一致均失败。
 - 统计按公开人数汇总；并列时按名称排序，测试固定验证人数求和而非城市数。
@@ -176,7 +180,8 @@ pnpm build          # prebuild 自动执行 map:build
   - `enable`：必须勾选 `mapConsent` 并填写有效 `mapCityCode`；城市变更时同样要求提供有效城市代码并重新授权。
   - `revoke`：删除 `map` 配置，忽略城市代码，重新构建后不再公开。
 - 新增同学默认不公开地图；填写 `mapCityCode` 但未授权时只保存为 `{ enabled: false, cityCode }`。
-- 校验：必填字段、slug 格式、城市代码格式与字典存在性、`clearFields` 仅允许 `photo`/`contact`。校验失败时不写入文件，workflow 在 issue 中回复错误日志且不创建 PR。
+- `mapCityCode` 同时接受六位城市代码与城市名：如「山西太原」「山西省太原市」「山西 太原」「太原」「太原市」「山西省太原市小店区」都会解析为 `140100`（山西省太原市）；也支持拼音（如 `taiyuan`）与高平别名（如「晋城高平」）。脚本会把解析出的规范六位代码写入 `people.ts`，并在日志中说明转换结果。无法解析或存在歧义时会报错并提示补充省份、完整城市名或代码。
+- 校验：必填字段、slug 格式、城市名/城市代码可解析性与字典存在性、`clearFields` 仅允许 `photo`/`contact`。校验失败时不写入文件，workflow 在 issue 中回复错误日志且不创建 PR。
 - workflow 在更新后执行 `pnpm map:build`、`pnpm map:validate` 与 `pnpm exec astro check`，再通过 `create-pull-request` 创建更新分支；PR 必须审核后合并，不直接推送 master。同一 Issue 的更新通过 `concurrency` 串行执行，避免并发写入同一分支。
 - 仓库 CI（`.github/workflows/ci.yml`）会在 PR 与 master 推送时运行 `pnpm map:validate`、`pnpm map:test`、`pnpm exec astro check` 与 `pnpm build`。
 
@@ -201,8 +206,8 @@ pnpm build          # prebuild 自动执行 map:build
 
 - 当前公开数据仅 2 位同学、2 座城市，用于验证功能；空数据与单人数据的构建已有测试覆盖。
 - 目前只有全国/省/地级边界，无内置区县、道路、水系、建筑、绿地；需要自行提供合法 PMTiles/瓦片源。
-- 未核验的城市不能在 UI 中临时选择，必须先补充 `cities.json` 并重新构建。
-- 城市字典坐标是城市中心点近似值，不是测绘级坐标；母校连线起点也是高平市城市中心点示意。
+- 城市字典覆盖全国地级及以上行政区与高平市，但区县不单独建点，填写区县时统一归到所属地级市；地图搜索索引仍只包含有公开同学的城市条目与全部省级行政区。
+- 城市字典中除北京、高平外的坐标由行政边界最大多边形质心计算，是城市中心点近似值，不是测绘级坐标或市政中心精确位置；母校连线起点也是高平市城市中心点示意。
 - 卫星主题与 PMTiles 详细图层需要部署环境提供合法瓦片；本地未做真实第三方瓦片联调，相关配置仅通过单元测试验证样式生成。
 - Service Worker 更新依赖构建版本号；极端情况下（浏览器缓存、CDN 缓存、离线缓存）撤回后的旧视图可能仍短暂存在，直到缓存刷新。
 - 浏览器自动化验收覆盖 Chromium 桌面宽度（约 1083px）；移动端布局与触控手势基于响应式 CSS 与 MapLibre 触控配置，未做真机手势测试。

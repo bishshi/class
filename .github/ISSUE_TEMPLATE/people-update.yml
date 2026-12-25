@@ -140,8 +140,8 @@ body:
     id: mapCityCode
     attributes:
       label: mapCityCode
-      description: 可选。六位城市字典代码（见 src/data/cities.json，例如北京 110100、高平 140581）。没有城市字典条目时请先提交维护请求补充核验。
-      placeholder: "110100"
+      description: 可选。可填写城市名或六位城市代码，例如「山西太原」「山西省太原市」「太原」「140100」「高平」「140581」。脚本会自动规范为六位代码；支持全国地级及以上城市与高平市，填写到区县时按所属地级市处理。
+      placeholder: "山西太原 或 140100"
   - type: checkboxes
     id: mapConsent
     attributes:

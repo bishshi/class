@@ -68,7 +68,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: `自动更新未完成，未创建 PR。请根据以下校验信息修正 issue 表单后再次编辑或重新提交：\n\n\`\`\`text\n${details}\n\`\`\`\n\n常见原因：缺少必填字段、slug 格式不合法、cityCode 不在城市字典中、选择 enable 但未勾选 mapConsent，或所在城市变更时未提供新的有效 mapCityCode 并重新授权。`
+              body: `自动更新未完成，未创建 PR。请根据以下校验信息修正 issue 表单后再次编辑或重新提交：\n\n\`\`\`text\n${details}\n\`\`\`\n\n常见原因：缺少必填字段、slug 格式不合法、城市名无法解析或城市代码不在城市字典中、选择 enable 但未勾选 mapConsent，或所在城市变更时未提供新的有效 mapCityCode 并重新授权。`
             });
 
       - name: Create pull request
@@ -85,7 +85,7 @@ jobs:
             - 如果 `slug` 不存在，则新增同学资料
             - 地图授权仅在明确选择 `enable` 并勾选确认后启用；城市变更不会自动公开新位置
             - 选择 `revoke` 会删除 `map` 配置，重新生成的公开地图数据不再包含该同学
-            - 城市代码会对照 `src/data/cities.json` 校验，未知代码需先补充核验后的城市字典
+            - `mapCityCode` 支持城市名（如“山西太原”“山西省太原市”）或六位代码，会自动规范为 `src/data/cities.json` 中的六位代码；无法解析时会报错
 
             生成的 `src/data/class-map.generated.json`、`src/data/map-manifest.generated.json` 与地图边界资源请一并审核后合并。
           branch: people-update/issue-${{ github.event.issue.number }}

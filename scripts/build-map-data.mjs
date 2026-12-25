@@ -447,6 +447,7 @@ async function build() {
 
   const validProvinceCodes = new Set(provinces.map((item) => item.properties.code));
   const validPrefectureCodes = new Set(prefectureFeatures.map((item) => item.properties.code));
+  const coveredPrefectureCodes = new Set(cities.map((city) => city.prefectureCode));
   for (const city of cities) {
     if (!validProvinceCodes.has(city.provinceCode)) {
       fail(`城市 ${city.code}（${city.name}）的 provinceCode「${city.provinceCode}」不在省级边界数据中。`);
@@ -454,6 +455,13 @@ async function build() {
     if (!validPrefectureCodes.has(city.prefectureCode)) {
       fail(`城市 ${city.code}（${city.name}）的 prefectureCode「${city.prefectureCode}」不在 cn-atlas 地级边界数据中。`);
     }
+  }
+  const missingPrefectureCodes = [...validPrefectureCodes].filter((code) => !coveredPrefectureCodes.has(code));
+  if (missingPrefectureCodes.length > 0) {
+    const preview = missingPrefectureCodes.slice(0, 8).join("、");
+    fail(
+      `cities.json 缺少 ${missingPrefectureCodes.length} 个 cn-atlas 地级行政区条目（${preview}${missingPrefectureCodes.length > 8 ? " 等" : ""}），请运行 pnpm map:cities 重新生成城市字典。`
+    );
   }
 
   if (errors.length > 0) {

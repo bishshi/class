@@ -313,6 +313,49 @@ test("new person 默认不公开；enable 需要有效城市代码与授权；�
   });
 });
 
+test("Issue mapCityCode 支持城市名并规范为六位代码写入 people.ts", () => {
+  withTempWorkspace((workspace) => {
+    const before = readPeople(workspace.peoplePath);
+    const target = before.people.find((person) => person.slug === "biss")!;
+    const variants: Array<[string, string]> = [
+      ["山西太原", "140100"],
+      ["山西省太原市", "140100"],
+      ["山西 太原", "140100"],
+      ["太原市", "140100"],
+      ["山西省太原市小店区", "140100"],
+      ["taiyuan", "140100"],
+      ["山西晋城高平", "140581"]
+    ];
+
+    for (const [index, [input, expectedCode]] of variants.entries()) {
+      const sections = personToSections(target);
+      sections.location = "山西省太原市";
+      sections.mapAction = "enable";
+      sections.mapCityCode = input;
+      sections.mapConsent = "- [X] 授权";
+      const result = runUpdate(workspace, sections);
+      assert.equal(result.status, 0, `输入「${input}」失败：${result.stderr}`);
+      const updated = readPeople(workspace.peoplePath).people.find((person) => person.slug === "biss")!;
+      assert.deepEqual(updated.map, { enabled: true, cityCode: expectedCode }, `第 ${index + 1} 个写法「${input}」`);
+      assert.ok(!/cityCode: "[^0-9]/.test(readFileSync(workspace.peoplePath, "utf8")));
+      assert.match(result.stdout, /已规范为/);
+    }
+
+    // 无法解析或存在跨省歧义的城市名必须失败且不写入文件。
+    const snapshot = readFileSync(workspace.peoplePath, "utf8");
+    for (const input of ["火星基地", "山西", "海南"]) {
+      const sections = personToSections(target);
+      sections.mapAction = "enable";
+      sections.mapCityCode = input;
+      sections.mapConsent = "- [X] 授权";
+      const invalid = runUpdate(workspace, sections);
+      assert.notEqual(invalid.status, 0, `输入「${input}」不应通过`);
+      assert.match(invalid.stderr, /无法解析城市|省级名称/);
+      assert.equal(readFileSync(workspace.peoplePath, "utf8"), snapshot);
+    }
+  });
+});
+
 test("构建脚本：生成边界/统计/版本且 --check 可校验最新状态", () => {
   withTempWorkspace((workspace) => {
     const env = {
@@ -452,7 +495,19 @@ test("构建脚本：无效城市字典、未知城市代码、重复/非法 slu
     assert.match(invalidSlug.stderr, /slug/);
   });
 
-  // 5) --check 在尚未生成时失败
+  // 5) 城市字典未覆盖全部地级边界要素时失败并提示重新生成
+  withTempWorkspace((workspace) => {
+    const incomplete = structuredClone(validCities);
+    incomplete.cities = incomplete.cities.filter((city: { code: string }) => city.code !== "140100");
+    writeFileSync(workspace.citiesPath, JSON.stringify(incomplete), "utf8");
+    const env = { MAP_PEOPLE_PATH: workspace.peoplePath, MAP_CITIES_PATH: workspace.citiesPath, MAP_OUT_DIR: workspace.outDir };
+    const result = runBuild(env);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /缺少 1 个 cn-atlas 地级行政区条目/);
+    assert.match(result.stderr, /pnpm map:cities/);
+  });
+
+  // 6) --check 在尚未生成时失败
   withTempWorkspace((workspace) => {
     const env = { MAP_PEOPLE_PATH: workspace.peoplePath, MAP_CITIES_PATH: workspace.citiesPath, MAP_OUT_DIR: workspace.outDir };
     const result = runBuild(env, ["--check"]);
