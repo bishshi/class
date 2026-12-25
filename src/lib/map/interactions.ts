@@ -1,4 +1,4 @@
-import type { MapUrlState, ThemeId } from "./types";
+import type { MapExternalConfig, MapUrlState, ThemeId } from "./types";
 
 export const MAP_LIMITS = {
   minZoom: 2.8,
@@ -7,6 +7,10 @@ export const MAP_LIMITS = {
   provinceFocusZoom: 5.1,
   prefectureMinZoom: 4.3,
   cityFocusZoom: 6.7,
+  detailWaterGreenMinZoom: 5,
+  detailRoadMinZoom: 9,
+  detailBuildingMinZoom: 11,
+  detailMaxZoom: 14,
   chinaBounds: [
     [72.5, 3.3],
     [134.8, 53.7]
@@ -16,6 +20,25 @@ export const MAP_LIMITS = {
     [140, 58]
   ] as [[number, number], [number, number]]
 } as const;
+
+export type MapDetailConfig = Pick<
+  MapExternalConfig,
+  "pmtilesUrl" | "pmtilesType" | "pmtilesSourceLayers"
+>;
+
+/**
+ * 只有配置了合法 PMTiles（raster 类型，或 vector 类型且至少指定一个 source-layer）
+ * 时才视为存在详细底图；该判断需与 themes.ts 的样式生成逻辑保持一致。
+ */
+export function hasDetailBaseMap(external: MapDetailConfig | null | undefined): boolean {
+  if (!external?.pmtilesUrl) return false;
+  return external.pmtilesType === "raster" || Boolean(external.pmtilesSourceLayers);
+}
+
+/** 未配置详细底图时保持 2.8–8.2；接入详细底图后允许放大到道路/建筑层级。 */
+export function getMapMaxZoom(external: MapDetailConfig | null | undefined): number {
+  return hasDetailBaseMap(external) ? MAP_LIMITS.detailMaxZoom : MAP_LIMITS.maxZoom;
+}
 
 export const READ_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -35,7 +58,8 @@ function parseFiniteNumber(raw: string | null): number | undefined {
 
 export function parseMapUrl(
   search: string,
-  availableThemes: readonly ThemeId[]
+  availableThemes: readonly ThemeId[],
+  maxZoom: number = MAP_LIMITS.maxZoom
 ): MapUrlState {
   const params = new URLSearchParams(search);
   const state: MapUrlState = {};
@@ -57,7 +81,7 @@ export function parseMapUrl(
 
   const zoom = parseFiniteNumber(params.get("z"));
   if (zoom !== undefined) {
-    state.zoom = clamp(zoom, MAP_LIMITS.minZoom, MAP_LIMITS.maxZoom);
+    state.zoom = clamp(zoom, MAP_LIMITS.minZoom, maxZoom);
   }
 
   const theme = params.get("theme");

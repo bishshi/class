@@ -39,19 +39,29 @@ function pickDetailLayers(env: Record<string, unknown>): DetailSourceLayers | un
   return Object.values(layers).some(Boolean) ? layers : undefined;
 }
 
-export function getMapExternalConfig(version = ""): MapExternalConfig {
-  const env = (import.meta.env ?? {}) as Record<string, unknown>;
+/** 从环境变量对象解析外部底图配置，便于在非 Vite 环境（如单元测试）中复用。 */
+export function parseMapExternalConfig(
+  env: Record<string, unknown>,
+  version = ""
+): MapExternalConfig {
   const pmtilesUrl = sanitizeMapSourceUrl(env.PUBLIC_MAP_PMTILES_URL);
   const satelliteTilesUrl = sanitizeMapSourceUrl(env.PUBLIC_MAP_SATELLITE_TILES_URL);
-  const pmtilesSourceLayers = pmtilesUrl ? pickDetailLayers(env) : undefined;
+  const pmtilesType = env.PUBLIC_MAP_PMTILES_TYPE === "raster" ? "raster" : "vector";
+  // raster 类型不需要 source-layer 即可显示整幅 PMTiles 底图；vector 类型必须至少指定一个图层名。
+  const pmtilesSourceLayers =
+    pmtilesUrl && pmtilesType === "vector" ? pickDetailLayers(env) : undefined;
 
   return {
     mapDataVersion: version,
     pmtilesUrl,
-    pmtilesType: env.PUBLIC_MAP_PMTILES_TYPE === "raster" ? "raster" : "vector",
+    pmtilesType,
     pmtilesAttribution: cleanString(env.PUBLIC_MAP_PMTILES_ATTRIBUTION),
     pmtilesSourceLayers,
     satelliteTilesUrl,
     satelliteAttribution: cleanString(env.PUBLIC_MAP_SATELLITE_ATTRIBUTION)
   };
+}
+
+export function getMapExternalConfig(version = ""): MapExternalConfig {
+  return parseMapExternalConfig((import.meta.env ?? {}) as Record<string, unknown>, version);
 }

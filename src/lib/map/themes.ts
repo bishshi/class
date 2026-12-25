@@ -1,4 +1,5 @@
 import type { LayerSpecification, SourceSpecification, StyleSpecification } from "maplibre-gl";
+import { MAP_LIMITS } from "./interactions";
 import type {
   DetailSourceLayers,
   MapExternalConfig,
@@ -204,6 +205,7 @@ function detailLayersFor(
       type: "fill",
       source: "detail",
       "source-layer": sourceLayers.water,
+      minzoom: MAP_LIMITS.detailWaterGreenMinZoom,
       paint: {
         "fill-color": palette.water,
         "fill-opacity": satellite ? 0.42 : 0.82
@@ -217,6 +219,7 @@ function detailLayersFor(
       type: "fill",
       source: "detail",
       "source-layer": sourceLayers.green,
+      minzoom: MAP_LIMITS.detailWaterGreenMinZoom,
       paint: {
         "fill-color": palette.green,
         "fill-opacity": satellite ? 0.28 : 0.68
@@ -230,7 +233,7 @@ function detailLayersFor(
       type: "fill",
       source: "detail",
       "source-layer": sourceLayers.buildings,
-      minzoom: 11,
+      minzoom: MAP_LIMITS.detailBuildingMinZoom,
       paint: {
         "fill-color": palette.building,
         "fill-opacity": satellite ? 0.22 : 0.7
@@ -245,14 +248,22 @@ function detailLayersFor(
         type: "line",
         source: "detail",
         "source-layer": sourceLayers.roads,
-        minzoom: 9,
+        minzoom: MAP_LIMITS.detailRoadMinZoom,
         layout: {
           "line-cap": "round",
           "line-join": "round"
         },
         paint: {
           "line-color": palette.roadCasing,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1.2, 14, 5]
+          "line-width": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            MAP_LIMITS.detailRoadMinZoom,
+            1.2,
+            MAP_LIMITS.detailMaxZoom,
+            5
+          ]
         }
       },
       {
@@ -260,14 +271,22 @@ function detailLayersFor(
         type: "line",
         source: "detail",
         "source-layer": sourceLayers.roads,
-        minzoom: 9,
+        minzoom: MAP_LIMITS.detailRoadMinZoom,
         layout: {
           "line-cap": "round",
           "line-join": "round"
         },
         paint: {
           "line-color": palette.road,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 9, 0.7, 14, 3.5],
+          "line-width": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            MAP_LIMITS.detailRoadMinZoom,
+            0.7,
+            MAP_LIMITS.detailMaxZoom,
+            3.5
+          ],
           "line-opacity": 0.92
         }
       }
@@ -390,32 +409,28 @@ export function buildMapStyle(
     }
   );
 
-  if (external.pmtilesUrl && external.pmtilesSourceLayers) {
-    sources.detail = external.pmtilesType === "raster"
-      ? {
-          type: "raster",
-          tiles: [`pmtiles://${external.pmtilesUrl}/{z}/{x}/{y}`],
-          tileSize: 256,
-          attribution: external.pmtilesAttribution ?? ""
-        }
-      : {
-          type: "vector",
-          url: `pmtiles://${external.pmtilesUrl}`,
-          attribution: external.pmtilesAttribution ?? ""
-        };
-
-    if (external.pmtilesType === "raster") {
-      layers.push({
-        id: "detail-raster",
-        type: "raster",
-        source: "detail",
-        paint: {
-          "raster-opacity": 0.9
-        }
-      });
-    } else {
-      layers.push(...detailLayersFor(themeId, palette, external.pmtilesSourceLayers));
-    }
+  if (external.pmtilesUrl && external.pmtilesType === "raster") {
+    sources.detail = {
+      type: "raster",
+      tiles: [`pmtiles://${external.pmtilesUrl}/{z}/{x}/{y}`],
+      tileSize: 256,
+      attribution: external.pmtilesAttribution ?? ""
+    };
+    layers.push({
+      id: "detail-raster",
+      type: "raster",
+      source: "detail",
+      paint: {
+        "raster-opacity": 0.9
+      }
+    });
+  } else if (external.pmtilesUrl && external.pmtilesSourceLayers) {
+    sources.detail = {
+      type: "vector",
+      url: `pmtiles://${external.pmtilesUrl}`,
+      attribution: external.pmtilesAttribution ?? ""
+    };
+    layers.push(...detailLayersFor(themeId, palette, external.pmtilesSourceLayers));
   }
 
   layers.push(

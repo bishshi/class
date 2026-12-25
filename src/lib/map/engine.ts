@@ -8,6 +8,8 @@ import type {
 import { clusterCities, getCityBounds } from "./clustering";
 import {
   MAP_LIMITS,
+  clamp,
+  getMapMaxZoom,
   parseMapUrl,
   prefersReducedMotion,
   replaceMapUrl
@@ -124,9 +126,14 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   const provincePeopleCounts = new Map(dataset.stats.provinceRanking.map((province) => [province.code, province.peopleCount]));
   const provinceHasClassmates = new Set(dataset.cities.map((city) => city.provinceCode));
 
-  const availableThemes = getAvailableThemes(externalConfig);
+  const runtimeExternal: MapExternalConfig = { ...externalConfig };
+  const availableThemes = getAvailableThemes(runtimeExternal);
   const availableThemeIds = availableThemes.map((theme) => theme.id);
-  const urlState: MapUrlState = parseMapUrl(window.location.search, availableThemeIds);
+  const urlState: MapUrlState = parseMapUrl(
+    window.location.search,
+    availableThemeIds,
+    getMapMaxZoom(runtimeExternal)
+  );
   let themeId: ThemeId =
     urlState.theme && availableThemeIds.includes(urlState.theme) ? urlState.theme : "memory";
   let trailsVisible = urlState.trails !== false;
@@ -136,8 +143,6 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   const loadedPrefectures = new Map<string, Feature<Geometry, Record<string, unknown>>[]>();
   const loadingPrefectures = new Map<string, Promise<void>>();
   const prefectureFeaturesById = new Map<string, Feature<Geometry, Record<string, unknown>>>();
-
-  const runtimeExternal: MapExternalConfig = { ...externalConfig };
 
   if (panelRoot) {
     try {
@@ -1018,6 +1023,9 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
 
   const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
   const reduceMotion = prefersReducedMotion();
+  // PMTiles 协议初始化失败时会在上方回退为基础底图，此时 maxZoom 也应同步收回 8.2。
+  const effectiveMaxZoom = getMapMaxZoom(runtimeExternal);
+  initialZoom = clamp(initialZoom, MAP_LIMITS.minZoom, effectiveMaxZoom);
 
   try {
     map = new maplibre.Map({
@@ -1026,7 +1034,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
       center: initialCenter,
       zoom: initialZoom,
       minZoom: MAP_LIMITS.minZoom,
-      maxZoom: MAP_LIMITS.maxZoom,
+      maxZoom: effectiveMaxZoom,
       maxBounds: MAP_LIMITS.maxBounds,
       attributionControl: false,
       canvasContextAttributes: { antialias: true },

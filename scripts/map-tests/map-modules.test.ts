@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { clusterCities, getCityBounds, getClusterRadius } from "../../src/lib/map/clustering";
-import { buildMapQuery, MAP_LIMITS, parseMapUrl } from "../../src/lib/map/interactions";
+import { parseMapExternalConfig } from "../../src/lib/map/config";
+import {
+  buildMapQuery,
+  getMapMaxZoom,
+  hasDetailBaseMap,
+  MAP_LIMITS,
+  parseMapUrl
+} from "../../src/lib/map/interactions";
 import { buildSearchIndex, fuzzyFieldScore, searchMap } from "../../src/lib/map/search";
 import {
   buildMapStyle,
@@ -245,6 +252,49 @@ test("主题可用性、样式生成与 CSS 变量", () => {
   const detailIds = detailStyle.layers.map((layer) => layer.id);
   assert.ok(detailIds.includes("detail-roads"));
   assert.ok(detailIds.includes("detail-water"));
+
+  // 接入详细底图后最大缩放级别必须覆盖所有详细图层的 minzoom。
+  const detailConfig = {
+    pmtilesUrl: "https://tiles.example.com/detail.pmtiles",
+    pmtilesType: "vector" as const,
+    pmtilesSourceLayers: { roads: "roads", water: "water", green: "green", buildings: "buildings" }
+  };
+  const detailMaxZoom = getMapMaxZoom(detailConfig);
+  assert.equal(detailMaxZoom, MAP_LIMITS.detailMaxZoom);
+  assert.ok(detailMaxZoom > MAP_LIMITS.maxZoom);
+  for (const layer of detailStyle.layers) {
+    if (!layer.id.startsWith("detail-")) continue;
+    const minzoom = (layer as { minzoom?: number }).minzoom ?? 0;
+    assert.ok(minzoom <= detailMaxZoom, `详细图层 ${layer.id} 的 minzoom 超出可缩放范围`);
+  }
+  const waterLayer = detailStyle.layers.find((layer) => layer.id === "detail-water");
+  assert.equal((waterLayer as { minzoom?: number } | undefined)?.minzoom, MAP_LIMITS.detailWaterGreenMinZoom);
+  const roadLayer = detailStyle.layers.find((layer) => layer.id === "detail-roads");
+  assert.equal((roadLayer as { minzoom?: number } | undefined)?.minzoom, MAP_LIMITS.detailRoadMinZoom);
+
+  // raster 类型 PMTiles 无需指定 source-layer 即应添加底图图层。
+  const rasterConfig = parseMapExternalConfig({
+    PUBLIC_MAP_PMTILES_URL: "https://tiles.example.com/detail.pmtiles",
+    PUBLIC_MAP_PMTILES_TYPE: "raster"
+  });
+  assert.equal(rasterConfig.pmtilesSourceLayers, undefined);
+  assert.equal(hasDetailBaseMap(rasterConfig), true);
+  assert.equal(getMapMaxZoom(rasterConfig), MAP_LIMITS.detailMaxZoom);
+  const rasterStyle = buildMapStyle("memory", rasterConfig, manifest);
+  assert.equal(rasterStyle.sources.detail?.type, "raster");
+  assert.ok(rasterStyle.layers.some((layer) => layer.id === "detail-raster" && layer.type === "raster"));
+
+  // vector 类型未指定任何 source-layer 时不应生成空详细图层，也不应放宽缩放范围。
+  const vectorWithoutLayers = parseMapExternalConfig({
+    PUBLIC_MAP_PMTILES_URL: "https://tiles.example.com/detail.pmtiles",
+    PUBLIC_MAP_PMTILES_TYPE: "vector"
+  });
+  assert.equal(vectorWithoutLayers.pmtilesSourceLayers, undefined);
+  assert.equal(hasDetailBaseMap(vectorWithoutLayers), false);
+  assert.equal(getMapMaxZoom(vectorWithoutLayers), MAP_LIMITS.maxZoom);
+  const vectorStyle = buildMapStyle("memory", vectorWithoutLayers, manifest);
+  assert.equal(vectorStyle.sources.detail, undefined);
+  assert.ok(!vectorStyle.layers.some((layer) => layer.id.startsWith("detail-")));
 });
 
 test("URL 状态解析、校验与回写保持往返一致", () => {
@@ -282,6 +332,14 @@ test("URL 状态解析、校验与回写保持往返一致", () => {
   assert.equal(roundTrip.zoom, 5.11);
   assert.equal(roundTrip.trails, undefined);
   assert.equal(buildMapQuery({}), "");
+
+  // 配置详细底图时 URL 缩放允许到 detailMaxZoom；未配置时仍钳制在 8.2。
+  const detailZoom = parseMapUrl("?lng=116.4&lat=39.9&z=12.5", ["memory"], MAP_LIMITS.detailMaxZoom);
+  assert.equal(detailZoom.zoom, 12.5);
+  const clampedBaseZoom = parseMapUrl("?lng=116.4&lat=39.9&z=12.5", ["memory"]);
+  assert.equal(clampedBaseZoom.zoom, MAP_LIMITS.maxZoom);
+  const overDetailZoom = parseMapUrl("?lng=116.4&lat=39.9&z=30", ["memory"], MAP_LIMITS.detailMaxZoom);
+  assert.equal(overDetailZoom.zoom, MAP_LIMITS.detailMaxZoom);
 });
 
 test("纪念连线使用大圆弧并排除母校所在城市自身、按人数加权", () => {

@@ -107,7 +107,7 @@ public/maps/boundaries/              # 生成的 GeoJSON 边界（本地优先�
 
 ## 交互与行为细节
 
-- 缩放范围：`2.8`–`8.2`，默认全国视角，二维俯视，禁用旋转与倾斜。
+- 缩放范围：基础底图为 `2.8`–`8.2`，默认全国视角，二维俯视，禁用旋转与倾斜；当部署者配置了合法 PMTiles 详细底图（raster 类型，或 vector 类型且指定了 source-layer）时，最大缩放放宽到 `14` 以显示道路和建筑层级，PMTiles 初始化失败回退基础底图时恢复为 `8.2`。
 - 缩放至 `4.3` 级后按当前视野最多加载 4 个省级分片的地级边界；点击城市/省份时优先加载对应省份分片。地级加载失败只记录警告，不影响基础地图。
 - 省份填色、边界与选中态使用 Feature State（`hover`、`selected`、`hasClassmates`）；切换主题后重新应用。
 - 标记与聚合标记为可聚焦按钮；聚合数字为真实人数总和，`aria-label` 同时说明城市数与人数。点击聚合标记会放大至展开；若城市过近则额外推进缩放。
@@ -133,13 +133,13 @@ public/maps/boundaries/              # 生成的 GeoJSON 边界（本地优先�
 | `PUBLIC_MAP_PMTILES_TYPE` | `vector`（默认）或 `raster`。 |
 | `PUBLIC_MAP_PMTILES_ATTRIBUTION` | 详细数据署名与授权说明（必填建议）。 |
 | `PUBLIC_MAP_PMTILES_LAYER_ROADS` | 矢量瓦片中道路图层 source-layer 名称；配置后添加道路图层（缩放 ≥ 9）。 |
-| `PUBLIC_MAP_PMTILES_LAYER_WATER` | 水系面 source-layer 名称；配置后添加水系面图层。 |
-| `PUBLIC_MAP_PMTILES_LAYER_GREEN` | 绿地 source-layer 名称；配置后添加绿地图层。 |
+| `PUBLIC_MAP_PMTILES_LAYER_WATER` | 水系面 source-layer 名称；配置后添加水系面图层（缩放 ≥ 5）。 |
+| `PUBLIC_MAP_PMTILES_LAYER_GREEN` | 绿地 source-layer 名称；配置后添加绿地图层（缩放 ≥ 5）。 |
 | `PUBLIC_MAP_PMTILES_LAYER_BUILDINGS` | 建筑 source-layer 名称；配置后添加建筑图层（缩放 ≥ 11）。 |
 | `PUBLIC_MAP_SATELLITE_TILES_URL` | 卫星栅格瓦片模板或 TileJSON 地址；配置后启用「卫星」主题。 |
 | `PUBLIC_MAP_SATELLITE_ATTRIBUTION` | 卫星影像署名。 |
 
-- 仅当配置 `PUBLIC_MAP_PMTILES_URL` 且至少一个 source-layer 或 `PUBLIC_MAP_PMTILES_TYPE=raster` 时才添加详细图层；矢量源默认通过 `pmtiles://` 协议加载，依赖 Range 请求，Service Worker 对 `.pmtiles` / Range 请求直接绕过缓存。
+- 仅当配置 `PUBLIC_MAP_PMTILES_URL` 且至少一个 source-layer 或 `PUBLIC_MAP_PMTILES_TYPE=raster` 时才添加详细图层：`raster` 类型只需配置 `PUBLIC_MAP_PMTILES_URL` 与 `PUBLIC_MAP_PMTILES_TYPE=raster` 即可显示整幅底图；`vector` 类型必须至少配置一个 `PUBLIC_MAP_PMTILES_LAYER_*`，否则不添加详细图层也不放宽缩放范围。矢量源默认通过 `pmtiles://` 协议加载，依赖 Range 请求，Service Worker 对 `.pmtiles` / Range 请求直接绕过缓存。
 - 地址在 `src/lib/map/config.ts` 中清洗；拒绝 `javascript:`、`data:` 或非 localhost 的 http 地址。若 PMTiles 协议初始化失败会回退为基础底图。
 - 接入前必须确认数据授权、坐标系（需转换为 WGS84 或明确与底图一致）、层级与 attribution；与现有纪念主题的配色可按 `themes.ts` 的 `detailLayersFor` 扩展。
 - 区县数据预留：可在 `src/lib/map/layers.ts` 增加辅助函数，在 `scripts/build-map-data.mjs` 生成按需分片，并在 `themes.ts` 添加 fill/line 图层；当前未实现，因为缺少合法且已核验的数据源。
