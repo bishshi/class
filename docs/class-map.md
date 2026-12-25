@@ -8,7 +8,7 @@
 - 多级行政区：全国边界、34 个省级行政区、372 个地级行政区；地级边界按当前视野从本地分片懒加载。
 - 动态聚合：同城多人合并为城市标记；不同城市按屏幕空间距离随缩放动态聚合，标记数字始终为真实公开人数之和（不使用 MapLibre 默认 `point_count`）。
 - 省份交互：悬停提示与高亮、点击省份定位并展示该省公开统计与城市列表；优先使用 Feature State。
-- 搜索：按姓名、城市、省份、学校、专业/方向匹配公开资料，支持中文输入法组合输入、模糊匹配、方向键/Enter/Escape 键盘操作。
+- 搜索：按姓名、城市、省份、学校、专业/方向匹配公开资料；全部 34 个省级行政区均可搜索定位（暂无公开同学的省份会显示空状态提示），支持中文输入法组合输入、模糊匹配、方向键/Enter/Escape 键盘操作。
 - URL 分享：保存和恢复城市、省份、中心点、缩放、主题与纪念连线开关。
 - 母校纪念连线：以高平市城市中心点作为纪念性示意起点，大圆弧曲线、流动虚线动画、按公开人数加权，选中城市时高亮；**不代表真实行程或迁徙路线，也不代表学校校区精确位置**。
 - 主题：默认「纪念」主题（背景 `#F5F3E9`、陆地 `#F8FAF4`、边界 `#A3B9AA`、标记 `#27866B`、选中 `#E76F51`、水系 `#DCEBF1`、文字 `#19364A`），可切换「浅色」「深色」；仅在部署者配置合法瓦片源后显示「卫星」。
@@ -177,7 +177,8 @@ pnpm build          # prebuild 自动执行 map:build
   - `revoke`：删除 `map` 配置，忽略城市代码，重新构建后不再公开。
 - 新增同学默认不公开地图；填写 `mapCityCode` 但未授权时只保存为 `{ enabled: false, cityCode }`。
 - 校验：必填字段、slug 格式、城市代码格式与字典存在性、`clearFields` 仅允许 `photo`/`contact`。校验失败时不写入文件，workflow 在 issue 中回复错误日志且不创建 PR。
-- workflow 在更新后执行 `pnpm map:build` 与 `pnpm map:validate`，再通过 `create-pull-request` 创建更新分支；PR 必须审核后合并，不直接推送 master。
+- workflow 在更新后执行 `pnpm map:build`、`pnpm map:validate` 与 `pnpm exec astro check`，再通过 `create-pull-request` 创建更新分支；PR 必须审核后合并，不直接推送 master。同一 Issue 的更新通过 `concurrency` 串行执行，避免并发写入同一分支。
+- 仓库 CI（`.github/workflows/ci.yml`）会在 PR 与 master 推送时运行 `pnpm map:validate`、`pnpm map:test`、`pnpm exec astro check` 与 `pnpm build`。
 
 > 注意：编辑 issue 或重新提交会更新同一个 PR 分支（由 workflow 管理）。Issue 表单中的内容会进入 GitHub 历史，请勿提交不愿长期保留的信息。
 
@@ -185,7 +186,7 @@ pnpm build          # prebuild 自动执行 map:build
 
 - MapLibre GL JS 与 PMTiles 均动态 `import()`，分别拆分为独立 chunk（`maplibre-gl`、`pmtiles`）；Worker 通过 Vite `?url` 资源路径显式加载。
 - `scripts/build-pwa.mjs` 不会预缓存地图数据、MapLibre/PMTiles chunk 与 Worker；构建日志中的预缓存数量不包含它们。
-- `public/sw.js` 对 `/maps/` 下 GeoJSON 采用网络优先 + 已访问缓存回退；`.pmtiles`、`.pmtiles.json` 与带 `Range` 的请求直接绕过 Service Worker 缓存。
+- `public/sw.js` 对 `/maps/` 下 GeoJSON 采用网络优先 + 已访问缓存回退；`.pmtiles`、`.pmtiles.json` 与带 `Range` 的请求直接绕过 Service Worker 缓存；运行时缓存最多保留 80 条记录，超出后按插入顺序淘汰最早条目。
 - 地级边界按省分片并在需要时加载；边界数据由 TopoJSON 转换并保留原始坐标精度，未做可能破坏边界的激进简化。
 - 移动端使用较小的地图高度与堆叠面板，地图在元素尺寸变化时调用 `resize()`。
 

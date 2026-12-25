@@ -12,6 +12,11 @@ permissions:
   issues: write
   pull-requests: write
 
+# 同一 Issue 连续编辑时串行执行，避免并发写入同一 PR 分支。
+concurrency:
+  group: people-update-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
 jobs:
   update-people:
     if: contains(github.event.issue.labels.*.name, 'people-update') || startsWith(github.event.issue.title, 'people:')
@@ -43,6 +48,7 @@ jobs:
         run: |
           pnpm map:build 2>&1 | tee -a people-update.log
           pnpm map:validate 2>&1 | tee -a people-update.log
+          pnpm exec astro check 2>&1 | tee -a people-update.log
 
       - name: Report validation failure on issue
         if: failure()

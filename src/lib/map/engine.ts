@@ -887,7 +887,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     if (!searchRoot) return;
     searchController = initMapSearch({
       root: searchRoot,
-      index: buildSearchIndex(dataset),
+      index: buildSearchIndex(dataset, provinceIndex),
       onSelect: (result: SearchResult) => {
         urlTrackingEnabled = true;
         if (result.kind === "person" && result.cityCode) {

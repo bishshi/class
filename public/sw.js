@@ -43,12 +43,23 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-const cacheSuccessfulResponse = async (cacheName, request, response) => {
-  if (response.ok && response.type === "basic") {
-    const cache = await caches.open(cacheName);
-    await cache.put(request, response.clone());
-  }
+const MAX_RUNTIME_ENTRIES = 80;
 
+// 运行时缓存按插入顺序淘汰最早条目，避免长期使用后无限增长。
+const putInCache = async (cacheName, request, response) => {
+  if (!response.ok || response.type !== "basic" || response.status === 206) return;
+  const cache = await caches.open(cacheName);
+  await cache.put(request, response.clone());
+  if (cacheName !== RUNTIME_CACHE) return;
+  const keys = await cache.keys();
+  if (keys.length > MAX_RUNTIME_ENTRIES) {
+    const excess = keys.slice(0, keys.length - MAX_RUNTIME_ENTRIES);
+    await Promise.all(excess.map((key) => cache.delete(key)));
+  }
+};
+
+const cacheSuccessfulResponse = async (cacheName, request, response) => {
+  await putInCache(cacheName, request, response);
   return response;
 };
 
@@ -95,10 +106,7 @@ const staleWhileRevalidate = async (request, event) => {
 const networkFirstMap = async (request) => {
   try {
     const response = await fetch(request);
-    if (response.ok && response.type === "basic" && response.status !== 206) {
-      const cache = await caches.open(RUNTIME_CACHE);
-      await cache.put(request, response.clone());
-    }
+    await putInCache(RUNTIME_CACHE, request, response);
     return response;
   } catch (error) {
     const cachedResponse = await caches.match(request);

@@ -193,6 +193,17 @@ test("搜索索引覆盖姓名、城市、省份、学校、专业并支持中�
   assert.equal(byCity[0]?.kind, "city");
   assert.equal(byCity[0]?.cityCode, "110100");
 
+  // 传入省级索引后，即使某省暂无公开同学也能被搜索并定位。
+  const withAllProvinces = buildSearchIndex(dataset, [
+    { code: "510000", name: "四川省", bbox: [97.3, 26.0, 108.5, 34.3] }
+  ]);
+  const byEmptyProvince = searchMap(withAllProvinces, "四川");
+  assert.ok(
+    byEmptyProvince.some((item) => item.kind === "province" && item.provinceCode === "510000")
+  );
+  const emptyProvinceItem = withAllProvinces.find((item) => item.id === "province:510000");
+  assert.equal(emptyProvinceItem?.subtitle, "暂无公开同学的足迹");
+
   const byName = searchMap(index, "同学 a");
   assert.ok(byName.some((item) => item.title === "同学 A"));
 

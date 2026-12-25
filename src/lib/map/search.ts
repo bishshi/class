@@ -1,4 +1,4 @@
-import type { MapDataset } from "./types";
+import type { MapDataset, ProvinceIndexEntry } from "./types";
 
 export type SearchItemKind = "person" | "city" | "province";
 
@@ -51,7 +51,10 @@ export function fuzzyFieldScore(query: string, rawText: string): number {
   return 0;
 }
 
-export function buildSearchIndex(dataset: MapDataset): SearchIndexItem[] {
+export function buildSearchIndex(
+  dataset: MapDataset,
+  provinceIndex: readonly ProvinceIndexEntry[] = []
+): SearchIndexItem[] {
   const items: SearchIndexItem[] = [];
   const provinces = new Map<
     string,
@@ -105,12 +108,27 @@ export function buildSearchIndex(dataset: MapDataset): SearchIndexItem[] {
     }
   }
 
+  // 全部省级行政区都可被搜索到，即使暂时没有公开同学；这样用户能定位并查看任意省份。
+  for (const entry of provinceIndex) {
+    if (!provinces.has(entry.code)) {
+      provinces.set(entry.code, {
+        code: entry.code,
+        name: entry.name,
+        peopleCount: 0,
+        cityCount: 0
+      });
+    }
+  }
+
   for (const province of provinces.values()) {
+    const hasPublicClassmates = province.cityCount > 0 || province.peopleCount > 0;
     items.push({
       id: `province:${province.code}`,
       kind: "province",
       title: province.name,
-      subtitle: `${province.cityCount} 座城市 · ${province.peopleCount} 位同学`,
+      subtitle: hasPublicClassmates
+        ? `${province.cityCount} 座城市 · ${province.peopleCount} 位同学`
+        : "暂无公开同学的足迹",
       provinceCode: province.code,
       fields: [
         { value: province.name, weight: 1.25 },
