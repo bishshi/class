@@ -1,0 +1,207 @@
+# 班级地图模块（MapLibre GL JS）
+
+「我们的足迹」班级地图使用 MapLibre GL JS + 原生 DOM/CSS 实现，保留 Astro 静态站点与班级纪念设计语言。本文档说明数据来源与授权、隐私边界、交互、自动化流程、扩展接入与维护方式。
+
+## 功能概览
+
+- 现代 WebGIS 渲染：拖动、滚轮/双指缩放、缩放按钮、全屏、返回全国、平滑过渡、加载与失败提示。
+- 多级行政区：全国边界、34 个省级行政区、372 个地级行政区；地级边界按当前视野从本地分片懒加载。
+- 动态聚合：同城多人合并为城市标记；不同城市按屏幕空间距离随缩放动态聚合，标记数字始终为真实公开人数之和（不使用 MapLibre 默认 `point_count`）。
+- 省份交互：悬停提示与高亮、点击省份定位并展示该省公开统计与城市列表；优先使用 Feature State。
+- 搜索：按姓名、城市、省份、学校、专业/方向匹配公开资料，支持中文输入法组合输入、模糊匹配、方向键/Enter/Escape 键盘操作。
+- URL 分享：保存和恢复城市、省份、中心点、缩放、主题与纪念连线开关。
+- 母校纪念连线：以高平市城市中心点作为纪念性示意起点，大圆弧曲线、流动虚线动画、按公开人数加权，选中城市时高亮；**不代表真实行程或迁徙路线，也不代表学校校区精确位置**。
+- 主题：默认「纪念」主题（背景 `#F5F3E9`、陆地 `#F8FAF4`、边界 `#A3B9AA`、标记 `#27866B`、选中 `#E76F51`、水系 `#DCEBF1`、文字 `#19364A`），可切换「浅色」「深色」；仅在部署者配置合法瓦片源后显示「卫星」。
+- 统计：公开人数、城市数、省级地区数、各省/城市人数排名与人数最多城市全部由生成脚本自动计算。
+- 历史足迹：`src/data/class-map.ts` 预留 `historyFootprints`（类型 `HistoricalFootprint`），当前没有可核验的真实数据，保持为空数组，不生成虚构时间轴。
+- 降级：无 WebGL、地图引擎加载失败或超时、无 JavaScript 时展示城市名单备用视图。
+- 响应式：桌面左图右面板，移动端纵向堆叠，适配触控与安全区域。
+
+## 数据与授权
+
+### 行政区边界
+
+- 来源：`cn-atlas@0.1.2` 的 TopoJSON（随 npm 依赖安装到本地），由 `scripts/build-map-data.mjs` 在构建时转换为 GeoJSON。
+- 数据说明：cn-atlas 标注为 2023 年、基于 ruiduobao/shengshixian.com 整理、ISC License。构建产物与页面署名均保留该来源说明。
+- 坐标系：WGS84。本项目不使用 GCJ-02、BD-09 或任何需要偏移转换的坐标。
+- 性质说明：边界数据仅用于班级纪念展示，**不是官方标准地图或合规测绘成果**，不用于导航、测绘或行政界线判定。
+- 当前范围：全国、省级、地级三级边界。**项目不内置区县、道路、水系、建筑、绿地等详细数据，也不会为缺失数据虚构图层或内容**；这些图层通过下文「详细底图与 PMTiles 扩展」预留接口接入。
+
+### 城市字典 `src/data/cities.json`
+
+城市标记不直接存储坐标，而是通过六位行政区划代码关联到独立城市字典：
+
+```json
+{
+  "code": "110100",
+  "name": "北京",
+  "fullName": "北京市",
+  "province": "北京市",
+  "provinceCode": "110000",
+  "prefectureCode": "110000",
+  "coordinates": [116.4074, 39.9042],
+  "aliases": []
+}
+```
+
+- `coordinates` 为 WGS84 `[经度, 纬度]`，只填写城市中心点近似值，精度不需要也不应超过城市范围。
+- `provinceCode` 为所属省级代码；`prefectureCode` 用于匹配 cn-atlas 地级边界（直辖市使用省级代码）。
+- 当前仅核验并收录两个城市条目：北京（`110100`）与高平（`140581`，山西省，晋城 `140500`，同时作为母校连线示意起点）。它们是示例兼已确认条目；新增城市前请自行核验行政区划代码、所属省份、地级代码与 WGS84 坐标，并在 PR 中说明依据。
+- 新增城市：编辑 `src/data/cities.json` 后运行 `pnpm map:build && pnpm map:validate`。未知城市代码、重复代码、坐标越界或坐标系声明错误都会使构建失败，不会静默忽略。
+
+### 同学公开资料
+
+- `src/data/people.ts` 中每位同学通过 `map` 字段控制地图公开：
+
+```ts
+map: { enabled: true, cityCode: "110100" }
+```
+
+- 只有 `map.enabled === true` 且城市代码存在于字典中的同学才会进入地图生成物；未填写或 `enabled: false` 不会展示。
+- 生成物 `src/data/class-map.generated.json` 只包含允许公开的字段：`slug`、`initial`、`name`、`photo`、`school`、`direction`、`keywords`；不包含 `location` 原文、联系方式、个人长文或任何精确位置。
+- 不采集浏览器定位，不展示住址、学校校区或实时位置；不基于未授权资料生成迁徙轨迹。
+- 所有客户端渲染均使用 `textContent` / DOM API，不将个人资料拼接为 HTML，避免 XSS。
+
+## 隐私与撤回
+
+- 地图公开默认关闭，必须明确授权；城市变更不会自动延续原授权，必须重新填写有效城市代码并重新授权。
+- 撤回授权：在 Issue 表单把 `mapAction` 设为 `revoke`，脚本会删除该同学的 `map` 配置；重新构建后其公开地图记录消失。若撤回后没有其他公开同学，地图页面显示空状态与空统计。
+- 公开说明：撤回只能保证**合并后的站点生成物不再展示**。GitHub Issue、PR、提交历史、fork、缓存/CDN、浏览器访问缓存、离线 Service Worker 缓存及备份中仍可能保留历史记录，无法通过项目代码彻底删除；敏感信息不应提交到 Issue。
+- 不向第三方地图服务发送个人资料；默认不发起任何第三方地图请求。只有部署者显式配置外部 PMTiles/卫星瓦片时，浏览器才会向该配置源请求瓦片（请求中不包含同学姓名或资料）。
+
+## 目录结构
+
+```text
+src/
+|-- data/
+|   |-- cities.json                  # 城市字典（WGS84 城市中心点）
+|   |-- people.ts                    # 同学资料与 map 授权字段
+|   |-- class-map.ts                 # 运行时导出（数据、统计、母校起点、历史足迹占位）
+|   |-- class-map.generated.json     # 自动生成：公开地图数据与统计
+|   |-- province-index.generated.json# 自动生成：省级索引与 bbox
+|   `-- map-manifest.generated.json  # 自动生成：数据版本与按省地级分片地址
+|-- lib/map/
+|   |-- types.ts                     # 共享类型
+|   |-- config.ts                    # 外部瓦片/PMTiles 环境变量读取与 URL 安全清洗
+|   |-- themes.ts                    # 主题色板与 MapLibre style 生成
+|   |-- clustering.ts                # 屏幕空间聚类与人数汇总
+|   |-- markers.ts                   # HTML Marker 与聚合标记管理
+|   |-- layers.ts                    # 辅助函数（bbox、地级代码候选）
+|   |-- interactions.ts              # 缩放限制、URL 状态解析/回写、动效偏好
+|   |-- search.ts                    # 公开搜索索引与模糊匹配
+|   |-- search-ui.ts                 # 搜索框与键盘交互
+|   |-- panel.ts                     # 城市/省份信息面板渲染
+|   |-- trails.ts                    # 大圆纪念连线生成
+|   `-- engine.ts                    # 地图编排、事件与降级
+|-- components/map/                  # 地图页面组件
+|-- pages/map.astro                  # 地图页
+`-- styles/map.css                   # 地图主题与响应式样式
+scripts/
+|-- build-map-data.mjs               # 边界转换、数据校验、统计生成
+|-- update-people-from-issue.mjs     # Issue 表单更新脚本
+`-- map-tests/                       # 单元与流程测试
+public/maps/boundaries/              # 生成的 GeoJSON 边界（本地优先）
+```
+
+数据、渲染、交互与面板逻辑分离；GeoJSON 边界不打包进 JS，由浏览器按需请求。
+
+## 交互与行为细节
+
+- 缩放范围：`2.8`–`8.2`，默认全国视角，二维俯视，禁用旋转与倾斜。
+- 缩放至 `4.3` 级后按当前视野最多加载 4 个省级分片的地级边界；点击城市/省份时优先加载对应省份分片。地级加载失败只记录警告，不影响基础地图。
+- 省份填色、边界与选中态使用 Feature State（`hover`、`selected`、`hasClassmates`）；切换主题后重新应用。
+- 标记与聚合标记为可聚焦按钮；聚合数字为真实人数总和，`aria-label` 同时说明城市数与人数。点击聚合标记会放大至展开；若城市过近则额外推进缩放。
+- 移动端触控使用 `cooperativeGestures`（双指操作）避免页面滚动被地图劫持。
+- 连线动画在 `prefers-reduced-motion`、页面不可见或未显示连线时自动停止。
+- 搜索会清空输入并关闭结果，平滑定位城市/省份，同步面板并高亮命中同学；省份搜索会进入省份面板。
+- 点击地图空白区域会清除当前选择但不移动视角；「全国」或重置按钮回到全国视角并清除选择。
+- 分享链接通过 `history.replaceState` 写入 `city`、`province`、`lng`、`lat`、`z`、`theme`、`trails`；默认主题「纪念」和默认连线开启不写入 URL。城市搜索定位会写入 `lng`/`lat`/`z`。
+
+## 主题与样式
+
+- 默认主题「纪念」、可选「浅色」「深色」；「卫星」仅在配置 `PUBLIC_MAP_SATELLITE_TILES_URL` 后出现在切换器中，URL 中的无效主题会回退到「纪念」。
+- 主题色板集中在 `src/lib/map/themes.ts`，并映射为 `.cm-app` 上的 CSS 变量供 DOM 标记、工具栏与面板复用。
+- 地图样式不依赖外部 glyph 服务，中文标签使用本机字体（`localIdeographFontFamily`）；当前没有需要 glyph 的文本图层。
+
+## 详细底图与 PMTiles 扩展
+
+项目不内置也不伪造详细地理数据；如部署者拥有合法授权、来源与坐标系均核验过的数据，可通过环境变量接入：
+
+| 环境变量 | 说明 |
+| --- | --- |
+| `PUBLIC_MAP_PMTILES_URL` | PMTiles 地址（`https://`、localhost/127.0.0.1 的 `http://` 或同源 `/` 路径）。未配置时不加载 `pmtiles` 协议。 |
+| `PUBLIC_MAP_PMTILES_TYPE` | `vector`（默认）或 `raster`。 |
+| `PUBLIC_MAP_PMTILES_ATTRIBUTION` | 详细数据署名与授权说明（必填建议）。 |
+| `PUBLIC_MAP_PMTILES_LAYER_ROADS` | 矢量瓦片中道路图层 source-layer 名称；配置后添加道路图层（缩放 ≥ 9）。 |
+| `PUBLIC_MAP_PMTILES_LAYER_WATER` | 水系面 source-layer 名称；配置后添加水系面图层。 |
+| `PUBLIC_MAP_PMTILES_LAYER_GREEN` | 绿地 source-layer 名称；配置后添加绿地图层。 |
+| `PUBLIC_MAP_PMTILES_LAYER_BUILDINGS` | 建筑 source-layer 名称；配置后添加建筑图层（缩放 ≥ 11）。 |
+| `PUBLIC_MAP_SATELLITE_TILES_URL` | 卫星栅格瓦片模板或 TileJSON 地址；配置后启用「卫星」主题。 |
+| `PUBLIC_MAP_SATELLITE_ATTRIBUTION` | 卫星影像署名。 |
+
+- 仅当配置 `PUBLIC_MAP_PMTILES_URL` 且至少一个 source-layer 或 `PUBLIC_MAP_PMTILES_TYPE=raster` 时才添加详细图层；矢量源默认通过 `pmtiles://` 协议加载，依赖 Range 请求，Service Worker 对 `.pmtiles` / Range 请求直接绕过缓存。
+- 地址在 `src/lib/map/config.ts` 中清洗；拒绝 `javascript:`、`data:` 或非 localhost 的 http 地址。若 PMTiles 协议初始化失败会回退为基础底图。
+- 接入前必须确认数据授权、坐标系（需转换为 WGS84 或明确与底图一致）、层级与 attribution；与现有纪念主题的配色可按 `themes.ts` 的 `detailLayersFor` 扩展。
+- 区县数据预留：可在 `src/lib/map/layers.ts` 增加辅助函数，在 `scripts/build-map-data.mjs` 生成按需分片，并在 `themes.ts` 添加 fill/line 图层；当前未实现，因为缺少合法且已核验的数据源。
+
+## 自动化维护
+
+### 本地命令
+
+```bash
+pnpm map:build      # 校验 people/cities 并生成边界、公开数据、索引与 manifest
+pnpm map:validate   # 校验生成物是否为最新（CI/提交前）
+pnpm map:test       # 运行地图模块、构建与 Issue 更新脚本测试
+pnpm exec astro check
+pnpm build          # prebuild 自动执行 map:build
+```
+
+`pnpm dev`、`pnpm build`、`pnpm build:protected` 的 `pre*` 钩子会自动执行 `map:build`。
+
+### `build-map-data.mjs` 校验内容
+
+- `cities.json` 的 `coordinateSystem` 必须为 WGS84；代码/名称/省份等必填；六位代码不重复；坐标在合法经纬度范围内。
+- `people.ts` 的 `slug` 必须唯一且通过小写字母/数字/短横线格式校验；`map.enabled=true` 时必须有合法城市代码且存在于字典。
+- 计算数据版本（12 位哈希），生成带 `?v=` 的边界 URL；`--check` 会逐字节比较所有生成物（含 34 个地级分片），任何不一致均失败。
+- 统计按公开人数汇总；并列时按名称排序，测试固定验证人数求和而非城市数。
+
+### Issue 表单与更新脚本
+
+`.github/ISSUE_TEMPLATE/people-update.yml` 与 `scripts/update-people-from-issue.mjs` 支持：
+
+- 新增 / 修改：以 `slug` 为唯一标识。
+- 字段语义：未填写/留空的可选字段（`photo`、`contact`）在修改时保持原值；`clearFields` 显式列出字段名才会清空；修改时填写新值则覆盖。
+- `mapAction`：
+  - `keep`（默认）：保持原地图授权；若 `location` 或 `mapCityCode` 发生变化则强制关闭公开，等待重新授权；`location` 改变但未提供新城市代码时清空旧 `map` 配置。
+  - `enable`：必须勾选 `mapConsent` 并填写有效 `mapCityCode`；城市变更时同样要求提供有效城市代码并重新授权。
+  - `revoke`：删除 `map` 配置，忽略城市代码，重新构建后不再公开。
+- 新增同学默认不公开地图；填写 `mapCityCode` 但未授权时只保存为 `{ enabled: false, cityCode }`。
+- 校验：必填字段、slug 格式、城市代码格式与字典存在性、`clearFields` 仅允许 `photo`/`contact`。校验失败时不写入文件，workflow 在 issue 中回复错误日志且不创建 PR。
+- workflow 在更新后执行 `pnpm map:build` 与 `pnpm map:validate`，再通过 `create-pull-request` 创建更新分支；PR 必须审核后合并，不直接推送 master。
+
+> 注意：编辑 issue 或重新提交会更新同一个 PR 分支（由 workflow 管理）。Issue 表单中的内容会进入 GitHub 历史，请勿提交不愿长期保留的信息。
+
+## 性能与 PWA
+
+- MapLibre GL JS 与 PMTiles 均动态 `import()`，分别拆分为独立 chunk（`maplibre-gl`、`pmtiles`）；Worker 通过 Vite `?url` 资源路径显式加载。
+- `scripts/build-pwa.mjs` 不会预缓存地图数据、MapLibre/PMTiles chunk 与 Worker；构建日志中的预缓存数量不包含它们。
+- `public/sw.js` 对 `/maps/` 下 GeoJSON 采用网络优先 + 已访问缓存回退；`.pmtiles`、`.pmtiles.json` 与带 `Range` 的请求直接绕过 Service Worker 缓存。
+- 地级边界按省分片并在需要时加载；边界数据由 TopoJSON 转换并保留原始坐标精度，未做可能破坏边界的激进简化。
+- 移动端使用较小的地图高度与堆叠面板，地图在元素尺寸变化时调用 `resize()`。
+
+## 降级与错误处理
+
+- 初始化前检测 WebGL；不可用时不加载 MapLibre，直接展示错误提示与城市名单备用视图。
+- 动态导入失败、MapLibre 初始化异常或 15 秒加载超时，会清理地图实例并展示错误提示、重试按钮与备用名单。
+- 地级分片加载失败只影响细边界，不阻断交互。
+- 未启用 JavaScript 时通过 `<noscript>` 展示城市名单；`noscript` 隐藏搜索、缩放与加载动画。
+
+## 已知限制
+
+- 当前公开数据仅 2 位同学、2 座城市，用于验证功能；空数据与单人数据的构建已有测试覆盖。
+- 目前只有全国/省/地级边界，无内置区县、道路、水系、建筑、绿地；需要自行提供合法 PMTiles/瓦片源。
+- 未核验的城市不能在 UI 中临时选择，必须先补充 `cities.json` 并重新构建。
+- 城市字典坐标是城市中心点近似值，不是测绘级坐标；母校连线起点也是高平市城市中心点示意。
+- 卫星主题与 PMTiles 详细图层需要部署环境提供合法瓦片；本地未做真实第三方瓦片联调，相关配置仅通过单元测试验证样式生成。
+- Service Worker 更新依赖构建版本号；极端情况下（浏览器缓存、CDN 缓存、离线缓存）撤回后的旧视图可能仍短暂存在，直到缓存刷新。
+- 浏览器自动化验收覆盖 Chromium 桌面宽度（约 1083px）；移动端布局与触控手势基于响应式 CSS 与 MapLibre 触控配置，未做真机手势测试。

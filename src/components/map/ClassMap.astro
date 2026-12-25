@@ -1,0 +1,241 @@
+---
+import mapManifest from "../../data/map-manifest.generated.json";
+import { mapDataset, mapStats, schoolOrigin } from "../../data/class-map";
+import { getMapExternalConfig } from "../../lib/map/config";
+import { getAvailableThemes } from "../../lib/map/themes";
+import CityPanel from "./CityPanel.astro";
+import MapSearch from "./MapSearch.astro";
+import MapToolbar from "./MapToolbar.astro";
+
+const external = getMapExternalConfig(mapManifest.dataVersion);
+const themes = getAvailableThemes(external);
+const initialCity = mapDataset.cities[0] ?? null;
+const hasData = mapDataset.cities.length > 0;
+---
+
+<section class="cm-app" data-class-map data-map-theme="memory" data-map-state="loading" aria-label="我们的足迹班级地图">
+  <MapToolbar themes={themes} currentTheme="memory" trailsVisible={true} />
+
+  <div class="cm-summary" aria-label="班级地图概览">
+    <div class="cm-summary-item">
+      <strong>{mapStats.publicPeopleCount}</strong>
+      <span>位同学自愿公开</span>
+    </div>
+    <div class="cm-summary-item">
+      <strong>{mapStats.cityCount}</strong>
+      <span>座城市</span>
+    </div>
+    <div class="cm-summary-item">
+      <strong>{mapStats.provinceCount}</strong>
+      <span>个省级地区</span>
+    </div>
+    {
+      mapStats.topCity ? (
+        <button
+          class="cm-top-city"
+          type="button"
+          data-map-jump-city={mapStats.topCity.code}
+          title="定位到人数最多的城市"
+        >
+          <span class="cm-top-city-label">人数最多城市</span>
+          <strong>{mapStats.topCity.name}</strong>
+          <small>{mapStats.topCity.province} · {mapStats.topCity.peopleCount} 位同学</small>
+        </button>
+      ) : (
+        <p class="cm-top-city cm-top-city-empty">还没有公开足迹，等待第一位同学点亮城市。</p>
+      )
+    }
+  </div>
+
+  <div class="cm-shell">
+    <div class="cm-stage">
+      <div class="cm-canvas" data-map-canvas role="region" aria-label="中国地图：省级与地级行政区边界、公开城市标记和母校纪念连线"></div>
+
+      <MapSearch idPrefix="class-map" />
+
+      <div class="cm-loading" data-map-loading role="status" aria-live="polite">
+        <span class="cm-spinner" aria-hidden="true"></span>
+        <span>正在加载互动地图…</span>
+      </div>
+
+      <div class="cm-error" data-map-error role="alert" hidden>
+        <strong>互动地图暂时无法显示</strong>
+        <p data-map-error-message>已切换为城市名单备用视图。</p>
+        <button class="cm-retry-btn" type="button" data-map-action="retry">重新加载地图</button>
+      </div>
+
+      <div class="cm-tooltip" data-map-tooltip role="tooltip" hidden></div>
+
+      <div class="cm-zoom" role="group" aria-label="缩放与视图控制">
+        <button type="button" data-map-action="zoom-in" aria-label="放大地图" title="放大">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+        </button>
+        <button type="button" data-map-action="zoom-out" aria-label="缩小地图" title="缩小">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+          </svg>
+        </button>
+        <button type="button" data-map-action="reset" aria-label="重置为全国视图" title="重置全国视图">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+            <path d="M3 4v5h5"></path>
+          </svg>
+        </button>
+      </div>
+
+      <p class="cm-caption">
+        <span>我们的足迹</span>
+        <small>真实省界与地级界 · 城市中心点 WGS84</small>
+      </p>
+
+      <div class="cm-toast" data-map-toast role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <CityPanel initialCity={initialCity} origin={schoolOrigin} />
+  </div>
+
+  <div class="cm-fallback" data-map-fallback hidden>
+    <h3>城市名单备用视图</h3>
+    {
+      hasData ? (
+        mapDataset.cities.map((city) => (
+          <div class="cm-fallback-city">
+            <strong>{city.name}</strong>
+            <span>{city.province} · {city.peopleCount} 位同学</span>
+            <p>
+              {city.people.map((person, index) => (
+                <>
+                  {index > 0 && "、"}
+                  <a href={`/people/${encodeURIComponent(person.slug)}/`}>{person.name}</a>
+                </>
+              ))}
+            </p>
+          </div>
+        ))
+      ) : (
+        <p>还没有同学授权公开所在城市。</p>
+      )
+    }
+    <p class="cm-fallback-note">当前设备或浏览器无法启用 WebGL / 地图引擎时，仍可通过以上名单查看公开信息。</p>
+  </div>
+
+  <noscript>
+    <style>{`.cm-app [data-map-loading], .cm-app .cm-zoom, .cm-app .cm-search { display: none; }`}</style>
+    <div class="cm-fallback">
+      <h3>城市名单（未启用 JavaScript）</h3>
+      {
+        hasData ? (
+          mapDataset.cities.map((city) => (
+            <div class="cm-fallback-city">
+              <strong>{city.name}</strong>
+              <span>{city.province} · {city.peopleCount} 位同学</span>
+              <p>
+                {city.people.map((person, index) => (
+                  <>
+                    {index > 0 && "、"}
+                    <a href={`/people/${encodeURIComponent(person.slug)}/`}>{person.name}</a>
+                  </>
+                ))}
+              </p>
+            </div>
+          ))
+        ) : (
+          <p>还没有同学授权公开所在城市。</p>
+        )
+      }
+    </div>
+  </noscript>
+
+  <section class="cm-insights" aria-label="班级足迹统计与排名">
+    <div class="cm-insight-card">
+      <div class="cm-insight-head">
+        <p class="cm-eyebrow">Provinces</p>
+        <h3>各省公开人数</h3>
+        <small>按人数排序，点击可定位省份</small>
+      </div>
+      {
+        mapStats.provinceRanking.length > 0 ? (
+          <ol class="cm-rank-list">
+            {mapStats.provinceRanking.map((province, index) => (
+              <li>
+                <button type="button" class="cm-rank-item" data-map-jump-province={province.code}>
+                  <span class="cm-rank-no">{index + 1}</span>
+                  <span class="cm-rank-main">
+                    <strong>{province.name}</strong>
+                    <small>{province.cityCount} 座城市</small>
+                  </span>
+                  <span class="cm-rank-count">{province.peopleCount} 人</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="cm-insight-empty">暂无公开的省级足迹。</p>
+        )
+      }
+    </div>
+
+    <div class="cm-insight-card">
+      <div class="cm-insight-head">
+        <p class="cm-eyebrow">Cities</p>
+        <h3>各城市公开人数</h3>
+        <small>按人数与城市名排序，点击可定位城市</small>
+      </div>
+      {
+        mapStats.cityRanking.length > 0 ? (
+          <ol class="cm-rank-list">
+            {mapStats.cityRanking.map((city, index) => (
+              <li>
+                <button type="button" class="cm-rank-item" data-map-jump-city={city.code}>
+                  <span class="cm-rank-no">{index + 1}</span>
+                  <span class="cm-rank-main">
+                    <strong>{city.name}</strong>
+                    <small>{city.province}</small>
+                  </span>
+                  <span class="cm-rank-count">{city.peopleCount} 人</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="cm-insight-empty">暂无公开的城市足迹。</p>
+        )
+      }
+    </div>
+  </section>
+
+  <p class="cm-attribution">
+    边界数据来源：{mapManifest.source}。本页为班级纪念用途，非官方标准地图，不用于导航、测绘或行政界线判定。地级界线按当前视野从本地按需读取。
+  </p>
+</section>
+
+<script>
+  import type { MapManifest, ProvinceIndexEntry } from "../../lib/map/types";
+  import { initClassMap } from "../../lib/map/engine";
+  import { getMapExternalConfig } from "../../lib/map/config";
+  import { mapDataset } from "../../data/class-map";
+  import manifestJson from "../../data/map-manifest.generated.json";
+  import provinceIndexJson from "../../data/province-index.generated.json";
+
+  const root = document.querySelector<HTMLElement>("[data-class-map]");
+  if (root) {
+    const manifest = manifestJson as unknown as MapManifest;
+    const provinceIndex = provinceIndexJson as unknown as ProvinceIndexEntry[];
+    const externalConfig = getMapExternalConfig(manifest.dataVersion);
+
+    void (async () => {
+      const controller = await initClassMap({
+        root,
+        dataset: mapDataset,
+        manifest,
+        provinceIndex,
+        externalConfig
+      });
+      if (import.meta.hot) {
+        import.meta.hot.dispose(() => controller.destroy());
+      }
+    })();
+  }
+</script>

@@ -10,6 +10,9 @@ body:
         提交后，自动化会用 `slug` 作为唯一标识更新 `src/data/people.ts`。
         如果这个 `slug` 不存在，会新增一条同学资料；如果已经存在，会修改对应资料。
         可选字段留空时，修改已有资料会保留原值，新增资料会写为空字符串。
+        如需清空 `photo`、`contact`，请在 `clearFields` 显式填写字段名。
+        地图公开默认关闭；只有选择 `enable` 并勾选授权确认后，才会用城市中心点公开显示。
+        修改所在城市后，原授权不会自动延续到新位置；撤回授权请选择 `revoke`。
   - type: input
     id: slug
     attributes:
@@ -117,3 +120,33 @@ body:
       label: contact
       description: 微信、邮箱或其他联系方式；可以留空。
       placeholder: 可填写微信、邮箱或留空
+  - type: input
+    id: clearFields
+    attributes:
+      label: clearFields
+      description: 可选。要显式清空的可选字段，用逗号分隔，例如 photo,contact；不填表示保持原值。
+      placeholder: photo,contact
+  - type: dropdown
+    id: mapAction
+    attributes:
+      label: mapAction
+      description: 地图公开操作。keep=保持原设置（城市变更会强制关闭公开以便重新授权）；enable=明确授权公开；revoke=撤回授权并删除地图城市配置。
+      options:
+        - keep
+        - enable
+        - revoke
+      default: 0
+  - type: input
+    id: mapCityCode
+    attributes:
+      label: mapCityCode
+      description: 可选。六位城市字典代码（见 src/data/cities.json，例如北京 110100、高平 140581）。没有城市字典条目时请先提交维护请求补充核验。
+      placeholder: "110100"
+  - type: checkboxes
+    id: mapConsent
+    attributes:
+      label: mapConsent
+      description: 仅在 mapAction 选择 enable（或需要重新授权新城市）时勾选。
+      options:
+        - label: 我明确授权在班级地图中公开上述城市中心点，不包含住址、学校校区或实时位置；我理解可以随时将 mapAction 改为 revoke 撤回授权。
+          required: false

@@ -10,6 +10,7 @@
 - 如今的我们：展示同学卡片和个人近况页面。
 - 综合试卷：把纪念试卷做成网页，并保留 Word 原卷下载。
 - 留言墙：接入 Twikoo 后可在页面中留言。
+- 我们的足迹：基于 MapLibre GL JS 的班级纪念地图，支持多级行政区、动态聚合、搜索、主题、URL 分享与母校纪念连线；仅展示明确授权公开的城市中心点。
 - 全站搜索：通过 Typesense 搜索并筛选时间线、照片、文章和同学公开资料。
 - PWA：支持添加到主屏幕，并离线访问站点外壳及已浏览的同源内容。
 - SEO：默认生产构建保留可读正文，并生成 canonical、结构化数据、`robots.txt` 与站点地图，便于搜索引擎抓取。
@@ -39,9 +40,21 @@ pnpm build    # 构建适合搜索引擎抓取的静态站点到 dist
 pnpm build:protected # 可选：构建带汉字字体混淆的版本
 pnpm preview  # 预览构建结果
 pnpm search:sync # 将公开内容同步到 Typesense
+pnpm map:build   # 校验地图数据并生成边界、公开数据与统计（predev/prebuild 会自动执行）
+pnpm map:validate # 校验地图生成物是否最新
+pnpm map:test    # 运行地图模块、构建与 Issue 更新脚本测试
 ```
 
-`pnpm build` 会在 Astro 构建完成后生成带内容版本号的 Service Worker，并预缓存页面、样式、脚本、应用图标和首页主视觉。照片等大体积资源采用访问后缓存，第三方接口始终走网络。
+`pnpm build` 会在 Astro 构建完成后生成带内容版本号的 Service Worker，并预缓存页面、样式、脚本、应用图标和首页主视觉。照片等大体积资源采用访问后缓存，第三方接口始终走网络。地图的 MapLibre/PMTiles 懒加载 chunk、Worker 与 `/maps/` 数据不会预缓存。
+
+## 班级地图
+
+地图页位于 `/map/`，完整说明见 [`docs/class-map.md`](docs/class-map.md)：
+
+- 数据：`src/data/cities.json` 为城市字典（WGS84 城市中心点），`src/data/people.ts` 中每人通过 `map: { enabled, cityCode }` 明确授权公开；只有 `enabled: true` 且城市代码合法者会进入 `src/data/class-map.generated.json`。修改后运行 `pnpm map:build`。
+- 隐私：不采集定位、不展示住址或校区、不生成未授权轨迹；撤回授权（Issue 表单 `mapAction: revoke` 或删除 `map`）后重新构建即不再展示。历史提交、Issue、缓存仍可能保留旧记录。
+- 边界：由 `cn-atlas` TopoJSON 本地转换为 GeoJSON（全国/省级/地级），非官方标准地图；不内置也不虚构区县、道路、水系等详细数据，可通过 `PUBLIC_MAP_PMTILES_*` / `PUBLIC_MAP_SATELLITE_*` 环境变量接入合法瓦片源，详见文档。
+- 自动化：`people-update` Issue 表单与 `scripts/update-people-from-issue.mjs` 支持新增/修改、清空字段、地图授权与撤回；城市变更不会自动延续授权，工作流在更新后执行 `pnpm map:build` 与 `pnpm map:validate` 再创建 PR。
 
 `pnpm build:protected` 会额外混淆 `dist` 页面中的汉字并生成按需裁剪的 WOFF2 字体。该模式会降低搜索引擎理解正文的能力，不适合需要 SEO 的正式部署。字体混淆不修改源码，也不能替代访问控制或版权保护。
 
@@ -70,7 +83,9 @@ pnpm build
 .
 |-- public/
 |   `-- assets/              # 静态图片、试卷附件等资源
-|-- scripts/                 # GitHub Issue 自动更新数据脚本
+|-- docs/                    # 项目文档（班级地图说明等）
+|-- public/maps/             # 自动生成的行政区边界 GeoJSON
+|-- scripts/                 # 地图构建/测试与 GitHub Issue 自动更新数据脚本
 |-- src/
 |   |-- data/                # 站点内容数据
 |   |   |-- site.ts          # 站点标题、导航、联系方式

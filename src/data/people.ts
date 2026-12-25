@@ -19,7 +19,8 @@ export const people = [
     toPastSelf: "别太紧张，后来你会发现，那些看起来很难的日子真的会过去。",
     messageToClass: "希望下次见面时，我们还能像以前一样很快聊起来。",
     favoriteMemory: "晚自习后一起走出教学楼，风吹过来的那几分钟。",
-    contact: "可填写微信、邮箱或留空"
+    contact: "可填写微信、邮箱或留空",
+    map: { enabled: true, cityCode: "110100" }
   },
   {
     slug: "biss",
@@ -36,6 +37,7 @@ export const people = [
     toPastSelf: "没什么",
     messageToClass: "没什么",
     favoriteMemory: "all",
-    contact: ""
+    contact: "",
+    map: { enabled: true, cityCode: "140581" }
   }
 ];

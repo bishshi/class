@@ -1,0 +1,128 @@
+{
+  "cities": [
+    {
+      "key": "110100",
+      "code": "110100",
+      "name": "北京",
+      "fullName": "北京市",
+      "province": "北京市",
+      "provinceCode": "110000",
+      "prefectureCode": "110000",
+      "coordinates": [
+        116.4074,
+        39.9042
+      ],
+      "longitude": 116.4074,
+      "latitude": 39.9042,
+      "people": [
+        {
+          "slug": "student-a",
+          "initial": "A",
+          "name": "同学 A",
+          "photo": "",
+          "school": "示例大学",
+          "direction": "计算机科学",
+          "keywords": [
+            "开始",
+            "独立",
+            "想念"
+          ]
+        }
+      ],
+      "peopleCount": 1,
+      "aliases": [
+        "北京",
+        "北京市"
+      ]
+    },
+    {
+      "key": "140581",
+      "code": "140581",
+      "name": "高平",
+      "fullName": "高平市",
+      "province": "山西省",
+      "provinceCode": "140000",
+      "prefectureCode": "140500",
+      "coordinates": [
+        112.9239,
+        35.798
+      ],
+      "longitude": 112.9239,
+      "latitude": 35.798,
+      "people": [
+        {
+          "slug": "biss",
+          "initial": "BI",
+          "name": "毕爽爽",
+          "photo": "",
+          "school": "山东理工大学",
+          "direction": "测绘工程",
+          "keywords": [
+            "开心"
+          ]
+        }
+      ],
+      "peopleCount": 1,
+      "aliases": [
+        "高平",
+        "高平市"
+      ]
+    }
+  ],
+  "stats": {
+    "publicPeopleCount": 2,
+    "cityCount": 2,
+    "provinceCount": 2,
+    "topCity": {
+      "code": "110100",
+      "name": "北京",
+      "fullName": "北京市",
+      "province": "北京市",
+      "provinceCode": "110000",
+      "peopleCount": 1
+    },
+    "provinceRanking": [
+      {
+        "code": "110000",
+        "name": "北京市",
+        "peopleCount": 1,
+        "cityCount": 1
+      },
+      {
+        "code": "140000",
+        "name": "山西省",
+        "peopleCount": 1,
+        "cityCount": 1
+      }
+    ],
+    "cityRanking": [
+      {
+        "code": "110100",
+        "name": "北京",
+        "fullName": "北京市",
+        "province": "北京市",
+        "provinceCode": "110000",
+        "peopleCount": 1
+      },
+      {
+        "code": "140581",
+        "name": "高平",
+        "fullName": "高平市",
+        "province": "山西省",
+        "provinceCode": "140000",
+        "peopleCount": 1
+      }
+    ]
+  },
+  "origin": {
+    "code": "140581",
+    "label": "高平一中",
+    "cityName": "高平",
+    "province": "山西省",
+    "coordinates": [
+      112.9239,
+      35.798
+    ],
+    "note": "以高平市城市中心点作纪念性示意，不代表学校校区精确位置。"
+  }
+}

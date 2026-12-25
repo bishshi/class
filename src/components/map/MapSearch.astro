@@ -1,0 +1,46 @@
+---
+interface Props {
+  idPrefix?: string;
+}
+
+const { idPrefix = "map" } = Astro.props;
+---
+
+<div class="cm-search" data-map-search role="search" aria-label="搜索公开地图资料">
+  <label class="cm-sr-only" for={`${idPrefix}-search-input`}>搜索同学、学校、专业、城市或省份</label>
+  <span class="cm-search-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="m20 20-3.2-3.2"></path>
+    </svg>
+  </span>
+  <input
+    class="cm-search-input"
+    id={`${idPrefix}-search-input`}
+    data-map-search-input
+    type="search"
+    inputmode="search"
+    enterkeyhint="search"
+    autocomplete="off"
+    spellcheck="false"
+    placeholder="搜索姓名、城市、学校或方向"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-expanded="false"
+    aria-controls={`${idPrefix}-search-results`}
+  />
+  <button class="cm-search-clear" type="button" data-map-search-clear hidden aria-label="清空搜索内容">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18"></path>
+    </svg>
+  </button>
+  <ul
+    class="cm-search-results"
+    id={`${idPrefix}-search-results`}
+    data-map-search-results
+    role="listbox"
+    aria-label="搜索结果"
+    hidden
+  ></ul>
+  <span class="cm-sr-only" role="status" aria-live="polite" data-map-search-status></span>
+</div>

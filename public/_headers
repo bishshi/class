@@ -1,12 +1,10 @@
-/probe.txt
+/maps/boundaries/*
+  Content-Type: application/geo+json; charset=utf-8
+  Cache-Control: public, max-age=86400
   Access-Control-Allow-Origin: *
-  Timing-Allow-Origin: *
-  Cache-Control: no-store, max-age=0
   X-Content-Type-Options: nosniff
 
-/__speed/*
+/maps/tiles/*
+  Cache-Control: public, max-age=3600
   Access-Control-Allow-Origin: *
-  Timing-Allow-Origin: *
-  Cache-Control: public, max-age=31536000, immutable
-  Content-Type: application/octet-stream
   X-Content-Type-Options: nosniff

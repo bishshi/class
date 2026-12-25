@@ -90,6 +90,23 @@ const staleWhileRevalidate = async (request, event) => {
   return networkPromise;
 };
 
+// 地图边界等 GeoJSON 使用带版本号的 URL：优先取网络最新版，失败时回退到已访问缓存。
+// 不预缓存任何地图数据；PMTiles 大文件不进入 SW 缓存（Range 请求直接绕过）。
+const networkFirstMap = async (request) => {
+  try {
+    const response = await fetch(request);
+    if (response.ok && response.type === "basic" && response.status !== 206) {
+      const cache = await caches.open(RUNTIME_CACHE);
+      await cache.put(request, response.clone());
+    }
+    return response;
+  } catch (error) {
+    const cachedResponse = await caches.match(request);
+    if (cachedResponse) return cachedResponse;
+    throw error;
+  }
+};
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
 
@@ -100,6 +117,13 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  if (url.pathname.startsWith("/maps/")) {
+    if (!url.pathname.endsWith(".pmtiles") && !url.pathname.endsWith(".pmtiles.json")) {
+      event.respondWith(networkFirstMap(request));
+    }
     return;
   }
 

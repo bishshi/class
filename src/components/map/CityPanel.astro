@@ -1,0 +1,80 @@
+---
+import type { MapCity, SchoolOrigin } from "../../lib/map/types";
+
+interface Props {
+  initialCity: MapCity | null;
+  origin: SchoolOrigin;
+}
+
+const { initialCity, origin } = Astro.props;
+---
+
+<aside class="cm-panel" data-city-panel aria-label="城市与省份信息面板" aria-live="polite">
+  <div class="cm-panel-heading">
+    <div class="cm-panel-heading-text">
+      <p class="cm-eyebrow" data-city-eyebrow>City</p>
+      <h2 data-city-title>{initialCity?.name ?? "等待足迹点亮"}</h2>
+      <p class="cm-panel-subtitle" data-city-subtitle>
+        {initialCity ? `${initialCity.province} · ${initialCity.peopleCount} 位同学` : "还没有同学授权公开所在城市"}
+      </p>
+    </div>
+    <button class="cm-panel-clear" type="button" data-map-action="clear-selection" hidden aria-label="清除当前选择并返回全国" title="清除选择">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6 6 18"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="cm-panel-content" data-city-people>
+    {
+      initialCity ? (
+        initialCity.people.map((person) => (
+          <a
+            class="cm-person"
+            href={`/people/${encodeURIComponent(person.slug)}/`}
+          >
+            <span
+              class="cm-person-avatar"
+              style={person.photo ? `--avatar-image: url(${JSON.stringify(person.photo)})` : undefined}
+            >
+              {person.initial}
+            </span>
+            <span class="cm-person-text">
+              <strong>{person.name}</strong>
+              <small>{[person.direction, person.school].filter(Boolean).join(" · ")}</small>
+            </span>
+            <span class="cm-person-arrow" aria-hidden="true">→</span>
+          </a>
+        ))
+      ) : (
+        <p class="cm-panel-empty">当有同学在资料中明确授权公开城市后，这里会出现城市与同学名单。</p>
+      )
+    }
+  </div>
+
+  <div class="cm-origin-note">
+    <span class="cm-origin-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"></path>
+        <circle cx="12" cy="11" r="2"></circle>
+      </svg>
+    </span>
+    <p>
+      <strong>纪念连线起点：{origin.label}</strong>
+      <span>{origin.note} 连线仅表示班级纪念联系，不代表真实行程或迁徙轨迹。</span>
+    </p>
+  </div>
+
+  <div class="cm-privacy-note">
+    <span class="cm-origin-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5z"></path>
+        <path d="M12 2v20"></path>
+      </svg>
+    </span>
+    <p>
+      <strong>关于位置与隐私</strong>
+      <span>只展示明确授权公开的城市中心点，不采集定位，不显示住址、学校校区或实时位置，随时可以撤回授权。</span>
+    </p>
+  </div>
+</aside>

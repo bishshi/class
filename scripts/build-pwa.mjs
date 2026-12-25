@@ -8,6 +8,8 @@ const distRoot = path.join(projectRoot, "dist");
 const serviceWorkerPath = path.join(distRoot, "sw.js");
 const precacheExtensions = new Set([".css", ".js", ".webmanifest"]);
 const precachePages = new Set(["index.html", "offline/index.html"]);
+// MapLibre / PMTiles 等地图引擎 chunk 按需加载，不在安装 SW 时预下载，避免拖慢普通页面。
+const lazyMapChunkPattern = /(?:^|\/)(?:maplibre|pmtiles|class-map-engine)[^/]*$/i;
 const precacheAssets = new Set([
   "assets/campus-hero.png",
   "icons/apple-touch-icon.png",
@@ -60,6 +62,7 @@ const precacheFiles = allFiles
   .filter(
     ({ relativePath }) =>
       relativePath !== "sw.js" &&
+      !lazyMapChunkPattern.test(relativePath) &&
       (precachePages.has(relativePath) || precacheExtensions.has(path.extname(relativePath)) || precacheAssets.has(relativePath))
   )
   .sort((left, right) => left.relativePath.localeCompare(right.relativePath));

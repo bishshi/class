@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "description": "班级地图城市字典。城市代码采用六位中国行政区划代码，坐标为 WGS84 经纬度的城市中心点。新增城市前请先核验代码、名称与中心点坐标。",
+  "coordinateSystem": "WGS84",
+  "cities": [
+    {
+      "code": "110100",
+      "name": "北京",
+      "fullName": "北京市",
+      "province": "北京市",
+      "provinceCode": "110000",
+      "prefectureCode": "110000",
+      "coordinates": [116.4074, 39.9042],
+      "aliases": ["北京", "北京市"]
+    },
+    {
+      "code": "140581",
+      "name": "高平",
+      "fullName": "高平市",
+      "province": "山西省",
+      "provinceCode": "140000",
+      "prefectureCode": "140500",
+      "coordinates": [112.9239, 35.798],
+      "aliases": ["高平", "高平市"]
+    }
+  ]
+}
