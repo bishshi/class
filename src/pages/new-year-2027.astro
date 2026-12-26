@@ -1,5 +1,6 @@
 ---
 import "../styles/new-year-2027.css";
+import Fancybox from "../components/Fancybox.astro";
 import SeoHead from "../components/SeoHead.astro";
 import {
   initialNewYearWishes,
@@ -23,6 +24,7 @@ const initialFortune = newYearFortunes[0];
       description={newYear2027Meta.description}
       image={newYear2027Meta.heroImage}
     />
+    <Fancybox />
     <meta name="theme-color" content="#fff6e9" />
     <script
       is:inline
@@ -199,12 +201,20 @@ const initialFortune = newYearFortunes[0];
           {
             newYearGallery.map((photo, index) => (
               <figure class="ny-photo-item">
-                <img
-                  src={photo.src}
-                  alt={photo.title}
-                  loading={index < 2 ? "eager" : "lazy"}
-                  decoding="async"
-                />
+                <a
+                  class="ny-photo-link"
+                  href={photo.src}
+                  data-fancybox="ny-2027-gallery"
+                  data-caption={`${photo.title} — ${photo.caption}`}
+                  aria-label={`查看大图：${photo.title}`}
+                >
+                  <img
+                    src={photo.src}
+                    alt={photo.title}
+                    loading={index < 2 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
+                </a>
                 <figcaption>
                   <strong>{photo.title}</strong>
                   <span>{photo.caption}</span>

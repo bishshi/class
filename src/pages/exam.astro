@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Fancybox from "../components/Fancybox.astro";
 import { examIntro, examMath, examScoring, examText } from "../data/exam";
 import { site } from "../data/site";
 
@@ -64,6 +65,7 @@ let questionNumber = 0;
   title={`${examIntro.title} · ${site.className}`}
   description={examIntro.description}
 >
+  <Fancybox slot="head" />
   <main class="page-main exam-page">
     <section class="page-hero">
       <div class="section-inner">
@@ -91,7 +93,15 @@ let questionNumber = 0;
                 if (image) {
                   return (
                     <figure class="exam-figure">
-                      <img src={image[1]} alt={image[2]} loading="lazy" />
+                      <a
+                        class="exam-image-link"
+                        href={image[1]}
+                        data-fancybox="exam-paper"
+                        data-caption={image[2]}
+                        aria-label={`查看大图：${image[2]}`}
+                      >
+                        <img src={image[1]} alt={image[2]} loading="lazy" />
+                      </a>
                       <figcaption>{image[2]}</figcaption>
                     </figure>
                   );
@@ -104,7 +114,15 @@ let questionNumber = 0;
                     <div class="exam-image-grid" aria-label="图片标题题配图">
                       {images.map((src, imageIndex) => (
                         <figure>
-                          <img src={src} alt={`图片标题题配图 ${imageIndex + 1}`} loading="lazy" />
+                          <a
+                            class="exam-image-link"
+                            href={src}
+                            data-fancybox="exam-paper"
+                            data-caption={`图片标题题配图 ${imageIndex + 1}`}
+                            aria-label={`查看大图：图片标题题配图 ${imageIndex + 1}`}
+                          >
+                            <img src={src} alt={`图片标题题配图 ${imageIndex + 1}`} loading="lazy" />
+                          </a>
                           <figcaption>图 {imageIndex + 1}</figcaption>
                           {
                             questionNumber === 15 && (

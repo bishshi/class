@@ -1,0 +1,29 @@
+---
+---
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css"
+/>
+<script
+  is:inline
+  defer
+  src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"
+></script>
+<script is:inline>
+  (() => {
+    const initFancybox = () => {
+      window.Fancybox?.bind("[data-fancybox]", {
+        animated: true,
+        dragToClose: true
+      });
+    };
+
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", initFancybox, { once: true });
+    } else {
+      initFancybox();
+    }
+  })();
+</script>

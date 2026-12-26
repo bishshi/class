@@ -500,6 +500,16 @@ textarea {
   box-shadow: 0 10px 26px rgba(150, 76, 32, 0.09);
 }
 
+.ny-photo-link {
+  display: block;
+  cursor: zoom-in;
+}
+
+.ny-photo-link:focus-visible {
+  outline: 3px solid var(--ny-crimson);
+  outline-offset: -3px;
+}
+
 .ny-photo-item img {
   display: block;
   width: 100%;

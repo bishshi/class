@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Fancybox from "../components/Fancybox.astro";
 import Icon from "../components/Icon.astro";
 import OnThisDay from "../components/OnThisDay.astro";
 import NewYear2027Dialog from "../components/NewYear2027Dialog.astro";
@@ -20,6 +21,7 @@ const heroRestTail = heroRest.slice(4);
 ---
 
 <BaseLayout title={site.name} description={site.description}>
+  <Fancybox slot="head" />
   <section
     id="top"
     class="hero"
@@ -44,14 +46,22 @@ const heroRestTail = heroRest.slice(4);
     </div>
 
     <figure class="hero-photo">
-      <img
-        src={site.heroImage}
-        alt="夕阳照进612班教室，同学们正在低头自习"
-        width="1080"
-        height="810"
-        loading="eager"
-        fetchpriority="high"
-      />
+      <a
+        class="hero-photo-link"
+        href={site.heroImage}
+        data-fancybox="home-hero"
+        data-caption="高三教室 · 夕阳自习 — 一张真正属于 612 班的照片"
+        aria-label="查看班级照片大图"
+      >
+        <img
+          src={site.heroImage}
+          alt="夕阳照进612班教室，同学们正在低头自习"
+          width="1080"
+          height="810"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </a>
       <figcaption>
         <span>高三教室 · 夕阳自习</span>
         <span>一张真正属于 612 班的照片</span>
