@@ -398,6 +398,18 @@ h1 {
   background: rgba(255, 249, 237, 0.1);
 }
 
+.photo-card-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+
+.photo-card-link:focus-visible {
+  outline: 3px solid #f3c66b;
+  outline-offset: -4px;
+}
+
 .photo-card img {
   width: 100%;
   height: 100%;

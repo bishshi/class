@@ -79,10 +79,28 @@ import Icon from "./Icon.astro";
     if (status) status.textContent = `这次抽到：${item.title}`;
 
     if (group.type === "photo") {
+      const fancybox = (
+        window as typeof window & {
+          Fancybox?: {
+            show?: (
+              items: Array<{ src: string; caption?: string }>,
+              options?: Record<string, unknown>
+            ) => void;
+          };
+        }
+      ).Fancybox;
+      const caption = [item.title, item.caption].filter(Boolean).join(" — ");
+      if (fancybox?.show) {
+        fancybox.show([{ src: item.href, caption }], {
+          animated: true,
+          dragToClose: true
+        });
+        return;
+      }
       if (photoDialog && photoImage && photoCaption && typeof photoDialog.showModal === "function") {
         photoImage.src = item.href;
         photoImage.alt = item.title;
-        photoCaption.textContent = [item.title, item.caption].filter(Boolean).join(" — ");
+        photoCaption.textContent = caption;
         photoDialog.showModal();
         return;
       }

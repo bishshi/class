@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Fancybox from "../../components/Fancybox.astro";
 import { articles, type WechatArticle } from "../../data/articles";
 
 interface MarkdownModule {
@@ -36,6 +37,7 @@ const folioNumber = String(Math.max(1, articles.length - articleIndex)).padStart
 ---
 
 <BaseLayout title={`${article.title} · 青春刊物`} description={article.excerpt} image={article.cover || undefined}>
+  <Fancybox slot="head" />
   <div class="reading-progress" aria-hidden="true"><span></span></div>
 
   <main class="page-main localized-article-page">
@@ -98,7 +100,7 @@ const folioNumber = String(Math.max(1, articles.length - articleIndex)).padStart
       </aside>
 
       <div class="localized-article-main">
-        <article class="localized-article-body">
+        <article class="localized-article-body" data-article-gallery={article.slug}>
           <span class="article-binding" aria-hidden="true"></span>
           <Content />
         </article>
@@ -133,6 +135,22 @@ const folioNumber = String(Math.max(1, articles.length - articleIndex)).padStart
   const progressBar = document.querySelector<HTMLElement>(".reading-progress span");
   const toc = document.querySelector<HTMLElement>("[data-article-toc]");
   const tocList = toc?.querySelector("ol");
+
+  if (articleBody) {
+    const galleryName = articleBody.dataset.articleGallery || "article";
+    articleBody.querySelectorAll<HTMLImageElement>("img").forEach((image, index) => {
+      if (image.closest("a")) return;
+      const link = document.createElement("a");
+      const caption = image.alt || `文章配图 ${index + 1}`;
+      link.className = "article-image-link";
+      link.href = image.currentSrc || image.src;
+      link.dataset.fancybox = `article-${galleryName}`;
+      link.dataset.caption = caption;
+      link.setAttribute("aria-label", `查看大图：${caption}`);
+      image.replaceWith(link);
+      link.append(image);
+    });
+  }
 
   if (articleBody && progressBar) {
     const updateReadingProgress = () => {
@@ -552,6 +570,23 @@ const folioNumber = String(Math.max(1, articles.length - articleIndex)).padStart
     box-shadow: 7px 7px 0 #dce8f0;
   }
 
+  .localized-article-body :global(.article-image-link) {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 2rem auto;
+    cursor: zoom-in;
+  }
+
+  .localized-article-body :global(.article-image-link img) {
+    margin: 0;
+  }
+
+  .localized-article-body :global(.article-image-link:focus-visible) {
+    outline: 3px solid var(--article-blue);
+    outline-offset: 4px;
+  }
+
   .localized-article-body :global(blockquote) {
     position: relative;
     padding: 1.15rem 1.4rem 1.15rem 3.25rem;
@@ -615,6 +650,12 @@ const folioNumber = String(Math.max(1, articles.length - articleIndex)).padStart
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
     margin: 2rem 0;
+  }
+
+  .localized-article-body :global(.article-gallery .article-image-link) {
+    width: 100%;
+    height: 100%;
+    margin: 0;
   }
 
   .localized-article-body :global(.article-gallery img) {
@@ -857,6 +898,14 @@ const folioNumber = String(Math.max(1, articles.length - articleIndex)).padStart
     .localized-article-body :global(img) {
       margin-block: 1.5rem;
       box-shadow: 4px 4px 0 #dce8f0;
+    }
+
+    .localized-article-body :global(.article-image-link) {
+      margin-block: 1.5rem;
+    }
+
+    .localized-article-body :global(.article-gallery .article-image-link) {
+      margin: 0;
     }
 
     .localized-article-body :global(blockquote) {

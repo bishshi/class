@@ -1,5 +1,6 @@
 ---
 import "../styles/anniversary.css";
+import Fancybox from "../components/Fancybox.astro";
 import SeoHead from "../components/SeoHead.astro";
 import { site } from "../data/site";
 
@@ -52,6 +53,7 @@ const anniversaryDescription =
       description={anniversaryDescription}
       image={videoPoster}
     />
+    <Fancybox />
     <meta name="theme-color" content="#2d433c" />
     <script
       is:inline
@@ -155,7 +157,15 @@ const anniversaryDescription =
           {
             gallery.map((src, index) => (
               <figure class={`photo-card photo-card-${index + 1}`}>
-                <img src={src} alt={`周年纪念影像 ${index + 1}`} loading={index === 0 ? "eager" : "lazy"} />
+                <a
+                  class="photo-card-link"
+                  href={src}
+                  data-fancybox="anniversary-gallery"
+                  data-caption={`周年纪念影像 ${index + 1}`}
+                  aria-label={`查看大图：周年纪念影像 ${index + 1}`}
+                >
+                  <img src={src} alt={`周年纪念影像 ${index + 1}`} loading={index === 0 ? "eager" : "lazy"} />
+                </a>
               </figure>
             ))
           }

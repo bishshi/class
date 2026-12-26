@@ -2163,6 +2163,16 @@ h2 {
   background: #fff;
 }
 
+.exam-image-link {
+  display: block;
+  cursor: zoom-in;
+}
+
+.exam-image-link:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -4px;
+}
+
 .exam-figure img {
   width: 100%;
   max-height: 520px;
@@ -4662,6 +4672,19 @@ body {
   font: 900 clamp(54px, 8vw, 122px)/0.8 var(--display-font);
   letter-spacing: -0.08em;
   mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.hero-photo-link {
+  position: absolute;
+  inset: 0;
+  display: block;
+  cursor: zoom-in;
+}
+
+.hero-photo-link:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: -4px;
 }
 
 .hero-photo img {
