@@ -593,7 +593,7 @@ export function buildMapStyle(
       id: "trails-base",
       type: "line",
       source: "trails",
-      minzoom: 3,
+      minzoom: MAP_LIMITS.minZoom,
       maxzoom: 7.8,
       layout: {
         "line-cap": "round",
@@ -621,7 +621,7 @@ export function buildMapStyle(
       id: "trails-flow",
       type: "line",
       source: "trails",
-      minzoom: 3,
+      minzoom: MAP_LIMITS.minZoom,
       maxzoom: 7.8,
       layout: {
         "line-cap": "butt",

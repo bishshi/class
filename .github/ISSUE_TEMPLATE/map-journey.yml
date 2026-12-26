@@ -1,0 +1,74 @@
+name: 更新一段成长足迹
+description: 仅修改已有同学的一段公开城市经历，或撤回地图授权
+title: "people: 成长足迹 "
+labels: [people-update]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issue、PR 和 Git 历史可能公开。不要填写住址、校区、实时位置或不希望公开的单位。
+        每次提交一段。更新时请重填该段全部内容，未填的年份和单位将清空。撤回单段只填 slug、操作和经历 ID。撤回全部只填 slug 和操作。
+  - type: input
+    id: slug
+    attributes:
+      label: slug
+      description: 个人主页地址中 /people/ 后的标识
+    validations:
+      required: true
+  - type: dropdown
+    id: journeyAction
+    attributes:
+      label: journeyAction
+      description: add 新增、update 替换指定经历、remove 撤回指定经历、revoke-all 删除全部地图配置
+      options: [add, update, remove, revoke-all]
+    validations:
+      required: true
+  - type: input
+    id: journeyId
+    attributes:
+      label: journeyId
+      description: 本人经历的唯一标识，如 master-1 或 work-2。旧版当前所在地的 ID 为 current。
+  - type: dropdown
+    id: journeyType
+    attributes:
+      label: journeyType
+      description: 故乡、本科、硕士、博士、工作、仅当前所在地
+      options: [hometown, undergraduate, master, doctorate, work, current]
+  - type: input
+    id: mapCityCode
+    attributes:
+      label: mapCityCode
+      description: 城市名称或六位代码，如山西太原或 140100
+  - type: input
+    id: startYear
+    attributes:
+      label: startYear
+      description: 可选，四位开始年份
+  - type: input
+    id: endYear
+    attributes:
+      label: endYear
+      description: 可选，四位结束年份，当前经历留空
+  - type: checkboxes
+    id: isCurrent
+    attributes:
+      label: isCurrent
+      options:
+        - label: 设为当前所在地。旧版未分类的当前点会被替换，其他已分类经历保留为历史。
+  - type: input
+    id: organization
+    attributes:
+      label: organization
+      description: 可选，仅填写同意公开的学校或单位
+  - type: checkboxes
+    id: organizationConsent
+    attributes:
+      label: organizationConsent
+      options:
+        - label: 我同意公开上述单位名称。
+  - type: checkboxes
+    id: mapConsent
+    attributes:
+      label: mapConsent
+      options:
+        - label: 我授权公开本段经历的城市中心点、类型、所填年份与当前状态，并同意在地图和个人页展示。

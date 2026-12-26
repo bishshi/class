@@ -16,11 +16,17 @@
       "latitude": 39.9042,
       "people": [
         {
+          "locations": [
+            {
+              "type": "current",
+              "cityCode": "110100",
+              "current": true
+            }
+          ],
           "slug": "student-a",
           "initial": "A",
           "name": "同学 A",
           "photo": "",
-          "school": "示例大学",
           "direction": "计算机科学",
           "keywords": [
             "开始",
@@ -51,11 +57,17 @@
       "latitude": 35.798,
       "people": [
         {
+          "locations": [
+            {
+              "type": "current",
+              "cityCode": "140581",
+              "current": true
+            }
+          ],
           "slug": "biss",
           "initial": "BI",
           "name": "毕爽爽",
           "photo": "",
-          "school": "山东理工大学",
           "direction": "测绘工程",
           "keywords": [
             "开心"
@@ -80,6 +92,7 @@
   ],
   "stats": {
     "publicPeopleCount": 2,
+    "experienceCount": 2,
     "cityCount": 2,
     "provinceCount": 2,
     "topCity": {

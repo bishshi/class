@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { people, peopleIntro } from "../../data/people";
+import { mapDataset } from "../../data/class-map";
+import { dimensions, personJourney, period } from "../../lib/map/journeys";
 import { site } from "../../data/site";
 
 export function getStaticPaths() {
@@ -11,6 +13,7 @@ export function getStaticPaths() {
 }
 
 const { person } = Astro.props;
+const steps = personJourney(mapDataset, person.slug);
 ---
 
 <BaseLayout
@@ -55,6 +58,16 @@ const { person } = Astro.props;
 
     <section>
       <div class="section-inner detail-grid">
+        {steps.length > 0 && (
+          <article class="detail-panel wide" data-profile-journey>
+            <p class="eyebrow">Footprints</p>
+            <h2>成长足迹</h2>
+            {steps.map(({ city, item }) => (
+              <p><strong>{dimensions[item.type]} · {city.name}</strong>　{[period(item), item.organization].filter(Boolean).join(" · ")}</p>
+            ))}
+            <a class="back-link" href={`/map/?view=all&person=${encodeURIComponent(person.slug)}`}>在班级地图上查看足迹 →</a>
+          </article>
+        )}
         <article class="detail-panel wide">
           <p class="eyebrow">Now</p>
           <h2>这一年的近况</h2>

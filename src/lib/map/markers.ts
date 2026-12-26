@@ -55,6 +55,8 @@ export class CityMarkerLayer {
     element.type = "button";
     element.className = "map-city-marker is-entering";
     element.dataset.cityCode = city.code;
+    const categories = new Set(city.people.flatMap(person => person.locations.map(item => item.type)));
+    if (categories.size === 1) element.dataset.category = [...categories][0];
     element.dataset.peopleCount = String(city.peopleCount);
     element.dataset.provinceCode = city.provinceCode;
     if (city.code === this.originCode) {

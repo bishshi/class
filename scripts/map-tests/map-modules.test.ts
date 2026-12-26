@@ -1,3 +1,5 @@
+import { journeyLines } from "../../src/lib/map/trails";
+import { filterDataset, rankCities } from "../../src/lib/map/journeys";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { clusterCities, getCityBounds, getClusterRadius } from "../../src/lib/map/clustering";
@@ -37,8 +39,8 @@ function person(slug: string, name: string, direction: string, school = "示例�
     initial: name.slice(0, 1),
     name,
     photo: "",
-    school,
     direction,
+    locations: [{ type: "current", current: true, cityCode: "", organization: school }],
     keywords: ["关键词"]
   };
 }
@@ -63,7 +65,7 @@ function city(
     coordinates,
     longitude: coordinates[0],
     latitude: coordinates[1],
-    people,
+    people: people.map(p => ({ ...p, locations: p.locations.map(item => ({ ...item, cityCode: code })) })),
     peopleCount: people.length,
     aliases
   };
@@ -89,6 +91,7 @@ const gaoping = city(
 const dataset: MapDataset = {
   cities: [beijing, gaoping],
   stats: {
+    experienceCount: 2,
     publicPeopleCount: 2,
     cityCount: 2,
     provinceCount: 2,
@@ -465,4 +468,34 @@ test("纪念连线使用大圆弧并排除母校所在城市自身、按人数�
   assert.equal(highlight.features.length, 1);
   assert.equal(buildHighlightTrail(dataset.origin, gaoping).features.length, 0);
   assert.equal(buildHighlightTrail(dataset.origin, null).features.length, 0);
+});
+
+test("跨城经历按人聚合，单位搜索与维度一致", () => {
+  const cities = structuredClone(dataset.cities);
+  cities.forEach((city, i) => {
+    const p = city.people[0];
+    p.slug = "same";
+    p.locations = [{ cityCode: city.code, type: i ? "work" : "master", current: !!i, organization: i ? "测试工作室" : "测试学院" }];
+  });
+  const all = { ...dataset, cities, stats: rankCities(cities) };
+  assert.equal(all.stats.publicPeopleCount, 1);
+  assert.equal(all.stats.experienceCount, 2);
+  assert.equal(clusterCities(cities, () => ({ x: 0, y: 0 }), 3)[0].peopleCount, 1);
+  const current = filterDataset(all, "current");
+  assert.equal(current.cities[0].code, gaoping.code);
+  assert.equal(searchMap(buildSearchIndex(current), "测试学院").length, 0);
+  assert.equal(searchMap(buildSearchIndex(all), "测试学院")[0].cityCode, beijing.code);
+  assert.equal(filterDataset(all, "work").stats.experienceCount, 1);
+  assert.equal(filterDataset(all, "doctorate").cities.length, 0);
+});
+
+test("成长连线跳过年份未知、同年、重叠及同城经历", () => {
+  const step = (city: MapCity, startYear?: number, endYear?: number) => ({
+    city, person: city.people[0], item: { type: "work" as const, cityCode: city.code, current: false, startYear, endYear }
+  });
+  const first = step(beijing, 2020, 2024);
+  assert.equal(journeyLines([first, step(gaoping, 2024)]).features.length, 1);
+  for (const next of [step(gaoping), step(gaoping, 2020), step(gaoping, 2023), step(beijing, 2025)]) {
+    assert.equal(journeyLines([first, next]).features.length, 0);
+  }
 });

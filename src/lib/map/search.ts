@@ -1,3 +1,4 @@
+import { dimensions } from "./journeys";
 import type { MapDataset, ProvinceIndexEntry } from "./types";
 
 export type SearchItemKind = "person" | "city" | "province";
@@ -61,6 +62,7 @@ export function buildSearchIndex(
     { code: string; name: string; peopleCount: number; cityCount: number }
   >();
 
+  const seen = new Set<string>();
   for (const city of dataset.cities) {
     const province = provinces.get(city.provinceCode) ?? {
       code: city.provinceCode,
@@ -68,7 +70,11 @@ export function buildSearchIndex(
       peopleCount: 0,
       cityCount: 0
     };
-    province.peopleCount += city.peopleCount;
+    for (const person of city.people) {
+      const key = city.provinceCode + ":" + person.slug;
+      if (!seen.has(key)) province.peopleCount++;
+      seen.add(key);
+    }
     province.cityCount += 1;
     provinces.set(city.provinceCode, province);
 
@@ -92,16 +98,19 @@ export function buildSearchIndex(
         id: `person:${city.code}:${person.slug}`,
         kind: "person",
         title: person.name,
-        subtitle: [city.name, person.school, person.direction].filter(Boolean).join(" · "),
+        subtitle: [city.name, person.locations.find(item => item.organization)?.organization, person.direction].filter(Boolean).join(" · "),
         cityCode: city.code,
         provinceCode: city.provinceCode,
         personSlug: person.slug,
         fields: [
           { value: person.name, weight: 1.35 },
-          { value: person.school, weight: 0.9 },
           { value: person.direction, weight: 0.85 },
           { value: city.name, weight: 0.7 },
           { value: city.province, weight: 0.5 },
+          ...person.locations.flatMap(item => [
+            { value: dimensions[item.type], weight: 0.85 },
+            { value: item.organization ?? "", weight: 0.9 }
+          ]),
           ...person.keywords.map((keyword) => ({ value: keyword, weight: 0.55 }))
         ]
       });

@@ -1,8 +1,10 @@
+import { filterDataset } from "../../src/lib/map/journeys";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import dataset from "../../src/data/class-map.generated.json" with { type: "json" };
+import generated from "../../src/data/class-map.generated.json" with { type: "json" };
 import type { MapDataset } from "../../src/lib/map/types";
 
-const mapCities = (dataset as unknown as MapDataset).cities;
+const dataset = generated as unknown as MapDataset;
+const mapCities = filterDataset(dataset, "current").cities;
 
 const defaultTitle = mapCities[0]?.name ?? "等待足迹点亮";
 const city = mapCities[1] ?? mapCities[0];
@@ -270,7 +272,59 @@ test("WebGL 不可用时展示错误提示与城市名单备用视图", async ({
   await expect(page.locator("[data-map-error]")).toBeVisible();
   await expect(page.locator("[data-map-error]")).toContainText("WebGL");
   await expect(page.locator("[data-map-fallback]")).toBeVisible();
-  await expect(page.locator("[data-map-fallback] .cm-fallback-city")).toHaveCount(mapCities.length);
-  if (city) await expect(page.locator("[data-map-fallback]")).toContainText(city.name);
+  await expect(page.locator("[data-map-fallback] .cm-fallback-city")).toHaveCount(dataset.cities.length);
+  if (dataset.cities.length) await expect(page.locator("[data-map-fallback]")).toContainText(dataset.cities[0].name);
   else await expect(page.locator("[data-map-fallback]")).toContainText("还没有同学授权");
+});
+
+test("切换经历同步统计、标记和分享地址，刷新后保留", async ({ page }) => {
+  const { root, pageErrors } = await openMap(page);
+  await page.locator("[data-map-search-input]").fill("高平");
+  for (const key of ["work", "hometown", "undergraduate", "master", "doctorate", "all", "current"] as const) {
+    const data = filterDataset(dataset, key);
+    await page.locator('[data-dimension="' + key + '"]').click();
+    await expect(root).toHaveAttribute("data-active-view", key);
+    await expect(page.locator("[data-map-search-clear]")).toBeHidden();
+    await expect(page.locator("[data-map-search-input]")).toHaveValue("");
+    await expect(page.locator(".map-city-marker")).toHaveCount(data.cities.length);
+    await expect(page.locator(".cm-summary-item strong")).toHaveText([
+      data.stats.publicPeopleCount, data.cities.length, data.stats.provinceCount, data.stats.experienceCount
+    ].map(String));
+    expect(new URL(page.url()).searchParams.get("view")).toBe(key === "current" ? null : key);
+    if (key === "work") {
+      await page.reload();
+      await expect(root).toHaveAttribute("data-map-state", "ready");
+      await expect(root).toHaveAttribute("data-active-view", key);
+    }
+  }
+  expect(pageErrors).toEqual([]);
+});
+
+test("个人成长足迹可分享、定位和返回班级地图", async ({ page }) => {
+  test.skip(!dataset.cities.length, "暂无公开同学");
+  const { root, pageErrors } = await openMap(page);
+  await page.locator('[data-dimension="all"]').click();
+  const button = page.locator("[data-journey]").first();
+  const slug = await button.getAttribute("data-journey");
+  await button.click();
+  await expect(page.locator(".cm-timeline")).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("person")).toBe(slug);
+  await page.reload();
+  await expect(root).toHaveAttribute("data-map-state", "ready");
+  await page.locator("[data-step-city]").first().click();
+  await page.locator('[data-map-action="clear-selection"]').click();
+  await expect(page.locator(".cm-timeline")).toHaveCount(0);
+  expect(new URL(page.url()).searchParams.has("person")).toBe(false);
+  expect(pageErrors).toEqual([]);
+});
+
+test("个人主页仅列出授权经历，链接指向同一人的地图", async ({ page }) => {
+  test.skip(!dataset.cities.length, "暂无公开同学");
+  const person = dataset.cities[0].people[0];
+  await page.goto("/people/" + person.slug + "/");
+  const card = page.locator("[data-profile-journey]");
+  await expect(card).toContainText(dataset.cities[0].name);
+  await card.locator("a").click();
+  await expect(page.locator(".cm-timeline")).toBeVisible({ timeout: 25000 });
+  await expect(page.locator("[data-city-title]")).toHaveText(person.name);
 });

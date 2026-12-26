@@ -20,19 +20,25 @@ export interface CityDictionaryEntry {
   aliases?: string[];
 }
 
-/**
- * 历史足迹/时间轴的预留数据结构。
- * 只有未来获得可核验的真实历史数据与授权后才可填充；当前不生成任何虚构时间轴。
- */
-export interface HistoricalFootprint {
-  id: string;
-  year: number;
-  label: string;
-  cityCode?: string;
-  coordinates?: LngLatTuple;
-  note?: string;
-  source?: string;
+export interface PublicLocation {
+  type: "current" | "hometown" | "undergraduate" | "master" | "doctorate" | "work";
+  cityCode: string;
+  current: boolean;
+  startYear?: number;
+  endYear?: number;
+  organization?: string;
 }
+
+export interface MapLocation extends Omit<PublicLocation, "current"> {
+  id: string;
+  current?: boolean;
+  visible?: boolean;
+  organizationVisible?: boolean;
+}
+
+export type PersonMap = { enabled: boolean } & (
+  { locations: MapLocation[]; cityCode?: never } | { cityCode: string; locations?: never }
+);
 
 export interface CityDictionaryFile {
   version: number;
@@ -43,11 +49,11 @@ export interface CityDictionaryFile {
 
 /** 仅包含允许在地图中公开展示的同学字段。 */
 export interface PublicMapPerson {
+  locations: PublicLocation[];
   slug: string;
   initial: string;
   name: string;
   photo: string;
-  school: string;
   direction: string;
   keywords: string[];
 }
@@ -86,6 +92,7 @@ export interface RankedCity {
 }
 
 export interface MapStats {
+  experienceCount: number;
   publicPeopleCount: number;
   cityCount: number;
   provinceCount: number;

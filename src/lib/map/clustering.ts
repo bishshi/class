@@ -1,3 +1,4 @@
+import { countPeople } from "./journeys";
 import type { LngLatTuple, MapCity } from "./types";
 
 export interface ScreenPoint {
@@ -29,7 +30,7 @@ export function getClusterRadius(zoom: number): number {
 
 /**
  * 轻量屏幕空间聚合：同一城市要素的 peopleCount 代表实际公开同学人数，
- * 聚合后直接对 peopleCount 求和，不使用 MapLibre 默认 point_count 作为人数。
+ * 同一同学的多座城市合并时只计一次。
  * 结果顺序稳定，便于 DOM 标记复用与动画过渡。
  */
 export function clusterCities(cities: MapCity[], project: Projector, zoom: number): CityCluster[] {
@@ -43,7 +44,6 @@ export function clusterCities(cities: MapCity[], project: Projector, zoom: numbe
 
   const working: Array<{
     cities: MapCity[];
-    peopleCount: number;
     x: number;
     y: number;
     anchorX: number;
@@ -68,7 +68,6 @@ export function clusterCities(cities: MapCity[], project: Projector, zoom: numbe
     if (target) {
       const count = target.cities.length;
       target.cities.push(city);
-      target.peopleCount += city.peopleCount;
       target.x = (target.x * count + point.x) / (count + 1);
       target.y = (target.y * count + point.y) / (count + 1);
       target.anchorX = target.x;
@@ -76,7 +75,6 @@ export function clusterCities(cities: MapCity[], project: Projector, zoom: numbe
     } else {
       working.push({
         cities: [city],
-        peopleCount: city.peopleCount,
         x: point.x,
         y: point.y,
         anchorX: point.x,
@@ -94,7 +92,7 @@ export function clusterCities(cities: MapCity[], project: Projector, zoom: numbe
       return {
         id: item.cities.length > 1 ? `cluster:${codes}` : `city:${codes}`,
         cities: item.cities,
-        peopleCount: item.peopleCount,
+        peopleCount: countPeople(item.cities),
         x: item.x,
         y: item.y
       };

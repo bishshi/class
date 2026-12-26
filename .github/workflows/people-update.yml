@@ -52,6 +52,7 @@ jobs:
         run: |
           pnpm map:build 2>&1 | tee -a people-update.log
           pnpm map:validate 2>&1 | tee -a people-update.log
+          pnpm map:test 2>&1 | tee -a people-update.log
           pnpm exec astro check 2>&1 | tee -a people-update.log
 
       - name: Report validation failure on issue
@@ -87,7 +88,9 @@ jobs:
             这个 PR 已根据 issue 表单更新 `src/data/people.ts`，并执行 `pnpm map:build` 校验、重新生成公开地图数据：
             - 如果 `slug` 已存在，则修改对应同学资料
             - 如果 `slug` 不存在，则新增同学资料
-            - 地图授权仅在明确选择 `enable` 并勾选确认后启用；城市变更不会自动公开新位置
+            - 请在合并前核实提交者身份、slug、经历 ID 和授权范围，自动化不会验证本人身份
+            - 成长足迹表单仅操作已有同学，add/update 需单段授权，单位需额外授权。remove 撤回一段，revoke-all 删除全部地图配置
+            - 普通资料表单的地图授权仅在明确选择 `enable` 并勾选确认后启用；城市变更不会自动公开新位置
             - 选择 `revoke` 会删除 `map` 配置，重新生成的公开地图数据不再包含该同学
             - `mapCityCode` 支持城市名（如“山西太原”“山西省太原市”）或六位代码，会自动规范为 `src/data/cities.json` 中的六位代码；无法解析时会报错
 
@@ -102,7 +105,7 @@ jobs:
           script: |
             const prUrl = "${{ steps.create-pr.outputs.pull-request-url }}";
             const body = prUrl
-              ? `已根据这个 issue 更新同学资料并校验生成地图数据，创建了 PR：${prUrl}\n\n如果内容需要再调整，直接编辑 issue 表单即可更新同一个 PR。撤回授权后，旧记录仍可能保留在 issue/PR 历史与缓存中，但合并后的公开地图数据不会再显示。`
+              ? `已根据这个 issue 更新同学资料并校验生成地图数据，创建了 PR：${prUrl}\n\n如果内容需要再调整，直接编辑 issue 表单即可更新同一个 PR。撤回的经历在合并后将从地图移除。旧记录仍可能保留在 issue/PR 历史与缓存中。`
               : "这个 issue 没有产生新的文件改动，所以没有创建 PR。";
 
             await github.rest.issues.createComment({
