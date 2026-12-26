@@ -54,6 +54,9 @@ importers:
       parse5:
         specifier: ^8.1.1
         version: 8.1.1
+      sharp:
+        specifier: 0.35.6
+        version: 0.35.6(@types/node@26.6.12)
       subset-font:
         specifier: ^2.10.0
         version: 2.10.0
@@ -2448,8 +2451,7 @@ snapshots:
 
   '@fancyapps/ui@5.0.36': {}
 
-  '@img/colour@1.1.0':
-    optional: true
+  '@img/colour@1.1.0': {}
 
   '@img/sharp-darwin-arm64@0.35.6':
     optionalDependencies:
@@ -3616,7 +3618,6 @@ snapshots:
       '@img/sharp-win32-ia32': 0.35.6
       '@img/sharp-win32-x64': 0.35.6
       '@types/node': 26.6.12
-    optional: true
 
   shiki@4.8.2:
     dependencies:

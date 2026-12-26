@@ -18,12 +18,14 @@
 
 ## 技术栈
 
-- Astro 6
+- Astro 7
 - TypeScript
 - 原生 CSS
 - Twikoo 评论系统
 
 ## 快速开始
+
+请使用 Node.js 26 及以上版本和 pnpm 10。
 
 ```bash
 pnpm install
@@ -46,6 +48,8 @@ pnpm map:validate # 校验地图生成物是否最新
 pnpm map:test    # 运行地图模块、构建与 Issue 更新脚本测试
 pnpm map:e2e     # 运行 Playwright 桌面/移动视口浏览器验收（需先 pnpm build 与安装 Chromium）
 ```
+
+构建时，照片墙会为本地大图生成 480 和 800 像素宽的 WebP 缩略图。部署时请包含 `dist/gallery-thumbs/`。后续构建在 `.tmp/gallery-cache/` 中查找原图内容、目标尺寸和编码配置一致的缩略图。清空缓存后会自动重新生成。使用临时构建环境时，需在各次构建之间保留这个目录才能复用缓存。
 
 `pnpm build` 会在 Astro 构建完成后生成带内容版本号的 Service Worker，并预缓存页面、样式、脚本、应用图标和首页主视觉。照片等大体积资源采用访问后缓存，第三方接口始终走网络。地图的 MapLibre/PMTiles 懒加载 chunk、Worker 与 `/maps/` 数据不会预缓存。
 

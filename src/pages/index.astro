@@ -21,6 +21,7 @@ const heroRestTail = heroRest.slice(4);
 ---
 
 <BaseLayout title={site.name} description={site.description}>
+  <link slot="head" rel="preload" as="image" href={site.heroImage} fetchpriority="high" />
   <Fancybox slot="head" />
   <section
     id="top"
@@ -218,10 +219,8 @@ const heroRestTail = heroRest.slice(4);
                 class:list={["article-card", index === 0 && "article-card-featured"]}
                 href={article.path}
               >
-                <div
-                  class="article-cover"
-                  style={article.cover ? `--article-cover: url("${article.cover}")` : ""}
-                >
+                <div class="article-cover">
+                  {article.cover && <img class="card-bg-img" src={article.cover} alt="" loading="lazy" decoding="async" />}
                   <span>{article.category}</span>
                 </div>
                 <div class="article-copy">

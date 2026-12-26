@@ -17,6 +17,7 @@ test("首次安装后断网仍显示首页主图，无需预存周年页背景",
   await session.send("Network.clearBrowserCache");
   await context.setOffline(true);
   await page.reload();
+  await expect(page.locator('[data-calendar-day="1"]')).toBeVisible();
   await expect.poll(() => page.locator('img[fetchpriority="high"]').evaluate(
     (img: HTMLImageElement) => img.naturalWidth
   )).toBeGreaterThan(0);

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { onThisDayMemories } from "../../src/data/on-this-day";
 import aliases from "../../src/data/image-aliases.json" with { type: "json" };
 
 test.use({ serviceWorkers: "block" });
@@ -15,14 +16,46 @@ test("随机回忆首次失败后可重试，查看器不可用时回退到原�
   await page.route("**/api/random-memory.json", route => ++calls === 1
     ? route.fulfill({ status: 503 })
     : route.fulfill({ json: [{ type: "photo", items: [{ title: "照片", href: Object.values(aliases)[1] }] }] }));
-  await page.route("**/photo-viewer.*.js", route => route.abort());
+  const viewer = Promise.withResolvers<void>();
+  await page.route("**/photo-viewer.*.js", async route => {
+    await viewer.promise;
+    await route.abort();
+  });
   await page.goto("/");
   const button = page.locator("#random-memory-button");
   await button.click();
   await expect(page.locator("#random-memory-status")).toContainText("再试");
+  const loading = page.waitForRequest("**/photo-viewer.*.js");
   await button.click();
+  await loading;
+  await expect(button).toBeDisabled();
+  viewer.resolve();
+  await expect(button).toBeEnabled();
   await expect(page.locator("#random-photo-dialog")).toBeVisible();
   expect(calls).toBe(2);
+});
+
+test("首页日历保留同日总数并按原顺序展示前六条", async ({ page }) => {
+  const groups = Object.groupBy(onThisDayMemories, memory => memory.monthDay);
+  const entries = Object.values(groups).filter(group => group !== undefined).sort((a, b) => b.length - a.length)[0];
+  const [month, day] = entries[0].monthDay.split("-").map(Number);
+  await page.goto("/");
+  await page.locator("[data-calendar-month]").click();
+  await page.locator("[data-calendar-month-select]").selectOption(String(month));
+  await page.locator("[data-calendar-jump] button").click();
+  const button = page.locator(`[data-calendar-day="${day}"]`);
+  await expect(button).toHaveAttribute("data-memory-count", String(entries.length));
+  await button.click();
+  await expect(page.locator("[data-memory-summary]")).toContainText(`找到了 ${entries.length} 条`);
+  await expect(page.locator(".memory-card strong")).toHaveText(entries.slice(0, 6).map(item => item.title));
+});
+
+test("首页文章封面延迟加载并在滚动后可见", async ({ page }) => {
+  await page.goto("/");
+  const cover = page.locator(".article-cover img").first();
+  await expect(cover).toHaveAttribute("loading", "lazy");
+  await cover.scrollIntoViewIfNeeded();
+  await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
 test("日历键盘跨月移动，选择后保留焦点", async ({ page }) => {
@@ -73,4 +106,26 @@ test("旧照片地址可访问，预缓存跳过查看器主体", async ({ reque
   const oldFile = await request.get(legacy);
   expect(oldFile.ok()).toBeTruthy();
   expect((await oldFile.body()).equals(await (await request.get(source)).body())).toBe(true);
+});
+
+test.describe("相册列表", () => {
+  test.use({ deviceScaleFactor: 1 });
+  test("按显示宽度加载缩略图，点击后展示原图", async ({ page }) => {
+    const requests: string[] = [];
+    page.on("request", req => requests.push(new URL(req.url()).pathname));
+    await page.goto("/gallery/bjrz/");
+    const link = page.locator(".scrap-link").first();
+    const original = await link.getAttribute("href");
+    expect(original).toMatch(/^\/assets\//);
+    const image = link.locator("img");
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) =>
+      img.naturalWidth > 0 && img.currentSrc.includes("/gallery-thumbs/")
+    )).toBe(true);
+    expect(requests).not.toContain(original);
+    await link.click();
+    const full = page.locator(`.fancybox__slide img[src="${original}"]`);
+    await expect(full).toBeVisible();
+    await expect.poll(() => full.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  });
 });
