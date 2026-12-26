@@ -341,6 +341,37 @@ test("外部底图地址保持瓦片模板占位符并拒绝不安全协议", ()
   assert.equal(httpsSource?.type, "raster");
   assert.deepEqual(httpsSource?.tiles, [httpsTemplate]);
 
+  // TileJSON 地址即使带查询参数，也应按 pathname 的 .json 后缀识别为 url 源。
+  for (const tileJsonUrl of [
+    "https://tiles.example.com/satellite.json?key=example",
+    "/tiles/satellite.json?v=2"
+  ]) {
+    const tileJsonStyle = buildMapStyle(
+      "satellite",
+      parseMapExternalConfig({ PUBLIC_MAP_SATELLITE_TILES_URL: tileJsonUrl }),
+      manifest
+    );
+    const tileJsonSource = tileJsonStyle.sources.satellite as
+      | { type?: string; url?: string; tiles?: string[] }
+      | undefined;
+    assert.equal(tileJsonSource?.type, "raster");
+    assert.equal(tileJsonSource?.url, tileJsonUrl);
+    assert.equal(tileJsonSource?.tiles, undefined);
+  }
+
+  // 查询参数中出现 .json 不应影响瓦片模板判定。
+  const deceptiveTemplate = "https://tiles.example.com/{z}/{x}/{y}.png?format=.json";
+  const deceptiveStyle = buildMapStyle(
+    "satellite",
+    parseMapExternalConfig({ PUBLIC_MAP_SATELLITE_TILES_URL: deceptiveTemplate }),
+    manifest
+  );
+  const deceptiveSource = deceptiveStyle.sources.satellite as
+    | { type?: string; url?: string; tiles?: string[] }
+    | undefined;
+  assert.equal(deceptiveSource?.url, undefined);
+  assert.deepEqual(deceptiveSource?.tiles, [deceptiveTemplate]);
+
   const localhostTemplate = "http://localhost:8080/{z}/{x}/{y}.png";
   const localhostConfig = parseMapExternalConfig({
     PUBLIC_MAP_SATELLITE_TILES_URL: localhostTemplate

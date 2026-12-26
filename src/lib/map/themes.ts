@@ -191,6 +191,15 @@ export function resolveThemeId(requested: string | null | undefined, external: M
   return "memory";
 }
 
+/** 根据 URL 路径名判断是否为 TileJSON 地址，忽略查询参数与哈希。 */
+function isTileJsonSourceUrl(url: string): boolean {
+  try {
+    return new URL(url, "https://map.invalid").pathname.toLowerCase().endsWith(".json");
+  } catch {
+    return false;
+  }
+}
+
 function detailLayersFor(
   themeId: ThemeId,
   palette: ThemePalette,
@@ -350,7 +359,7 @@ export function buildMapStyle(
 
   if (satelliteTheme && external.satelliteTilesUrl) {
     const satelliteUrl = external.satelliteTilesUrl;
-    sources.satellite = satelliteUrl.endsWith(".json")
+    sources.satellite = isTileJsonSourceUrl(satelliteUrl)
       ? {
           type: "raster",
           url: satelliteUrl,

@@ -118,6 +118,50 @@ test("省份定位、键盘搜索与地图可访问性属性", async ({ page }) 
   await expect(canvas).toBeFocused();
 });
 
+test("搜索输入法组合输入期间不触发旧结果选择", async ({ page }) => {
+  await openMap(page);
+  const search = page.locator("#class-map-search-input");
+  const results = page.locator(".cm-search-result");
+
+  await search.fill("高平");
+  await expect(results.first()).toBeVisible();
+  await expect(page.locator("[data-city-title]")).toHaveText("北京");
+
+  // 已有结果时开始新的中文组合输入：方向键与 Enter 应交给输入法，而不是操作旧结果。
+  await search.dispatchEvent("compositionstart");
+  await search.evaluate((element) => {
+    const input = element as HTMLInputElement;
+    input.value = "山西";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await search.dispatchEvent("keydown", {
+    key: "ArrowDown",
+    code: "ArrowDown",
+    bubbles: true,
+    cancelable: true
+  });
+  await expect(page.locator('.cm-search-result[aria-selected="true"]')).toHaveCount(0);
+  await search.dispatchEvent("keydown", {
+    key: "Enter",
+    code: "Enter",
+    keyCode: 229,
+    isComposing: true,
+    bubbles: true,
+    cancelable: true
+  });
+  await expect(search).toHaveValue("山西");
+  await expect(page.locator("[data-city-title]")).toHaveText("北京");
+  await expect(page).not.toHaveURL(/[?&]city=/);
+
+  // 组合输入结束后恢复键盘搜索与正常选择。
+  await search.dispatchEvent("compositionend", { data: "山西" });
+  await search.fill("山西高平");
+  await expect(results.first()).toContainText("高平");
+  await search.press("Enter");
+  await expect(page.locator("[data-city-title]")).toHaveText("高平");
+  await expect(page).toHaveURL(/[?&]city=140581(?:&|$)/);
+});
+
 test("聚合标记按真实人数合并并在点击后展开", async ({ page }) => {
   await openMap(page);
   const cluster = page.locator(".map-cluster-marker");

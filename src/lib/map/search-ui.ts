@@ -152,6 +152,11 @@ export function initMapSearch(options: MapSearchOptions): MapSearchController {
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
+    // 输入法组合输入期间的 Enter/方向键等用于确认候选词，不应触发搜索导航或选择。
+    // 部分浏览器在组合输入确认阶段仅通过旧版 keyCode=229 标记，使用 Reflect 读取以避免弃用告警。
+    const legacyKeyCode = Reflect.get(event, "keyCode") as number | undefined;
+    if (composing || event.isComposing || legacyKeyCode === 229) return;
+
     if (event.key === "ArrowDown") {
       if (resultsList.hidden && input.value.trim()) {
         renderResults(input.value);
