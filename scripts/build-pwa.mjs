@@ -8,8 +8,8 @@ const distRoot = path.join(projectRoot, "dist");
 const serviceWorkerPath = path.join(distRoot, "sw.js");
 const precacheExtensions = new Set([".css", ".js", ".webmanifest"]);
 const precachePages = new Set(["index.html", "offline/index.html"]);
-// MapLibre / PMTiles 等地图引擎 chunk 按需加载，不在安装 SW 时预下载，避免拖慢普通页面。
-const lazyMapChunkPattern = /(?:^|\/)(?:maplibre|pmtiles|class-map-engine)[^/]*$/i;
+// Astro 的 ClassMap 入口包含公开名单，和地图引擎一样只在访问地图时加载。
+const lazyMapChunkPattern = /(?:^|\/)(?:maplibre|pmtiles|class-?map)[^/]*$/i;
 const precacheAssets = new Set([
   "assets/campus-hero.png",
   "icons/apple-touch-icon.png",
@@ -77,6 +77,8 @@ for (const { filePath, relativePath } of precacheFiles) {
   versionHash.update(await readFile(filePath));
 }
 
+// 地图不进预缓存，但页面含名单和带哈希的入口 URL。撤回授权后仍需使旧运行时缓存失效。
+versionHash.update(await readFile(path.join(distRoot, "map/index.html")));
 const cacheVersion = versionHash.digest("hex").slice(0, 12);
 const startMarker = "/* __PRECACHE_URLS_START__ */";
 const endMarker = "/* __PRECACHE_URLS_END__ */";

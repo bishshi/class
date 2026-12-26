@@ -197,7 +197,7 @@ pnpm map:e2e        # 构建后运行 Playwright 浏览器验收（桌面 + 移�
 ## 性能与 PWA
 
 - MapLibre GL JS 与 PMTiles 均动态 `import()`，分别拆分为独立 chunk（`maplibre-gl`、`pmtiles`）；Worker 通过 Vite `?url` 资源路径显式加载。
-- `scripts/build-pwa.mjs` 不会预缓存地图数据、MapLibre/PMTiles chunk 与 Worker；构建日志中的预缓存数量不包含它们。
+- `scripts/build-pwa.mjs` 不会预缓存地图数据、MapLibre/PMTiles chunk 与 Worker；包含公开名单的 ClassMap 入口也仅在访问地图时加载。地图页面参与缓存版本计算，名单变化时新 Service Worker 激活后清理旧版本运行时缓存。
 - `public/sw.js` 对 `/maps/` 下 GeoJSON 采用网络优先 + 已访问缓存回退；`.pmtiles`、`.pmtiles.json` 与带 `Range` 的请求直接绕过 Service Worker 缓存；运行时缓存最多保留 80 条记录，超出后按插入顺序淘汰最早条目。
 - 地级边界按省分片并在需要时加载；边界数据由 TopoJSON 转换并保留原始坐标精度，未做可能破坏边界的激进简化。
 - 移动端使用较小的地图高度与堆叠面板，地图在元素尺寸变化时调用 `resize()`。

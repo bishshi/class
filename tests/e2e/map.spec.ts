@@ -30,6 +30,15 @@ async function openMap(page: Page): Promise<{ root: Locator; pageErrors: string[
   return { root, pageErrors };
 }
 
+test("安装 PWA 时不预缓存地图入口、名单与地图引擎", async ({ request }) => {
+  const response = await request.get("/sw.js");
+  expect(response.ok()).toBeTruthy();
+  const worker = await response.text();
+  const urls = worker.split("/* __PRECACHE_URLS_START__ */")[1]?.split("/* __PRECACHE_URLS_END__ */")[0];
+  expect(urls).toContain("/offline/");
+  expect(urls).not.toMatch(/\/(?:class-?map|maplibre|pmtiles|maps?\/)/i);
+});
+
 test("地图加载、搜索定位、主题连线与 URL 恢复", async ({ page }) => {
   test.skip(!city, "没有公开城市时验证空状态");
   // 站点自身的统计与图片代理不属于地图底图来源；地图样式、边界、字形与瓦片不得请求第三方服务。
