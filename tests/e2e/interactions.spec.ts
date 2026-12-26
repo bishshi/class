@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { onThisDayMemories } from "../../src/data/on-this-day";
 import aliases from "../../src/data/image-aliases.json" with { type: "json" };
 
 test.use({ serviceWorkers: "block" });
@@ -32,6 +33,29 @@ test("随机回忆首次失败后可重试，查看器不可用时回退到原�
   await expect(button).toBeEnabled();
   await expect(page.locator("#random-photo-dialog")).toBeVisible();
   expect(calls).toBe(2);
+});
+
+test("首页日历保留同日总数并按原顺序展示前六条", async ({ page }) => {
+  const groups = Object.groupBy(onThisDayMemories, memory => memory.monthDay);
+  const entries = Object.values(groups).filter(group => group !== undefined).sort((a, b) => b.length - a.length)[0];
+  const [month, day] = entries[0].monthDay.split("-").map(Number);
+  await page.goto("/");
+  await page.locator("[data-calendar-month]").click();
+  await page.locator("[data-calendar-month-select]").selectOption(String(month));
+  await page.locator("[data-calendar-jump] button").click();
+  const button = page.locator(`[data-calendar-day="${day}"]`);
+  await expect(button).toHaveAttribute("data-memory-count", String(entries.length));
+  await button.click();
+  await expect(page.locator("[data-memory-summary]")).toContainText(`找到了 ${entries.length} 条`);
+  await expect(page.locator(".memory-card strong")).toHaveText(entries.slice(0, 6).map(item => item.title));
+});
+
+test("首页文章封面延迟加载并在滚动后可见", async ({ page }) => {
+  await page.goto("/");
+  const cover = page.locator(".article-cover img").first();
+  await expect(cover).toHaveAttribute("loading", "lazy");
+  await cover.scrollIntoViewIfNeeded();
+  await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
 test("日历键盘跨月移动，选择后保留焦点", async ({ page }) => {
