@@ -1,8 +1,10 @@
 import { defineConfig } from "astro/config";
 import { fileURLToPath } from "node:url";
+import { prepareImages } from "./scripts/prepare-images.mjs";
 
 export default defineConfig({
   site: "https://www.2024612.xyz/",
+  integrations: [{ name: "local-image-sizes", hooks: { "astro:build:done": prepareImages } }],
   vite: {
     build: {
       rollupOptions: {

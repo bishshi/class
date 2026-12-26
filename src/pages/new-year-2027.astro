@@ -252,7 +252,7 @@ const initialFortune = newYearFortunes[0];
           <form class="ny-wish-form-card" id="ny-wish-form">
             <h3>记下我的 2027 新春寄语</h3>
             <p class="ny-wish-form-note">
-              提交后会保存在当前浏览器本地，方便你随时回来看；如果想让全班同学都看到，欢迎点下方去公开留言墙。
+              当前浏览器只保留最近 20 条个人寄语。想让全班同学都看到，可以去公开留言墙。
             </p>
             <div class="ny-field">
               <label for="ny-wish-author">署名</label>
@@ -279,6 +279,7 @@ const initialFortune = newYearFortunes[0];
               <button class="ny-btn ny-btn-primary" type="submit">贴到心愿板</button>
               <a class="ny-btn ny-btn-ghost" href="/messages/">去公开留言墙</a>
             </div>
+            <p id="ny-wish-status" role="status"></p>
           </form>
         </div>
       </section>
@@ -411,7 +412,16 @@ const initialFortune = newYearFortunes[0];
       const wishListEl = document.getElementById("ny-wish-list");
       const wishFormEl = document.getElementById("ny-wish-form");
 
-      const appendWishCard = (author, tag, text) => {
+      const wishStatus = document.getElementById("ny-wish-status");
+      const wishLimit = 20;
+      const readWishes = () => {
+        const saved = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+        if (!Array.isArray(saved)) throw new Error("Invalid wish list");
+        return saved.filter(item => typeof item?.author === "string" && typeof item.text === "string")
+          .slice(-wishLimit);
+      };
+
+      const appendWishCard = ({ author, text }, index, wishes) => {
         if (!wishListEl) return;
         const article = document.createElement("article");
         article.className = "ny-wish-card";
@@ -422,28 +432,45 @@ const initialFortune = newYearFortunes[0];
         const strong = document.createElement("strong");
         strong.textContent = author;
 
-        const span = document.createElement("span");
-        span.textContent = tag;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "删除";
+        remove.setAttribute("aria-label", "删除我的寄语：" + text);
+        remove.addEventListener("click", () => {
+          if (!confirm("删除这条本机寄语？")) return;
+          try {
+            const latest = readWishes();
+            if (JSON.stringify(latest) !== JSON.stringify(wishes)) {
+              renderWishes(latest);
+              wishStatus.textContent = "寄语列表已更新，请重新选择要删除的寄语。";
+              return;
+            }
+            latest.splice(index, 1);
+            localStorage.setItem(storageKey, JSON.stringify(latest));
+            renderWishes(latest);
+            wishStatus.textContent = "已删除这条本机寄语。";
+          } catch {
+            wishStatus.textContent = "删除失败，请检查浏览器存储设置。";
+          }
+        });
 
         const body = document.createElement("p");
         body.textContent = text;
 
-        meta.append(strong, span);
+        meta.append(strong, remove);
+        article.dataset.personalWish = "";
         article.append(meta, body);
         wishListEl.prepend(article);
       };
 
+      const renderWishes = wishes => {
+        wishListEl.querySelectorAll("[data-personal-wish]").forEach(card => card.remove());
+        wishes.forEach(appendWishCard);
+      };
       try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-        if (Array.isArray(saved)) {
-          saved.forEach((item) => {
-            if (item && typeof item.author === "string" && typeof item.text === "string") {
-              appendWishCard(item.author, "我的 2027", item.text);
-            }
-          });
-        }
+        renderWishes(readWishes());
       } catch {
-        // Ignore malformed localStorage data
+        wishStatus.textContent = "无法读取本机寄语，请检查浏览器存储。";
       }
 
       wishFormEl?.addEventListener("submit", (event) => {
@@ -451,18 +478,19 @@ const initialFortune = newYearFortunes[0];
         const formData = new FormData(wishFormEl);
         const author = String(formData.get("author") || "").trim();
         const text = String(formData.get("text") || "").trim();
-        if (!author || !text) return;
-
-        appendWishCard(author, "我的 2027", text);
-        try {
-          const existing = JSON.parse(localStorage.getItem(storageKey) || "[]");
-          const next = Array.isArray(existing) ? existing : [];
-          next.push({ author, text });
-          localStorage.setItem(storageKey, JSON.stringify(next.slice(-20)));
-        } catch {
-          // Ignore storage quota errors
+        if (!author || !text) {
+          wishStatus.textContent = "请填写署名和寄语。";
+          return;
         }
-        wishFormEl.reset();
+        try {
+          const next = [...readWishes(), { author, text }].slice(-wishLimit);
+          localStorage.setItem(storageKey, JSON.stringify(next));
+          renderWishes(next);
+          wishFormEl.reset();
+          wishStatus.textContent = "寄语已保存在本机。";
+        } catch {
+          wishStatus.textContent = "保存失败，内容仍在输入框中。请检查浏览器存储后重试。";
+        }
       });
     </script>
   </body>

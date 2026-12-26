@@ -513,6 +513,7 @@ textarea {
 .ny-photo-item img {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
@@ -548,6 +549,7 @@ textarea {
 }
 
 .ny-wish-card {
+  overflow-wrap: anywhere;
   padding: 20px 22px;
   border-radius: 14px;
   border: 1px solid var(--ny-line);
@@ -568,6 +570,17 @@ textarea {
   color: var(--ny-crimson-deep);
   font-size: 14px;
 }
+
+.ny-wish-meta button {
+  border: 0;
+  background: none;
+  color: var(--ny-crimson-deep);
+  cursor: pointer;
+  padding: 8px;
+  flex-shrink: 0;
+}
+
+#ny-wish-status:empty { display: none; }
 
 .ny-wish-meta span {
   padding: 2px 8px;

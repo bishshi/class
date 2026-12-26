@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { articles } from "../data/articles";
 import { people } from "../data/people";
 import { photoTopics } from "../data/photos";
 import { site as siteData } from "../data/site";
@@ -31,6 +32,7 @@ export const GET: APIRoute = ({ site }) => {
   const baseUrl = site ?? new URL(siteData.url);
   const routes = [
     ...staticRoutes,
+    ...articles.map(article => article.path),
     ...photoTopics.map((topic) => `/gallery/${topic.slug}/`),
     ...people.map((person) => `/people/${person.slug}/`)
   ];
