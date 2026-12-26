@@ -7,6 +7,14 @@ function cleanString(value: unknown): string | undefined {
 }
 
 /**
+ * `new URL().toString()` 会把瓦片模板中的 `{z}`、`{x}`、`{y}` 等占位符
+ * 转义为 `%7Bz%7D` 等，导致 MapLibre 无法替换坐标；校验协议后需恢复占位符。
+ */
+function restoreTileTemplatePlaceholders(url: string): string {
+  return url.replace(/%7B/gi, "{").replace(/%7D/gi, "}");
+}
+
+/**
  * 只接受 https、localhost/http 开发地址或同源绝对路径，避免配置注入 javascript: 等伪协议。
  * 外部瓦片/卫星源均由部署者显式配置，未配置时页面不发起任何第三方地图请求。
  */
@@ -16,12 +24,14 @@ function sanitizeMapSourceUrl(value: unknown): string | undefined {
   if (raw.startsWith("/") && !raw.startsWith("//")) return raw;
   try {
     const parsed = new URL(raw);
-    if (parsed.protocol === "https:") return parsed.toString();
+    if (parsed.protocol === "https:") {
+      return restoreTileTemplatePlaceholders(parsed.toString());
+    }
     if (
       parsed.protocol === "http:" &&
       (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
     ) {
-      return parsed.toString();
+      return restoreTileTemplatePlaceholders(parsed.toString());
     }
   } catch {
     return undefined;

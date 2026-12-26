@@ -327,6 +327,46 @@ test("主题可用性、样式生成与 CSS 变量", () => {
   assert.ok(!vectorStyle.layers.some((layer) => layer.id.startsWith("detail-")));
 });
 
+test("外部底图地址保持瓦片模板占位符并拒绝不安全协议", () => {
+  const httpsTemplate = "https://tiles.example.com/{z}/{x}/{y}@2x.png?token={token}";
+  const httpsConfig = parseMapExternalConfig({
+    PUBLIC_MAP_SATELLITE_TILES_URL: `  ${httpsTemplate}  `
+  });
+  assert.equal(httpsConfig.satelliteTilesUrl, httpsTemplate);
+  assert.ok(!httpsConfig.satelliteTilesUrl?.includes("%7B"));
+  assert.ok(!httpsConfig.satelliteTilesUrl?.includes("%7D"));
+
+  const httpsStyle = buildMapStyle("satellite", httpsConfig, manifest);
+  const httpsSource = httpsStyle.sources.satellite as { type?: string; tiles?: string[] } | undefined;
+  assert.equal(httpsSource?.type, "raster");
+  assert.deepEqual(httpsSource?.tiles, [httpsTemplate]);
+
+  const localhostTemplate = "http://localhost:8080/{z}/{x}/{y}.png";
+  const localhostConfig = parseMapExternalConfig({
+    PUBLIC_MAP_SATELLITE_TILES_URL: localhostTemplate
+  });
+  assert.equal(localhostConfig.satelliteTilesUrl, localhostTemplate);
+  const loopbackTemplate = "http://127.0.0.1:8080/tiles/{z}/{x}/{y}.png";
+  assert.equal(
+    parseMapExternalConfig({ PUBLIC_MAP_SATELLITE_TILES_URL: loopbackTemplate }).satelliteTilesUrl,
+    loopbackTemplate
+  );
+
+  for (const invalid of [
+    "http://tiles.example.com/{z}/{x}/{y}.png",
+    "javascript:alert(1)",
+    "data:image/png;base64,AAAA",
+    "//tiles.example.com/{z}/{x}/{y}.png",
+    "ftp://tiles.example.com/{z}/{x}/{y}.png"
+  ]) {
+    assert.equal(
+      parseMapExternalConfig({ PUBLIC_MAP_SATELLITE_TILES_URL: invalid }).satelliteTilesUrl,
+      undefined,
+      `不安全地址应被拒绝：${invalid}`
+    );
+  }
+});
+
 test("URL 状态解析、校验与回写保持往返一致", () => {
   const parsed = parseMapUrl(
     "?city=110100&lng=116.4074&lat=39.9042&z=6.7&theme=dark&trails=0",
