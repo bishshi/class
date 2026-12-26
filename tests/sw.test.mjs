@@ -10,7 +10,7 @@ test("versioned scripts return before cache writes finish", { timeout: 2000 }, a
   const pending = [];
   let stored;
   const cache = {
-    async put(request, response) {
+    async put(_request, response) {
       await write.promise;
       stored = await response.text();
     },
@@ -34,13 +34,13 @@ test("versioned scripts return before cache writes finish", { timeout: 2000 }, a
     }
   });
 
-  let result;
+  const result = Promise.withResolvers();
   listeners.fetch({
     request: { method: "GET", url: origin + "/app.js?v=2", destination: "script", headers: new Headers() },
-    respondWith(promise) { result = promise; },
+    respondWith: result.resolve,
     waitUntil(promise) { pending.push(promise); }
   });
-  assert.equal(await (await result).text(), "new");
+  assert.equal(await (await result.promise).text(), "new");
   assert.equal(stored, undefined);
   write.resolve();
   await Promise.all(pending);
