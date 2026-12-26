@@ -324,7 +324,8 @@ test("Issue mapCityCode 支持城市名并规范为六位代码写入 people.ts"
       ["太原市", "140100"],
       ["山西省太原市小店区", "140100"],
       ["taiyuan", "140100"],
-      ["山西晋城高平", "140581"]
+      ["山西晋城高平", "140581"],
+      ["海南省海口市", "460100"]
     ];
 
     for (const [index, [input, expectedCode]] of variants.entries()) {
@@ -343,7 +344,7 @@ test("Issue mapCityCode 支持城市名并规范为六位代码写入 people.ts"
 
     // 无法解析或存在跨省歧义的城市名必须失败且不写入文件。
     const snapshot = readFileSync(workspace.peoplePath, "utf8");
-    for (const input of ["火星基地", "山西", "海南"]) {
+    for (const input of ["火星基地", "山西", "海南", "海南省", "吉林省"]) {
       const sections = personToSections(target);
       sections.mapAction = "enable";
       sections.mapCityCode = input;

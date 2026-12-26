@@ -68,6 +68,14 @@ export function createCityResolver(cities) {
       })
       .join("、");
 
+  const assertProvinceDisambiguation = (raw, city, provinceName) => {
+    if (city && provinceName && city.province !== provinceName) {
+      throw new Error(
+        `「${raw}」是省级名称，同时匹配到${city.province}${city.fullName}（${city.code}）；请填写具体城市名（如省份+城市名「${provinceName}${city.name}」）或六位城市代码。`
+      );
+    }
+  };
+
   function resolve(rawInput) {
     const raw = String(rawInput ?? "").trim();
     if (!raw) return null;
@@ -93,16 +101,20 @@ export function createCityResolver(cities) {
       if (exact.size === 1) {
         const city = byCode.get([...exact][0]) ?? null;
         // 防止把省级简称误当成青海省海南藏族自治州等跨省同名城市。
-        const provinceName = provinceByAlias.get(normalized);
-        if (city && provinceName && city.province !== provinceName) {
-          throw new Error(
-            `「${raw}」是省级名称，同时匹配到${city.province}${city.fullName}（${city.code}）；请填写具体城市名（如省份+城市名「${provinceName}${city.name}」）或六位城市代码。`
-          );
-        }
+        assertProvinceDisambiguation(raw, city, provinceByAlias.get(normalized));
         return city;
       }
       throw new Error(
         `城市名称「${raw}」对应多个城市（${describe(exact)}），请填写省份+城市名或六位城市代码。`
+      );
+    }
+
+    // 仅填写省级名称且没有同名城市完整别名时直接拒绝，避免进入前缀回退后
+    // 把“海南省”“吉林省”等误当成省外或省内某个城市。
+    const provinceName = provinceByAlias.get(normalized);
+    if (provinceName) {
+      throw new Error(
+        `「${raw}」是省级名称，不能直接作为城市；请填写该省的具体城市名（如省份+城市名）或六位城市代码。`
       );
     }
 
@@ -111,7 +123,13 @@ export function createCityResolver(cities) {
       if (!normalized.startsWith(key)) continue;
       const codes = aliasToCodes.get(key);
       if (!codes) continue;
-      if (codes.size === 1) return byCode.get([...codes][0]) ?? null;
+      if (codes.size === 1) {
+        const city = byCode.get([...codes][0]) ?? null;
+        // 前缀键本身是省级名称时（如“海南”同时是青海省海南藏族自治州的城市名），
+        // 不能把以该省名开头的输入解析为省外城市。
+        assertProvinceDisambiguation(raw, city, provinceByAlias.get(key));
+        return city;
+      }
       throw new Error(
         `城市名称「${raw}」对应多个城市（${describe(codes)}），请填写省份+城市名或六位城市代码。`
       );

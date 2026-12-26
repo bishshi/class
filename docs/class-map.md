@@ -187,7 +187,7 @@ pnpm map:e2e        # 构建后运行 Playwright 浏览器验收（桌面 + 移�
   - `enable`：必须勾选 `mapConsent` 并填写有效 `mapCityCode`；城市变更时同样要求提供有效城市代码并重新授权。
   - `revoke`：删除 `map` 配置，忽略城市代码，重新构建后不再公开。
 - 新增同学默认不公开地图；填写 `mapCityCode` 但未授权时只保存为 `{ enabled: false, cityCode }`。
-- `mapCityCode` 同时接受六位城市代码与城市名：如「山西太原」「山西省太原市」「山西 太原」「太原」「太原市」「山西省太原市小店区」都会解析为 `140100`（山西省太原市）；也支持拼音（如 `taiyuan`）与高平别名（如「晋城高平」）。脚本会把解析出的规范六位代码写入 `people.ts`，并在日志中说明转换结果。无法解析或存在歧义时会报错并提示补充省份、完整城市名或代码。
+- `mapCityCode` 同时接受六位城市代码与城市名：如「山西太原」「山西省太原市」「山西 太原」「太原」「太原市」「山西省太原市小店区」都会解析为 `140100`（山西省太原市）；也支持拼音（如 `taiyuan`）与高平别名（如「晋城高平」）。脚本会把解析出的规范六位代码写入 `people.ts`，并在日志中说明转换结果。仅填写省级名称（如「山西」「海南省」）、无法解析或存在歧义时会报错并提示补充具体城市名、完整城市名或代码；不会把省名前缀误解析为其他省份的城市。
 - 校验：必填字段、slug 格式、城市名/城市代码可解析性与字典存在性、`clearFields` 仅允许 `photo`/`contact`。校验失败时不写入文件，workflow 在 issue 中回复错误日志且不创建 PR。
 - workflow 在更新后执行 `pnpm map:build`、`pnpm map:validate` 与 `pnpm exec astro check`，再通过 `create-pull-request` 创建更新分支；PR 必须审核后合并，不直接推送 master。同一 Issue 的更新通过 `concurrency` 串行执行，避免并发写入同一分支。
 - 仓库 CI（`.github/workflows/ci.yml`）会在 PR 与 master 推送时运行 `pnpm map:validate`、`pnpm map:test`、`pnpm exec astro check`、`pnpm build`，随后安装 Chromium 并运行 `pnpm map:e2e`（`tests/e2e/map.spec.ts`）。浏览器验收覆盖桌面与 Pixel 7 视口下的地图加载、搜索定位、省份与聚合交互、主题切换、连线开关、URL 恢复、键盘/ARIA 属性、响应式布局、无第三方地图请求以及 WebGL 不可用时的降级视图。
