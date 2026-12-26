@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
 const updateScript = path.join(projectRoot, "scripts/update-people-from-issue.mjs");
 const buildScript = path.join(projectRoot, "scripts/build-map-data.mjs");
-const realPeoplePath = path.join(projectRoot, "src/data/people.ts");
+const fixturePeoplePath = path.join(projectRoot, "scripts/map-tests/fixtures/people.ts");
 const realCitiesPath = path.join(projectRoot, "src/data/cities.json");
 
 interface TestPerson {
@@ -76,7 +76,7 @@ function withTempWorkspace(run: (workspace: { dir: string; peoplePath: string; c
     const citiesPath = path.join(dir, "cities.json");
     const outDir = path.join(dir, "out");
     mkdirSync(outDir, { recursive: true });
-    cpSync(realPeoplePath, peoplePath);
+    cpSync(fixturePeoplePath, peoplePath);
     cpSync(realCitiesPath, citiesPath);
     run({ dir, peoplePath, citiesPath, outDir });
   } finally {
@@ -148,7 +148,7 @@ test("clearFields 显式清空可选字段，不与留空混淆", () => {
 test("revoke 撤回授权并删除 map 配置，重新构建地图后不再公开该同学", () => {
   withTempWorkspace((workspace) => {
     const before = readPeople(workspace.peoplePath);
-    const target = before.people.find((person) => person.slug === "biss")!;
+    const target = before.people.find((person) => person.slug === "student-b")!;
     const sections = personToSections(target);
     sections.mapAction = "revoke";
     sections.mapCityCode = "not-a-code-should-be-ignored";
@@ -156,7 +156,7 @@ test("revoke 撤回授权并删除 map 配置，重新构建地图后不再公�
     const result = runUpdate(workspace, sections);
     assert.equal(result.status, 0, result.stderr);
     const after = readPeople(workspace.peoplePath);
-    const revoked = after.people.find((person) => person.slug === "biss")!;
+    const revoked = after.people.find((person) => person.slug === "student-b")!;
     assert.equal(revoked.map, undefined);
     assert.equal(after.people.length, before.people.length);
     assert.ok(!readFileSync(workspace.peoplePath, "utf8").includes("140581"));
@@ -180,7 +180,7 @@ test("revoke 撤回授权并删除 map 配置，重新构建地图后不再公�
 test("城市变更且未重新授权时强制关闭公开；重新授权需要勾选确认", () => {
   withTempWorkspace((workspace) => {
     const before = readPeople(workspace.peoplePath);
-    const target = before.people.find((person) => person.slug === "biss")!;
+    const target = before.people.find((person) => person.slug === "student-b")!;
     const sections = personToSections(target);
     sections.location = "北京";
     sections.mapAction = "keep";
@@ -188,13 +188,13 @@ test("城市变更且未重新授权时强制关闭公开；重新授权需要�
 
     const moved = runUpdate(workspace, sections);
     assert.equal(moved.status, 0, moved.stderr);
-    let updated = readPeople(workspace.peoplePath).people.find((person) => person.slug === "biss")!;
+    let updated = readPeople(workspace.peoplePath).people.find((person) => person.slug === "student-b")!;
     assert.deepEqual(updated.map, { enabled: false, cityCode: "110100" });
 
     // 仅修改文字资料，不触碰城市和授权，继续保持关闭。
     const keepAgain = runUpdate(workspace, { ...sections, messageToClass: "更新留言" });
     assert.equal(keepAgain.status, 0, keepAgain.stderr);
-    updated = readPeople(workspace.peoplePath).people.find((person) => person.slug === "biss")!;
+    updated = readPeople(workspace.peoplePath).people.find((person) => person.slug === "student-b")!;
     assert.deepEqual(updated.map, { enabled: false, cityCode: "110100" });
 
     // 选择 enable 但未勾选授权确认 -> 失败且不写入文件。
@@ -217,20 +217,20 @@ test("城市变更且未重新授权时强制关闭公开；重新授权需要�
       mapConsent: "- [X] 我明确授权在班级地图中公开上述城市中心点"
     });
     assert.equal(consented.status, 0, consented.stderr);
-    updated = readPeople(workspace.peoplePath).people.find((person) => person.slug === "biss")!;
+    updated = readPeople(workspace.peoplePath).people.find((person) => person.slug === "student-b")!;
     assert.deepEqual(updated.map, { enabled: true, cityCode: "110100" });
   });
 });
 
 test("location 变更但未提供新城市代码时不沿用旧城市；enable 需要新代码", () => {
   withTempWorkspace((workspace) => {
-    const target = readPeople(workspace.peoplePath).people.find((person) => person.slug === "biss")!;
+    const target = readPeople(workspace.peoplePath).people.find((person) => person.slug === "student-b")!;
     const sections = personToSections(target);
     sections.location = "上海";
 
     const keep = runUpdate(workspace, sections);
     assert.equal(keep.status, 0, keep.stderr);
-    const updated = readPeople(workspace.peoplePath).people.find((person) => person.slug === "biss")!;
+    const updated = readPeople(workspace.peoplePath).people.find((person) => person.slug === "student-b")!;
     assert.equal(updated.map, undefined);
 
     const enableWithoutCode = runUpdate(workspace, {
@@ -316,7 +316,7 @@ test("new person 默认不公开；enable 需要有效城市代码与授权；�
 test("Issue mapCityCode 支持城市名并规范为六位代码写入 people.ts", () => {
   withTempWorkspace((workspace) => {
     const before = readPeople(workspace.peoplePath);
-    const target = before.people.find((person) => person.slug === "biss")!;
+    const target = before.people.find((person) => person.slug === "student-b")!;
     const variants: Array<[string, string]> = [
       ["山西太原", "140100"],
       ["山西省太原市", "140100"],
@@ -336,7 +336,7 @@ test("Issue mapCityCode 支持城市名并规范为六位代码写入 people.ts"
       sections.mapConsent = "- [X] 授权";
       const result = runUpdate(workspace, sections);
       assert.equal(result.status, 0, `输入「${input}」失败：${result.stderr}`);
-      const updated = readPeople(workspace.peoplePath).people.find((person) => person.slug === "biss")!;
+      const updated = readPeople(workspace.peoplePath).people.find((person) => person.slug === "student-b")!;
       assert.deepEqual(updated.map, { enabled: true, cityCode: expectedCode }, `第 ${index + 1} 个写法「${input}」`);
       assert.ok(!/cityCode: "[^0-9]/.test(readFileSync(workspace.peoplePath, "utf8")));
       assert.match(result.stdout, /已规范为/);
@@ -415,6 +415,24 @@ test("构建脚本：生成边界/统计/版本且 --check 可校验最新状态
     assert.equal(provinces.type, "FeatureCollection");
     assert.equal(provinces.features.length, 34);
     assert.ok(provinces.features.every((feature: { properties: { code: string } }) => /^\d{6}$/.test(feature.properties.code)));
+  });
+});
+
+test("构建脚本：同城多人合并计数，全部撤回后不保留公开资料", () => {
+  withTempWorkspace(({ peoplePath, outDir }) => {
+    const env = { MAP_PEOPLE_PATH: peoplePath, MAP_OUT_DIR: outDir };
+    const source = readFileSync(peoplePath, "utf8").replace("140581", "110100");
+    for (const enabled of [true, false]) {
+      writeFileSync(peoplePath, source.replaceAll("enabled: true", "enabled: " + enabled));
+      const result = runBuild(env);
+      assert.equal(result.status, 0, result.stderr);
+      const json = readFileSync(path.join(outDir, "src/data/class-map.generated.json"), "utf8");
+      const dataset = JSON.parse(json);
+      assert.equal(dataset.cities.length, enabled ? 1 : 0);
+      assert.equal(dataset.stats.publicPeopleCount, enabled ? 2 : 0);
+      if (enabled) assert.equal(dataset.cities[0].peopleCount, 2);
+      else assert.doesNotMatch(json, /student-[ab]/);
+    }
   });
 });
 
@@ -498,12 +516,12 @@ test("构建脚本：无效城市字典、未知城市代码、重复/非法 slu
   withTempWorkspace((workspace) => {
     const source = readFileSync(workspace.peoplePath, "utf8");
     const env = { MAP_PEOPLE_PATH: workspace.peoplePath, MAP_CITIES_PATH: workspace.citiesPath, MAP_OUT_DIR: workspace.outDir };
-    writeFileSync(workspace.peoplePath, source.replace('slug: "biss"', 'slug: "student-a"'), "utf8");
+    writeFileSync(workspace.peoplePath, source.replace('slug: "student-b"', 'slug: "student-a"'), "utf8");
     const duplicate = runBuild(env);
     assert.notEqual(duplicate.status, 0);
     assert.match(duplicate.stderr, /重复/);
 
-    writeFileSync(workspace.peoplePath, source.replace('slug: "biss"', 'slug: "Bad Slug"'), "utf8");
+    writeFileSync(workspace.peoplePath, source.replace('slug: "student-b"', 'slug: "Bad Slug"'), "utf8");
     const invalidSlug = runBuild(env);
     assert.notEqual(invalidSlug.status, 0);
     assert.match(invalidSlug.stderr, /slug/);
