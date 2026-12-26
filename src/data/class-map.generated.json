@@ -27,7 +27,6 @@
           "initial": "A",
           "name": "同学 A",
           "photo": "",
-          "school": "示例大学",
           "direction": "计算机科学",
           "keywords": [
             "开始",
@@ -69,7 +68,6 @@
           "initial": "BI",
           "name": "毕爽爽",
           "photo": "",
-          "school": "山东理工大学",
           "direction": "测绘工程",
           "keywords": [
             "开心"

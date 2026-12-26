@@ -480,13 +480,14 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     const steps = personJourney(allData, slug);
     if (!steps.length) return;
     if (view !== "all") changeView("all");
+    searchController?.close();
     selection = null;
     explicitSelection = false;
     applySelectedProvinceState();
     applyPrefectureSelectionStates();
     journey = steps;
     const cities = [...new Set(steps.map(step => step.city))];
-    setupMarkers(cities);
+    setupMarkers(cities.map(city => ({ ...city, people: city.people.filter(p => p.slug === slug), peopleCount: 1 })));
     renderJourney(panel, steps);
     updateTrailData();
     if (!preserveView) {
@@ -742,7 +743,6 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
         else selectCity(code, { fly: true, source: "user" });
       }
     });
-
   }
 
   function renderView() {
@@ -771,6 +771,11 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     searchController?.destroy();
     const input = searchRoot?.querySelector<HTMLInputElement>("input");
     if (input) input.value = "";
+    const clear = searchRoot?.querySelector<HTMLElement>("[data-map-search-clear]");
+    if (clear) clear.hidden = true;
+    searchRoot?.querySelector("[data-map-search-status]")?.replaceChildren();
+    applyHoverProvince(null);
+    hideTooltip();
     setupSearch();
     setupMarkers();
     resetToNational({ animate: false });
@@ -1024,6 +1029,8 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     root.classList.remove("is-loading", "is-ready");
     root.classList.add("is-error");
     root.dataset.mapState = "error";
+    view = "all";
+    renderView();
     if (loadingElement) loadingElement.hidden = true;
     if (errorElement) {
       errorElement.hidden = false;

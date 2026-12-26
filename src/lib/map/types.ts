@@ -54,7 +54,6 @@ export interface PublicMapPerson {
   initial: string;
   name: string;
   photo: string;
-  school: string;
   direction: string;
   keywords: string[];
 }

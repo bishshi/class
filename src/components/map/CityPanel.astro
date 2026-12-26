@@ -41,7 +41,7 @@ const { initialCity, origin } = Astro.props;
             </span>
             <span class="cm-person-text">
               <strong>{person.name}</strong>
-              <small>{[person.direction, person.school].filter(Boolean).join(" · ")}</small>
+              <small>{[person.direction, ...person.locations.map(item => item.organization)].filter(Boolean).join(" · ")}</small>
             </span>
             <span class="cm-person-arrow" aria-hidden="true">→</span>
           </a>

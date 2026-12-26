@@ -7,15 +7,16 @@ import CityPanel from "./CityPanel.astro";
 import MapSearch from "./MapSearch.astro";
 import MapToolbar from "./MapToolbar.astro";
 
-const external = getMapExternalConfig(mapManifest.dataVersion);
-const themes = getAvailableThemes(external);
 import MapStats from "./MapStats.astro";
 import { dimensions, filterDataset, type Dimension } from "../../lib/map/journeys";
 
+const external = getMapExternalConfig(mapManifest.dataVersion);
+const themes = getAvailableThemes(external);
+const current = filterDataset(mapDataset, "current");
 const views = (Object.keys(dimensions) as Dimension[]).map(key => ({
-  key, stats: filterDataset(mapDataset, key).stats
+  key, stats: key === "current" ? current.stats : filterDataset(mapDataset, key).stats
 }));
-const initialCity = filterDataset(mapDataset, "current").cities[0] ?? null;
+const initialCity = current.cities[0] ?? null;
 const hasData = mapDataset.cities.length > 0;
 ---
 

@@ -60,7 +60,7 @@ function renderPersonList(city: MapCity, highlightSlug?: string | null): Documen
     const name = document.createElement("strong");
     name.textContent = person.name;
     const direction = document.createElement("small");
-    direction.textContent = [person.direction, person.school].filter(Boolean).join(" · ");
+    direction.textContent = person.direction;
     const stages = document.createElement("small");
     stages.textContent = person.locations.map(item =>
       [dimensions[item.type], item.organization].filter(Boolean).join(" · ")).join(" / ");
@@ -112,10 +112,18 @@ export function renderCityPanel(
   city: MapCity,
   options: { showClear?: boolean; highlightSlug?: string | null } = {}
 ): void {
+  const counts = new Map<keyof typeof dimensions, number>();
+  for (const person of city.people) {
+    for (const type of new Set(person.locations.map(item => item.type))) {
+      counts.set(type, (counts.get(type) ?? 0) + 1);
+    }
+  }
+  const breakdown = [...counts].map(([type, count]) =>
+    dimensions[type] + " " + count + " 人");
   setPanelContent(elements, {
     eyebrow: "City",
     title: city.name,
-    subtitle: `${city.province} · ${city.peopleCount} 位同学`,
+    subtitle: [city.province, city.peopleCount + " 位同学", ...breakdown].join(" · "),
     showClear: Boolean(options.showClear)
   });
   animateContentSwap(elements, () => {

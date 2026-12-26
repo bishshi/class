@@ -39,9 +39,8 @@ function person(slug: string, name: string, direction: string, school = "示例�
     initial: name.slice(0, 1),
     name,
     photo: "",
-    school,
     direction,
-    locations: [],
+    locations: [{ type: "current", current: true, cityCode: "", organization: school }],
     keywords: ["关键词"]
   };
 }
@@ -66,7 +65,7 @@ function city(
     coordinates,
     longitude: coordinates[0],
     latitude: coordinates[1],
-    people,
+    people: people.map(p => ({ ...p, locations: p.locations.map(item => ({ ...item, cityCode: code })) })),
     peopleCount: people.length,
     aliases
   };

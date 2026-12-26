@@ -3,7 +3,7 @@ import type { MapCity, MapDataset, MapStats, SchoolOrigin } from "../lib/map/typ
 
 /**
  * 运行时地图数据由 `scripts/build-map-data.mjs` 根据
- * `src/data/people.ts`（仅 map.enabled=true 的公开字段）与 `src/data/cities.json` 自动生成。
+ * `src/data/people.ts`（仅总开关和单段均授权的公开字段）与 `src/data/cities.json` 自动生成。
  * 不要直接修改 `class-map.generated.json`，运行 `pnpm map:build` 重新生成即可。
  */
 export const mapDataset = generatedDataset as unknown as MapDataset;

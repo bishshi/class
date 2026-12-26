@@ -182,7 +182,7 @@ function validatePeople(people, cityByCode) {
         initial: String(person.initial ?? ""),
         name: String(person.name ?? ""),
         photo: String(person.photo ?? ""),
-        school: mapConfig.locations ? "" : String(person.school ?? ""),
+        // 资料页的学校没有单独的地图单位授权，不能自动关联到城市。
         direction: String(person.direction ?? ""),
         keywords: Array.isArray(person.keywords) ? person.keywords.map(String) : []
       };

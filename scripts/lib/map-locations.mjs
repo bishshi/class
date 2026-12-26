@@ -35,6 +35,7 @@ export function validateLocations(map, cities) {
     for (const year of [item.startYear, item.endYear]) {
       if (year !== undefined && (!Number.isInteger(year) || year < 1900 || year > 2100)) throw new Error("年份必须是 1900 至 2100 的整数");
     }
+    if (item.current && item.endYear !== undefined) throw new Error("当前经历请留空结束年份");
     if (item.startYear > item.endYear) throw new Error("结束年份早于开始年份");
     if (item.type === "hometown" && ++homes > 1) throw new Error("只能有一个故乡");
     if (item.type === "current" && item.current !== true) throw new Error("current 类型必须标为当前所在地");

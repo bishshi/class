@@ -389,7 +389,7 @@ test("构建脚本：生成边界/统计/版本且 --check 可校验最新状态
     assert.equal(dataset.origin.code, "140581");
     assert.equal(dataset.cities.reduce((sum: number, city: { peopleCount: number }) => sum + city.peopleCount, 0), 2);
     assert.equal(dataset.cities.find((city: { code: string }) => city.code === "110100").people[0].photo, "");
-    assert.ok(!JSON.stringify(dataset).includes("wx-demo"));
+    assert.doesNotMatch(JSON.stringify(dataset), /wx-demo|示例大学/);
     assert.equal(typeof manifest.dataVersion, "string");
     assert.equal(manifest.dataVersion.length, 12);
     assert.ok(manifest.files.provinces.includes(`v=${manifest.dataVersion}`));
@@ -642,5 +642,23 @@ test("经历 Issue 单段增改撤、单位授权、旧记录迁移和普通资�
     submit({ slug, journeyAction: "revoke-all" });
     assert.deepEqual(records(), {});
     assert.equal(readPeople(workspace.peoplePath).people[1].map?.cityCode, "140581");
+  });
+});
+
+test("总开关关闭后单独授权一段，不恢复其他记录及未授权单位", () => {
+  withTempWorkspace(workspace => {
+    const { people } = readPeople(workspace.peoplePath);
+    const first = { ...people[0], map: { enabled: false, locations: [
+      { id: "old", type: "work", cityCode: "140100", visible: true, organization: "旧单位", organizationVisible: true }
+    ] } };
+    writeFileSync(workspace.peoplePath, "export const peopleIntro = {title:'测试',text:'测试'}; export const people = " + JSON.stringify([first]));
+    const update = runUpdate(workspace, { slug: "student-a", journeyId: "home", journeyAction: "add",
+      journeyType: "hometown", mapCityCode: "北京", mapConsent: "- [x] 授权" });
+    assert.equal(update.status, 0, update.stderr);
+    const result = runBuild({ MAP_PEOPLE_PATH: workspace.peoplePath, MAP_OUT_DIR: workspace.outDir });
+    assert.equal(result.status, 0, result.stderr);
+    const json = readFileSync(path.join(workspace.outDir, "src/data/class-map.generated.json"), "utf8");
+    assert.doesNotMatch(json, /旧单位|140100|wx-demo/);
+    assert.equal(JSON.parse(json).stats.experienceCount, 1);
   });
 });

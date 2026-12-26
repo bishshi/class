@@ -1,9 +1,10 @@
 import { filterDataset } from "../../src/lib/map/journeys";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import dataset from "../../src/data/class-map.generated.json" with { type: "json" };
+import generated from "../../src/data/class-map.generated.json" with { type: "json" };
 import type { MapDataset } from "../../src/lib/map/types";
 
-const mapCities = filterDataset(dataset as unknown as MapDataset, "current").cities;
+const dataset = generated as unknown as MapDataset;
+const mapCities = filterDataset(dataset, "current").cities;
 
 const defaultTitle = mapCities[0]?.name ?? "等待足迹点亮";
 const city = mapCities[1] ?? mapCities[0];
@@ -278,10 +279,13 @@ test("WebGL 不可用时展示错误提示与城市名单备用视图", async ({
 
 test("切换经历同步统计、标记和分享地址，刷新后保留", async ({ page }) => {
   const { root, pageErrors } = await openMap(page);
+  await page.locator("[data-map-search-input]").fill("高平");
   for (const key of ["work", "hometown", "undergraduate", "master", "doctorate", "all", "current"] as const) {
-    const data = filterDataset(dataset as unknown as MapDataset, key);
+    const data = filterDataset(dataset, key);
     await page.locator('[data-dimension="' + key + '"]').click();
     await expect(root).toHaveAttribute("data-active-view", key);
+    await expect(page.locator("[data-map-search-clear]")).toBeHidden();
+    await expect(page.locator("[data-map-search-input]")).toHaveValue("");
     await expect(page.locator(".map-city-marker")).toHaveCount(data.cities.length);
     await expect(page.locator(".cm-summary-item strong")).toHaveText([
       data.stats.publicPeopleCount, data.cities.length, data.stats.provinceCount, data.stats.experienceCount

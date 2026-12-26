@@ -52,7 +52,7 @@ export function personJourney(data: MapDataset, slug: string) {
     const person = city.people.find(p => p.slug === slug);
     return person ? person.locations.map(item => ({ city, person, item })) : [];
   });
-  return steps.sort((a, b) => (a.item.startYear ?? Infinity) - (b.item.startYear ?? Infinity));
+  return steps.sort((a, b) => (a.item.startYear ?? 9999) - (b.item.startYear ?? 9999));
 }
 
 export type Journey = ReturnType<typeof personJourney>;
