@@ -9,6 +9,7 @@ const staticRoutes = [
   "/",
   "/timeline/",
   "/gallery/",
+  "/cards/",
   "/articles/",
   "/people/",
   "/map/",
