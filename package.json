@@ -9,11 +9,12 @@
     "pnpm": ">=10"
   },
   "scripts": {
-    "predev": "pnpm run articles:import && pnpm run speed:generate && pnpm run map:build",
+    "prepare:data": "pnpm run articles:import && pnpm run speed:generate && pnpm run map:build",
+    "predev": "pnpm run prepare:data",
     "dev": "astro dev",
-    "prebuild": "pnpm run articles:import && pnpm run speed:generate && pnpm run map:build",
+    "prebuild": "pnpm run prepare:data",
     "build": "astro build && node scripts/build-pwa.mjs",
-    "prebuild:protected": "pnpm run articles:import && pnpm run speed:generate && pnpm run map:build",
+    "prebuild:protected": "pnpm run prepare:data",
     "build:protected": "astro build && node scripts/encrypt-font.mjs && node scripts/build-pwa.mjs",
     "preview": "astro preview",
     "map:cities": "node scripts/generate-cities-from-atlas.mjs",
@@ -47,6 +48,7 @@
     "@types/topojson-client": "^3.1.5",
     "@types/topojson-specification": "^1.0.5",
     "parse5": "^8.1.1",
+    "sharp": "0.35.6",
     "subset-font": "^2.10.0",
     "tsx": "^4.23.16"
   }

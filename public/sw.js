@@ -47,9 +47,8 @@ const MAX_RUNTIME_ENTRIES = 80;
 
 // 运行时缓存按插入顺序淘汰最早条目，避免长期使用后无限增长。
 const putInCache = async (cacheName, request, response) => {
-  if (!response.ok || response.type !== "basic" || response.status === 206) return;
   const cache = await caches.open(cacheName);
-  await cache.put(request, response.clone());
+  await cache.put(request, response);
   if (cacheName !== RUNTIME_CACHE) return;
   const keys = await cache.keys();
   if (keys.length > MAX_RUNTIME_ENTRIES) {
@@ -66,19 +65,19 @@ const matchCached = async (request, options) => {
   }
 };
 
-const cacheSuccessfulResponse = async (request, response) => {
-  try {
-    await putInCache(RUNTIME_CACHE, request, response);
-  } catch {
-    // 缓存空间不足或存储不可用时，仍把网络响应交给页面。
-  }
+const cacheSuccessfulResponse = (request, response, event) => {
+  if (!response.ok || response.type !== "basic" || response.status === 206) return response;
+  // 在页面开始读取响应体前复制，写入和淘汰在后台完成。
+  event.waitUntil(putInCache(RUNTIME_CACHE, request, response.clone()).catch(() => {
+    // 存储不可用时仍然返回网络响应。
+  }));
   return response;
 };
 
-const networkFirstNavigation = async (request) => {
+const networkFirstNavigation = async (request, event) => {
   try {
     const response = await fetch(request);
-    return cacheSuccessfulResponse(request, response);
+    return cacheSuccessfulResponse(request, response, event);
   } catch {
     return (
       (await matchCached(request, { ignoreSearch: true })) ??
@@ -88,21 +87,28 @@ const networkFirstNavigation = async (request) => {
   }
 };
 
-const cacheFirst = async (request) => {
-  const cachedResponse = await matchCached(request, { ignoreSearch: true });
+const cacheFirst = async (request, event) => {
+  // 预缓存用 URL 写入，而模块请求可能带 Origin。服务器返回 Vary: Origin 时，
+  // 仅对清单内的同源构建资源按写入时的完整 URL 查找，保留查询参数。
+  const url = new URL(request.url);
+  if (url.pathname.startsWith("/_astro/") && PRECACHE_URLS.includes(url.pathname + url.search)) {
+    const precached = await matchCached(request.url, { cacheName: PRECACHE_CACHE });
+    if (precached) return precached;
+  }
+  const cachedResponse = await matchCached(request);
 
   if (cachedResponse) {
     return cachedResponse;
   }
 
   const response = await fetch(request);
-  return cacheSuccessfulResponse(request, response);
+  return cacheSuccessfulResponse(request, response, event);
 };
 
 const staleWhileRevalidate = async (request, event) => {
-  const cachedResponse = await matchCached(request, { ignoreSearch: true });
+  const cachedResponse = await matchCached(request);
   const networkPromise = fetch(request)
-    .then((response) => cacheSuccessfulResponse(request, response))
+    .then((response) => cacheSuccessfulResponse(request, response, event))
     .catch(() => cachedResponse ?? Response.error());
 
   if (cachedResponse) {
@@ -115,10 +121,10 @@ const staleWhileRevalidate = async (request, event) => {
 
 // 地图边界等 GeoJSON 使用带版本号的 URL：优先取网络最新版，失败时回退到已访问缓存。
 // 不预缓存任何地图数据；PMTiles 大文件不进入 SW 缓存（Range 请求直接绕过）。
-const networkFirstMap = async (request) => {
+const networkFirstMap = async (request, event) => {
   try {
     const response = await fetch(request);
-    return cacheSuccessfulResponse(request, response);
+    return cacheSuccessfulResponse(request, response, event);
   } catch (error) {
     const cachedResponse = await matchCached(request);
     if (cachedResponse) return cachedResponse;
@@ -141,13 +147,13 @@ self.addEventListener("fetch", (event) => {
 
   if (url.pathname.startsWith("/maps/")) {
     if (!url.pathname.endsWith(".pmtiles") && !url.pathname.endsWith(".pmtiles.json")) {
-      event.respondWith(networkFirstMap(request));
+      event.respondWith(networkFirstMap(request, event));
     }
     return;
   }
 
   if (request.mode === "navigate") {
-    event.respondWith(networkFirstNavigation(request));
+    event.respondWith(networkFirstNavigation(request, event));
     return;
   }
 
@@ -160,6 +166,6 @@ self.addEventListener("fetch", (event) => {
     ["style", "script", "font"].includes(request.destination) ||
     url.pathname === "/manifest.webmanifest"
   ) {
-    event.respondWith(cacheFirst(request));
+    event.respondWith(cacheFirst(request, event));
   }
 });

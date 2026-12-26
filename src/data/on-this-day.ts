@@ -101,3 +101,13 @@ const kindOrder: Record<MemoryKind, number> = {
 export const onThisDayMemories = [...eventMemories, ...photoMemories, ...articleMemories].sort(
   (left, right) => right.year - left.year || kindOrder[left.kind] - kindOrder[right.kind]
 );
+
+// 每天只展示前六张卡片，日历标记和摘要仍使用完整数量。
+type CalendarCard = Omit<OnThisDayMemory, "id" | "date" | "monthDay">;
+export type CalendarIndex = Record<string, { count: number; cards: CalendarCard[] }>;
+export const calendarIndex: CalendarIndex = {};
+for (const { id, date, monthDay, ...card } of onThisDayMemories) {
+  const entry = calendarIndex[monthDay] ??= { count: 0, cards: [] };
+  entry.count++;
+  if (entry.cards.length < 6) entry.cards.push(card);
+}

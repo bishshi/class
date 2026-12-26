@@ -65,9 +65,9 @@ import Icon from "./Icon.astro";
     if (button.disabled) return;
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
-    let availableGroups: MemoryGroup[];
     try {
-      availableGroups = await loadMemoryGroups();
+      const availableGroups = await loadMemoryGroups();
+      await showMemory(availableGroups, button);
     } catch {
       if (status) {
         status.classList.remove("sr-only");
@@ -78,7 +78,9 @@ import Icon from "./Icon.astro";
       button.disabled = false;
       button.removeAttribute("aria-busy");
     }
+  });
 
+  async function showMemory(availableGroups: MemoryGroup[], trigger: HTMLButtonElement) {
     const group = availableGroups[Math.floor(Math.random() * availableGroups.length)];
     const candidates = group.items.filter((item) => item.href !== previousHref);
     const pool = candidates.length > 0 ? candidates : group.items;
@@ -96,7 +98,7 @@ import Icon from "./Icon.astro";
         const { Fancybox } = await import("../lib/photo-viewer");
         if (Fancybox.getInstance()) return;
         Fancybox.show([{ src: item.href, caption }], {
-          triggerEl: button,
+          triggerEl: trigger,
           animated: true,
           dragToClose: true
         });
@@ -114,5 +116,5 @@ import Icon from "./Icon.astro";
     }
 
     window.location.assign(item.href);
-  });
+  }
 </script>
