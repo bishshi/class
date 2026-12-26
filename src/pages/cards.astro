@@ -9,7 +9,7 @@ const covers = photoTopics.flatMap(topic => topic.photos.filter(photo => photo.i
 <BaseLayout title={`制作纪念卡 · ${site.name}`} description="用班级照片、留言或试卷成绩制作一张可保存的 612 班纪念卡。">
   <main class="page-main">
     <section class="studio">
-      <div class="controls">
+      <div class="heading">
         <a class="home-link" href="/">← 返回首页</a>
         <h1>制作纪念卡</h1>
         <div class="choices" role="group" aria-label="卡片类型">
@@ -17,6 +17,11 @@ const covers = photoTopics.flatMap(topic => topic.photos.filter(photo => photo.i
           <button data-mode="message" aria-pressed="false">留言</button>
           <button data-mode="score" aria-pressed="false">试卷成绩</button>
         </div>
+      </div>
+      <div class="proof">
+        <canvas width="1080" height="1350" id="card" aria-label="纪念卡预览" data-class={site.className} data-year={site.cohort}></canvas>
+      </div>
+      <div class="controls">
         <div id="photo-options">
           <label>班级相册
             <select id="album">
@@ -44,9 +49,6 @@ const covers = photoTopics.flatMap(topic => topic.photos.filter(photo => photo.i
         <button class="button primary" id="save-card" disabled>下载纪念卡 · PNG</button>
         <p role="status" id="card-status"></p>
       </div>
-      <div class="proof">
-        <canvas width="1080" height="1350" id="card" aria-label="纪念卡预览" data-class={site.className} data-year={site.cohort}></canvas>
-      </div>
     </section>
   </main>
   <script>
@@ -58,11 +60,12 @@ const covers = photoTopics.flatMap(topic => topic.photos.filter(photo => photo.i
   .studio {
     display: grid;
     grid-template-columns: minmax(0, 420px) minmax(0, 500px);
-    gap: clamp(36px, 8vw, 116px);
+    column-gap: clamp(36px, 8vw, 116px);
     justify-content: center;
-    align-items: center;
     padding-block: clamp(36px, 5vw, 78px);
   }
+  .heading { align-self: end; }
+  .controls { align-self: start; }
   .home-link { color: var(--ink); font-weight: bold; }
   h1 { font: 900 clamp(36px, 4vw, 52px)/1.2 var(--display-font); margin: 18px 0 28px; }
   .choices { display: flex; border-bottom: 1px solid var(--line); }
@@ -88,13 +91,17 @@ const covers = photoTopics.flatMap(topic => topic.photos.filter(photo => photo.i
   #save-card:disabled { opacity: .55; cursor: default; }
   #no-score a, #card-status { color: var(--green-deep); font-weight: bold; }
   .proof {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
     background: radial-gradient(var(--line) 1px, transparent 1px) 0 0/14px 14px, var(--soft);
     padding: 9%; border-radius: var(--radius-large);
   }
   canvas { display: block; width: 100%; height: auto; background: white; box-shadow: var(--shadow); }
   @media (max-width: 740px) {
-    .studio { grid-template-columns: minmax(0, 460px); gap: 22px; }
-    .proof { padding: 20px; }
-    canvas { max-width: 290px; margin: auto; }
+    .studio { grid-template-columns: minmax(0, 460px); padding-block: 18px 36px; }
+    h1 { margin: 10px 0; font-size: 30px; }
+    .proof { grid-area: auto; padding: 14px; margin-top: 14px; }
+    canvas { max-width: clamp(190px, 30svh, 290px); margin: auto; }
   }
 </style>

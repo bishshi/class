@@ -58,40 +58,52 @@ const putInCache = async (cacheName, request, response) => {
   }
 };
 
-const cacheSuccessfulResponse = async (cacheName, request, response) => {
-  await putInCache(cacheName, request, response);
+const matchCached = async (request, options) => {
+  try {
+    return await caches.match(request, options);
+  } catch {
+    return undefined;
+  }
+};
+
+const cacheSuccessfulResponse = async (request, response) => {
+  try {
+    await putInCache(RUNTIME_CACHE, request, response);
+  } catch {
+    // 缓存空间不足或存储不可用时，仍把网络响应交给页面。
+  }
   return response;
 };
 
 const networkFirstNavigation = async (request) => {
   try {
     const response = await fetch(request);
-    return cacheSuccessfulResponse(RUNTIME_CACHE, request, response);
+    return cacheSuccessfulResponse(request, response);
   } catch {
     return (
-      (await caches.match(request, { ignoreSearch: true })) ??
-      (await caches.match("/offline/")) ??
-      (await caches.match("/"))
+      (await matchCached(request, { ignoreSearch: true })) ??
+      (await matchCached("/offline/")) ??
+      (await matchCached("/")) ?? Response.error()
     );
   }
 };
 
 const cacheFirst = async (request) => {
-  const cachedResponse = await caches.match(request, { ignoreSearch: true });
+  const cachedResponse = await matchCached(request, { ignoreSearch: true });
 
   if (cachedResponse) {
     return cachedResponse;
   }
 
   const response = await fetch(request);
-  return cacheSuccessfulResponse(RUNTIME_CACHE, request, response);
+  return cacheSuccessfulResponse(request, response);
 };
 
 const staleWhileRevalidate = async (request, event) => {
-  const cachedResponse = await caches.match(request, { ignoreSearch: true });
+  const cachedResponse = await matchCached(request, { ignoreSearch: true });
   const networkPromise = fetch(request)
-    .then((response) => cacheSuccessfulResponse(RUNTIME_CACHE, request, response))
-    .catch(() => cachedResponse);
+    .then((response) => cacheSuccessfulResponse(request, response))
+    .catch(() => cachedResponse ?? Response.error());
 
   if (cachedResponse) {
     event.waitUntil(networkPromise);
@@ -106,10 +118,9 @@ const staleWhileRevalidate = async (request, event) => {
 const networkFirstMap = async (request) => {
   try {
     const response = await fetch(request);
-    await putInCache(RUNTIME_CACHE, request, response);
-    return response;
+    return cacheSuccessfulResponse(request, response);
   } catch (error) {
-    const cachedResponse = await caches.match(request);
+    const cachedResponse = await matchCached(request);
     if (cachedResponse) return cachedResponse;
     throw error;
   }

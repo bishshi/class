@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { site } from "../src/data/site.ts";
 
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 const distRoot = path.join(projectRoot, "dist");
@@ -11,7 +12,7 @@ const precachePages = new Set(["index.html", "offline/index.html"]);
 // Astro 的 ClassMap 入口包含公开名单，和地图引擎一样只在访问地图时加载。
 const lazyMapChunkPattern = /(?:^|\/)(?:maplibre|pmtiles|class-?map)[^/]*$/i;
 const precacheAssets = new Set([
-  "assets/campus-hero.png",
+  site.heroImage.replace(/^\//, ""),
   "icons/apple-touch-icon.png",
   "icons/pwa-192.png",
   "icons/pwa-512.png"

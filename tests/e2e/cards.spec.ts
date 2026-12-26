@@ -37,13 +37,13 @@ test("首页纪念卡入口、相册、本机照片和留言下载", async ({ pa
 });
 
 test("成绩页保留原分享图，纪念卡只使用分数", async ({ page }) => {
-  await page.addInitScript(() => {
-    sessionStorage.setItem("examResult", JSON.stringify({
-      candidate: { name: "测试同学", admissionNumber: "ID-PRIVATE", seatNumber: "SEAT-PRIVATE" },
-      score: { total: 0, totalMax: 100 }, breakdown: {}
-    }));
-  });
-  await page.goto("/exam/result/");
+  await page.goto("/exam/");
+  await page.locator("#candidate-name").fill("测试同学");
+  await page.locator("#admission-number").fill("123456789012");
+  const toggle = page.locator("[data-score-toggle]");
+  if (await toggle.isVisible()) await toggle.click();
+  await page.locator(".score-submit").click();
+  await expect(page.locator("#result-title")).toContainText("测试同学");
   const original = page.waitForEvent("download");
   await page.locator("#download-share").click();
   expect((await original).suggestedFilename()).toContain("612-score-");
@@ -51,11 +51,44 @@ test("成绩页保留原分享图，纪念卡只使用分数", async ({ page }) 
   await expect(page.locator('[data-mode="score"]')).toHaveAttribute("aria-pressed", "true");
   const first = await download(page, "score");
   await page.evaluate(() => {
-    sessionStorage.setItem("examResult", JSON.stringify({ score: { total: 0, totalMax: 100 } }));
+    const { total, totalMax } = JSON.parse(sessionStorage.examResult).score;
+    sessionStorage.setItem("examResult", JSON.stringify({ score: { total, totalMax } }));
   });
   await page.locator("#caption").dispatchEvent("input");
   expect((await download(page, "score")).equals(first)).toBe(true);
   await page.evaluate(() => sessionStorage.setItem("examResult", "{"));
   await page.locator('[data-mode="score"]').click();
   await expect(page.locator("#save-card")).toBeDisabled();
+});
+
+test("更换照片保留手写寄语，手机首屏显示完整预览", async ({ page, isMobile }) => {
+  await page.goto("/cards/");
+  await expect(page.locator("#save-card")).toBeEnabled();
+  if (isMobile) await expect(page.locator("#card")).toBeInViewport({ ratio: 1 });
+  const caption = page.locator("#caption");
+  const album = page.locator("#album");
+  const original = await album.inputValue();
+  await caption.fill("那年夏天");
+  await album.selectOption("");
+  await expect(caption).toHaveValue("那年夏天");
+  await page.locator("#file").setInputFiles("public/assets/wechat-archive/wechat-145.webp");
+  await expect(page.locator("#save-card")).toBeEnabled();
+  await expect(caption).toHaveValue("那年夏天");
+  await page.locator('[data-mode="message"]').click();
+  await page.locator('[data-mode="photo"]').click();
+  await album.selectOption(original);
+  await expect(caption).toHaveValue("那年夏天");
+});
+
+test("无效成绩回到空状态且不允许下载", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/exam/result/");
+  for (const value of ["{", "{}", '{"candidate":{},"score":{"total":0,"totalMax":100}}']) {
+    await page.evaluate(raw => sessionStorage.setItem("examResult", raw), value);
+    await page.reload();
+    await expect(page.locator("#result-empty")).toBeVisible();
+    await expect(page.locator("#download-share")).toBeHidden();
+  }
+  expect(errors).toEqual([]);
 });

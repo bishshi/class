@@ -98,7 +98,29 @@ import { site } from "../../data/site";
 
   <script>
     import { downloadPng } from "../../lib/download-png";
-    const result = JSON.parse(sessionStorage.getItem("examResult") || "null");
+    function readResult() {
+      try {
+        const value = JSON.parse(sessionStorage.getItem("examResult") ?? "null");
+        if (!value) return null;
+        const { candidate, score, breakdown } = value;
+        if (!candidate || !score || !breakdown ||
+            ![candidate.name, candidate.admissionNumber, candidate.seatNumber]
+              .every(field => typeof field === "string" && field.trim()) ||
+            ![score.total, score.totalMax, score.objective, score.objectiveMax,
+              score.manual, score.manualMax, score.name ?? 0, score.nameQuestionMax ?? 0,
+              breakdown.namePenalty ?? 0].every(Number.isFinite) ||
+            score.total < 0 || score.totalMax <= 0 ||
+            ![breakdown.choiceAnswered, breakdown.choiceTotal, breakdown.fillAnswered,
+              breakdown.fillTotal, breakdown.manualAnswered, breakdown.manualTotal]
+              .every(count => Number.isSafeInteger(count) && count >= 0) ||
+            typeof breakdown.bonusApplied !== "boolean" ||
+            typeof (breakdown.totalFloored ?? false) !== "boolean") return null;
+        return { candidate, score, breakdown };
+      } catch {
+        return null;
+      }
+    }
+    const result = readResult();
     const empty = document.querySelector<HTMLElement>("#result-empty")!;
     const content = document.querySelector<HTMLElement>("#result-content")!;
 
@@ -119,7 +141,7 @@ import { site } from "../../data/site";
       return "这张卷子本来就带点纪念性质，答完就已经很有参与感。";
     };
 
-    const drawShareImage = (data: typeof result) => {
+    const drawShareImage = (data: NonNullable<typeof result>) => {
       const canvas = document.createElement("canvas");
       const scale = window.devicePixelRatio || 1;
       const width = 960;

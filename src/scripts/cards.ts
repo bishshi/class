@@ -14,6 +14,7 @@ let mode = "";
 let photo: HTMLImageElement | undefined;
 let photoStatus = "";
 let revision = 0;
+let photoCaptionEdited = false;
 
 function currentScore() {
   try {
@@ -148,22 +149,25 @@ function selectMode(next: string) {
 }
 
 modes.forEach(button => button.addEventListener("click", () => selectMode(button.dataset.mode!)));
-album.addEventListener("change", () => {
-  caption.value = album.selectedOptions[0].dataset.caption ?? "";
+function changePhoto() {
+  if (!photoCaptionEdited) caption.value = album.selectedOptions[0].dataset.caption ?? "";
   void loadPhoto();
-});
+}
+album.addEventListener("change", changePhoto);
 file.addEventListener("change", () => {
   if (!file.files?.length) return;
   album.value = "";
-  caption.value = "";
-  void loadPhoto();
+  changePhoto();
 });
 notes.addEventListener("change", () => {
   caption.value = notes.value;
   caption.focus();
   draw();
 });
-caption.addEventListener("input", draw);
+caption.addEventListener("input", () => {
+  if (mode === "photo") photoCaptionEdited = true;
+  draw();
+});
 save.addEventListener("click", async () => {
   try {
     await downloadPng(canvas, `612-${mode}`);
