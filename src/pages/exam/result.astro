@@ -33,6 +33,7 @@ import { site } from "../../data/site";
                 <p class="eyebrow">普通高中毕业班综合测试~综合素质检测</p>
                 <h2 id="result-title">成绩单</h2>
               </div>
+              <a class="section-link" href="/cards/?type=score">制作成绩纪念卡</a>
               <button class="score-submit" type="button" id="download-share">下载分享图</button>
             </div>
 
@@ -95,12 +96,13 @@ import { site } from "../../data/site";
     </section>
   </main>
 
-  <script is:inline>
+  <script>
+    import { downloadPng } from "../../lib/download-png";
     const result = JSON.parse(sessionStorage.getItem("examResult") || "null");
-    const empty = document.querySelector("#result-empty");
-    const content = document.querySelector("#result-content");
+    const empty = document.querySelector<HTMLElement>("#result-empty")!;
+    const content = document.querySelector<HTMLElement>("#result-content")!;
 
-    const setText = (selector, value) => {
+    const setText = (selector: string, value: unknown) => {
       const element = document.querySelector(selector);
 
       if (element) {
@@ -108,7 +110,7 @@ import { site } from "../../data/site";
       }
     };
 
-    const getComment = (score, max) => {
+    const getComment = (score: number, max: number) => {
       const ratio = max > 0 ? score / max : 0;
 
       if (ratio >= 0.9) return "状态拉满，很有当年考场上那股稳劲。";
@@ -117,7 +119,7 @@ import { site } from "../../data/site";
       return "这张卷子本来就带点纪念性质，答完就已经很有参与感。";
     };
 
-    const drawShareImage = (data) => {
+    const drawShareImage = (data: typeof result) => {
       const canvas = document.createElement("canvas");
       const scale = window.devicePixelRatio || 1;
       const width = 960;
@@ -127,7 +129,7 @@ import { site } from "../../data/site";
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
 
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d")!;
       ctx.scale(scale, scale);
       ctx.fillStyle = "#fffdf7";
       ctx.fillRect(0, 0, width, height);
@@ -184,10 +186,7 @@ import { site } from "../../data/site";
       ctx.font = "700 24px Microsoft YaHei, sans-serif";
       ctx.fillText("青春是一本太仓促的书，但这张成绩单刚刚好。", 72, 1140);
 
-      const link = document.createElement("a");
-      link.download = `612-score-${Date.now()}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+      downloadPng(canvas, "612-score").catch(() => alert("分享图生成失败，请重试。"));
     };
 
     if (result) {
@@ -212,11 +211,11 @@ import { site } from "../../data/site";
       setText("#result-comment", getComment(result.score.total, result.score.totalMax));
 
       if (result.breakdown.namePenalty > 0 || result.breakdown.totalFloored) {
-        document.querySelector("#penalty-note").hidden = false;
+        document.querySelector<HTMLElement>("#penalty-note")!.hidden = false;
         setText("#name-penalty", result.breakdown.namePenalty || 0);
 
         if (result.breakdown.totalFloored) {
-          document.querySelector("#floor-note").hidden = false;
+          document.querySelector<HTMLElement>("#floor-note")!.hidden = false;
         }
       }
     }

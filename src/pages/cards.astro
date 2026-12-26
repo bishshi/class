@@ -1,0 +1,100 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../data/site";
+import { photoTopics } from "../data/photos";
+import { featuredMessage, messages } from "../data/messages";
+
+const covers = photoTopics.flatMap(topic => topic.photos.filter(photo => photo.image === topic.cover && photo.image.startsWith("/assets/")));
+---
+<BaseLayout title={`制作纪念卡 · ${site.name}`} description="用班级照片、留言或试卷成绩制作一张可保存的 612 班纪念卡。">
+  <main class="page-main">
+    <section class="studio">
+      <div class="controls">
+        <a class="home-link" href="/">← 返回首页</a>
+        <h1>制作纪念卡</h1>
+        <div class="choices" role="group" aria-label="卡片类型">
+          <button data-mode="photo" aria-pressed="true">照片</button>
+          <button data-mode="message" aria-pressed="false">留言</button>
+          <button data-mode="score" aria-pressed="false">试卷成绩</button>
+        </div>
+        <div id="photo-options">
+          <label>班级相册
+            <select id="album">
+              {covers.map(photo => <option selected={photo.image === site.heroImage} value={photo.image} data-caption={photo.caption}>{photo.title}</option>)}
+              <option value="">本机照片</option>
+            </select>
+          </label>
+          <label class="file">或选取本机照片
+            <input type="file" accept="image/jpeg,image/png,image/webp" id="file" />
+          </label>
+        </div>
+        <label id="message-options" hidden>留言墙
+          <select id="notes">
+            <option value={featuredMessage.text}>{featuredMessage.author}</option>
+            {messages.map(note => <option value={note.text}>{note.title}</option>)}
+            <option value="">自己写一句</option>
+          </select>
+        </label>
+        <p id="score-info" hidden>只展示总分和满分，姓名、准考证号和座位号不会出现在卡片上。</p>
+        <p id="no-score" hidden>当前标签页还没有可用成绩。<a href="/exam/">去答题 →</a></p>
+        <label>卡片寄语
+          <textarea id="caption" rows="3" maxlength="60" placeholder="写给那年的我们，最多 60 字"></textarea>
+        </label>
+        <p class="hint">照片和文字仅在本机处理，不会发布到留言墙。</p>
+        <button class="button primary" id="save-card" disabled>下载纪念卡 · PNG</button>
+        <p role="status" id="card-status"></p>
+      </div>
+      <div class="proof">
+        <canvas width="1080" height="1350" id="card" aria-label="纪念卡预览" data-class={site.className} data-year={site.cohort}></canvas>
+      </div>
+    </section>
+  </main>
+  <script>
+    import "../scripts/cards";
+  </script>
+</BaseLayout>
+
+<style>
+  .studio {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 500px);
+    gap: clamp(36px, 8vw, 116px);
+    justify-content: center;
+    align-items: center;
+    padding-block: clamp(36px, 5vw, 78px);
+  }
+  .home-link { color: var(--ink); font-weight: bold; }
+  h1 { font: 900 clamp(36px, 4vw, 52px)/1.2 var(--display-font); margin: 18px 0 28px; }
+  .choices { display: flex; border-bottom: 1px solid var(--line); }
+  .choices button {
+    flex: 1; font: inherit; font-weight: 700; cursor: pointer;
+    color: var(--muted); background: none; border: none; padding: 12px 0;
+    border-bottom: 3px solid transparent;
+  }
+  .choices [aria-pressed=true] { color: var(--green-deep); border-color: currentColor; }
+  label { display: block; margin-top: 20px; font-weight: 700; }
+  [hidden] { display: none; }
+  select, textarea, input {
+    display: block; width: 100%; margin-top: 6px;
+    font-family: inherit; font-weight: 400; font-size: 16px; line-height: 1.6;
+    color: var(--ink); background: white; padding: 10px;
+    border: 1px solid var(--line); border-radius: 8px;
+  }
+  textarea { resize: vertical; }
+  .file, .hint { font-size: 14px; color: var(--muted); }
+  input { padding: 0; border: 0; background: none; font-size: 14px; }
+  input::file-selector-button { padding: 8px 14px; background: var(--soft); color: var(--green-deep); border: 0; cursor: pointer; }
+  #save-card { width: 100%; cursor: pointer; }
+  #save-card:disabled { opacity: .55; cursor: default; }
+  #no-score a, #card-status { color: var(--green-deep); font-weight: bold; }
+  .proof {
+    background: radial-gradient(var(--line) 1px, transparent 1px) 0 0/14px 14px, var(--soft);
+    padding: 9%; border-radius: var(--radius-large);
+  }
+  canvas { display: block; width: 100%; height: auto; background: white; box-shadow: var(--shadow); }
+  @media (max-width: 740px) {
+    .studio { grid-template-columns: minmax(0, 460px); gap: 22px; }
+    .proof { padding: 20px; }
+    canvas { max-width: 290px; margin: auto; }
+  }
+</style>

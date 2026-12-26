@@ -42,6 +42,7 @@ const heroRestTail = heroRest.slice(4);
         <a class="button primary" href="/timeline/">翻开回忆</a>
         <RandomMemory />
         <a class="button" href="/messages/">写一句话</a>
+        <a class="button" href="/cards/">制作纪念卡</a>
       </div>
     </div>
 
@@ -295,3 +296,12 @@ const heroRestTail = heroRest.slice(4);
   </script>
   <NewYear2027Dialog />
 </BaseLayout>
+
+<style>
+  @media (max-width: 560px) {
+    .hero-actions :global(.random-memory-button) {
+      grid-column: auto;
+      grid-row: auto;
+    }
+  }
+</style>
