@@ -295,3 +295,21 @@ test("切换经历同步统计、标记和分享地址，刷新后保留", async
   }
   expect(pageErrors).toEqual([]);
 });
+
+test("个人成长足迹可分享、定位和返回班级地图", async ({ page }) => {
+  test.skip(!dataset.cities.length, "暂无公开同学");
+  const { root, pageErrors } = await openMap(page);
+  await page.locator('[data-dimension="all"]').click();
+  const button = page.locator("[data-journey]").first();
+  const slug = await button.getAttribute("data-journey");
+  await button.click();
+  await expect(page.locator(".cm-timeline")).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("person")).toBe(slug);
+  await page.reload();
+  await expect(root).toHaveAttribute("data-map-state", "ready");
+  await page.locator("[data-step-city]").first().click();
+  await page.locator('[data-map-action="clear-selection"]').click();
+  await expect(page.locator(".cm-timeline")).toHaveCount(0);
+  expect(new URL(page.url()).searchParams.has("person")).toBe(false);
+  expect(pageErrors).toEqual([]);
+});

@@ -46,3 +46,21 @@ export function filterDataset(data: MapDataset, dimension: Dimension): MapDatase
   }).filter(city => city.peopleCount).sort(compareRank);
   return { cities, stats: rankCities(cities), origin: data.origin };
 }
+
+export function personJourney(data: MapDataset, slug: string) {
+  const steps = data.cities.flatMap(city => {
+    const person = city.people.find(p => p.slug === slug);
+    return person ? person.locations.map(item => ({ city, person, item })) : [];
+  });
+  return steps.sort((a, b) => (a.item.startYear ?? Infinity) - (b.item.startYear ?? Infinity));
+}
+
+export type Journey = ReturnType<typeof personJourney>;
+
+export function period(item: PublicLocation): string {
+  if (item.startYear) {
+    if (item.current) return item.startYear + " 至今";
+    return item.endYear ? item.startYear + " — " + item.endYear : item.startYear + " 年起";
+  }
+  return item.current ? "现在" : item.endYear ? "截至 " + item.endYear + " 年" : "年份未填";
+}

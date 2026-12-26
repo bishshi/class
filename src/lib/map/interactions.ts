@@ -98,6 +98,7 @@ export function parseMapUrl(
 
 export interface MapShareState {
   view?: string;
+  person?: string;
   city?: string;
   province?: string;
   longitude?: number;
@@ -114,6 +115,7 @@ function round(value: number, digits: number): number {
 
 export function buildMapQuery(state: MapShareState): string {
   const params = new URLSearchParams();
+  if (state.person) params.set("person", state.person);
   if (state.view && state.view !== "current") params.set("view", state.view);
   if (state.city) params.set("city", state.city);
   if (state.province) params.set("province", state.province);

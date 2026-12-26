@@ -1,3 +1,4 @@
+import type { Journey } from "./journeys";
 import type { Feature, FeatureCollection, LineString } from "geojson";
 import type { LngLatTuple, MapCity, SchoolOrigin } from "./types";
 
@@ -104,4 +105,30 @@ export function buildHighlightTrail(origin: SchoolOrigin, city: MapCity | null):
     type: "FeatureCollection",
     features: feature ? [feature] : []
   };
+}
+
+// 只连起始年份明确且不重叠的相邻公开经历，跳过同年、同城和无日期记录。
+export function journeyLines(steps: Journey): FeatureCollection<LineString> {
+  const features: Feature<LineString>[] = [];
+  const years = new Set<number>();
+  const repeated = new Set<number>();
+  for (const { item } of steps) {
+    if (!item.startYear) continue;
+    if (years.has(item.startYear)) repeated.add(item.startYear);
+    years.add(item.startYear);
+  }
+  let latestEnd = 0;
+  for (let i = 1; i < steps.length; i++) {
+    const from = steps[i - 1];
+    const to = steps[i];
+    latestEnd = Math.max(latestEnd, from.item.current ? Infinity : from.item.endYear ?? 0);
+    const a = from.item.startYear;
+    const b = to.item.startYear;
+    if (!a || !b || latestEnd > b || repeated.has(a) || repeated.has(b) || from.city.code === to.city.code) continue;
+    features.push({
+      type: "Feature", id: i, properties: { peopleCount: 1 },
+      geometry: { type: "LineString", coordinates: greatCircleLine(from.city.coordinates, to.city.coordinates) }
+    });
+  }
+  return { type: "FeatureCollection", features };
 }

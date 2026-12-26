@@ -1,4 +1,4 @@
-import { countPeople, dimensions } from "./journeys";
+import { countPeople, dimensions, period, type Journey } from "./journeys";
 import type { MapCity } from "./types";
 
 export interface PanelElements {
@@ -67,7 +67,13 @@ function renderPersonList(city: MapCity, highlightSlug?: string | null): Documen
     text.append(name, stages, direction);
 
     link.append(avatar, text, createArrow());
-    fragment.append(link);
+    const journey = document.createElement("button");
+    journey.type = "button";
+    journey.className = "cm-journey-open";
+    journey.dataset.journey = person.slug;
+    journey.textContent = "查看成长足迹 →";
+    journey.setAttribute("aria-label", "查看" + person.name + "的成长足迹");
+    fragment.append(link, journey);
   }
   return fragment;
 }
@@ -187,4 +193,33 @@ export function renderEmptyPanel(elements: PanelElements): void {
     empty.textContent = "当有同学在资料中明确授权公开城市后，这里会出现城市与同学名单。";
     elements.content.replaceChildren(empty);
   });
+}
+
+export function renderJourney(elements: PanelElements, steps: Journey) {
+  const { person } = steps[0];
+  setPanelContent(elements, {
+    eyebrow: "成长足迹", title: person.name, showClear: true,
+    subtitle: new Set(steps.map(step => step.city.code)).size + " 座城市 · " + steps.length + " 段公开经历"
+  });
+  const list = document.createElement("ol");
+  list.className = "cm-timeline";
+  for (const { city, item } of steps) {
+    const row = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.stepCity = city.code;
+    button.textContent = dimensions[item.type] + " · " + city.name;
+    const detail = document.createElement("small");
+    detail.textContent = [period(item), item.organization].filter(Boolean).join(" · ");
+    row.append(button, detail);
+    list.append(row);
+  }
+  const note = document.createElement("p");
+  note.className = "cm-panel-subtitle";
+  note.textContent = "仅连接时间顺序明确的公开城市，连线不代表实际行程。";
+  const link = document.createElement("a");
+  link.href = "/people/" + encodeURIComponent(person.slug) + "/";
+  link.textContent = "查看个人主页 →";
+  animateContentSwap(elements, () => elements.content.replaceChildren(list, note, link));
+  elements.content.scrollTop = 0;
 }

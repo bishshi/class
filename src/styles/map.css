@@ -1444,3 +1444,19 @@
 @media (max-width: 600px) {
   .cm-dimensions button { padding: 9px; font-size: 13px; flex: 1 0 auto; }
 }
+
+.cm-journey-open, .cm-timeline button {
+  background: none;
+  border: none;
+  color: var(--cm-green-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  padding: 8px 0;
+}
+.cm-journey-open { font-size: 13px; justify-self: start; margin-left: 12px; }
+.cm-timeline { margin: 8px 0 20px 8px; padding-left: 20px; border-left: 2px solid var(--cm-border); }
+.cm-timeline li { color: var(--cm-accent-text); padding-bottom: 12px; list-style: disc; }
+.cm-timeline small { display: block; color: var(--cm-muted); overflow-wrap: anywhere; }
+.cm-journey-open:hover, .cm-timeline button:hover { text-decoration: underline; }

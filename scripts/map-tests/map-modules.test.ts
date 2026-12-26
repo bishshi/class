@@ -1,3 +1,4 @@
+import { journeyLines } from "../../src/lib/map/trails";
 import { filterDataset, rankCities } from "../../src/lib/map/journeys";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -487,4 +488,15 @@ test("跨城经历按人聚合，单位搜索与维度一致", () => {
   assert.equal(searchMap(buildSearchIndex(all), "测试学院")[0].cityCode, beijing.code);
   assert.equal(filterDataset(all, "work").stats.experienceCount, 1);
   assert.equal(filterDataset(all, "doctorate").cities.length, 0);
+});
+
+test("成长连线跳过年份未知、同年、重叠及同城经历", () => {
+  const step = (city: MapCity, startYear?: number, endYear?: number) => ({
+    city, person: city.people[0], item: { type: "work" as const, cityCode: city.code, current: false, startYear, endYear }
+  });
+  const first = step(beijing, 2020, 2024);
+  assert.equal(journeyLines([first, step(gaoping, 2024)]).features.length, 1);
+  for (const next of [step(gaoping), step(gaoping, 2020), step(gaoping, 2023), step(beijing, 2025)]) {
+    assert.equal(journeyLines([first, next]).features.length, 0);
+  }
 });

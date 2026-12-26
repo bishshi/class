@@ -1,4 +1,4 @@
-import { dimensions, filterDataset, countPeople, type Dimension } from "./journeys";
+import { dimensions, filterDataset, countPeople, personJourney, type Dimension, type Journey } from "./journeys";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import type {
@@ -20,6 +20,7 @@ import { CityMarkerLayer } from "./markers";
 import {
   getPanelElements,
   renderCityPanel,
+  renderJourney,
   renderEmptyPanel,
   renderProvincePanel,
   type PanelElements
@@ -31,7 +32,7 @@ import {
   getAvailableThemes,
   paletteToCssVariables
 } from "./themes";
-import { buildHighlightTrail, buildTrailsGeoJson } from "./trails";
+import { journeyLines, buildHighlightTrail, buildTrailsGeoJson } from "./trails";
 import type {
   MapCity,
   MapDataset,
@@ -94,6 +95,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   const { root, dataset: allData, manifest, provinceIndex, externalConfig } = options;
   const requested = new URLSearchParams(window.location.search).get("view") ?? "";
   let view: Dimension = Object.hasOwn(dimensions, requested) ? requested as Dimension : "current";
+  let journey: Journey = [];
   let dataset = filterDataset(allData, view);
   const mapCanvas = root.querySelector<HTMLElement>("[data-map-canvas]");
   const loadingElement = root.querySelector<HTMLElement>("[data-map-loading]");
@@ -284,7 +286,13 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
 
   function updateTrailData(): void {
     if (!map) return;
-    setSourceData("trails", buildTrailsGeoJson(dataset.origin, dataset.cities));
+    const button = root.querySelector<HTMLButtonElement>("[data-map-action='toggle-trails']");
+    const label = button?.querySelector("span");
+    if (label && button) {
+      label.textContent = journey.length ? "成长连线" : "纪念连线";
+      button.title = journey.length ? "显示或隐藏个人成长连线" : "显示或隐藏母校纪念连线";
+    }
+    setSourceData("trails", journey.length ? journeyLines(journey) : buildTrailsGeoJson(dataset.origin, dataset.cities));
     updateHighlightedTrail();
   }
 
@@ -420,6 +428,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     const center = map.getCenter();
     replaceMapUrl({
       view,
+      person: journey[0]?.person.slug,
       city: explicitSelection && selection?.type === "city" ? selection.code : undefined,
       province: explicitSelection && selection?.type === "province" ? selection.code : undefined,
       longitude: center.lng,
@@ -459,8 +468,39 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     );
   }
 
+  function closeJourney() {
+    if (!journey.length) return;
+    journey = [];
+    setupMarkers();
+    updateTrailData();
+  }
+
+  function showJourney(slug: string, preserveView = false) {
+    if (!panel || !map || !mapReady) return;
+    const steps = personJourney(allData, slug);
+    if (!steps.length) return;
+    if (view !== "all") changeView("all");
+    selection = null;
+    explicitSelection = false;
+    applySelectedProvinceState();
+    applyPrefectureSelectionStates();
+    journey = steps;
+    const cities = [...new Set(steps.map(step => step.city))];
+    setupMarkers(cities);
+    renderJourney(panel, steps);
+    updateTrailData();
+    if (!preserveView) {
+      if (cities.length === 1) flyToCity(cities[0]);
+      else map.fitBounds(getCityBounds(cities), { padding: 52, duration: prefersReducedMotion() ? 0 : 800, maxZoom: 7.5 });
+    }
+    urlTrackingEnabled = true;
+    updateUrlFromState();
+    announce(steps[0].person.name + "的成长足迹，" + steps.length + " 段公开经历");
+  }
+
   function resetToNational(options: { updateUrl?: boolean; animate?: boolean } = {}): void {
     if (!map) return;
+    closeJourney();
     const reduceMotion = prefersReducedMotion();
     selection = null;
     explicitSelection = false;
@@ -502,6 +542,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   ): void {
     const city = citiesByCode.get(code);
     if (!city || !map) return;
+    closeJourney();
     selection = { type: "city", code };
     explicitSelection = true;
     markers?.setSelectedCity(code);
@@ -540,6 +581,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   ): void {
     const province = provincesByCode.get(code);
     if (!province || !map) return;
+    closeJourney();
     selection = { type: "province", code };
     explicitSelection = true;
     markers?.setSelectedCity(null);
@@ -685,18 +727,19 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     }
   }
 
-  function setupMarkers() {
+  function setupMarkers(cities = dataset.cities) {
     if (!map || !maplibre) return;
     markers?.destroy();
     markers = new CityMarkerLayer({
       maplibre,
       map,
-      cities: dataset.cities,
+      cities,
       originCode: dataset.origin.code,
       onSelectCity: (code) => {
         urlTrackingEnabled = true;
         hideTooltip();
-        selectCity(code, { fly: true, source: "user" });
+        if (journey.length) flyToCity(citiesByCode.get(code)!);
+        else selectCity(code, { fly: true, source: "user" });
       }
     });
 
@@ -715,7 +758,8 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   }
 
   function changeView(next: Dimension) {
-    if (next === view || !mapReady || !map) return;
+    if (!mapReady || !map || (next === view && !journey.length)) return;
+    journey = [];
     view = next;
     dataset = filterDataset(allData, view);
     citiesByCode = new Map(dataset.cities.map(city => [city.code, city]));
@@ -738,6 +782,13 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   function handleRootClick(event: MouseEvent): void {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
+    const slug = target.closest<HTMLElement>("[data-journey]")?.dataset.journey;
+    if (slug) return showJourney(slug);
+    const stepCode = target.closest<HTMLElement>("[data-step-city]")?.dataset.stepCity;
+    if (stepCode && citiesByCode.has(stepCode)) {
+      markers?.setSelectedCity(stepCode);
+      return flyToCity(citiesByCode.get(stepCode)!);
+    }
     const nextView = target.closest<HTMLElement>("[data-dimension]")?.dataset.dimension;
     if (nextView && Object.hasOwn(dimensions, nextView)) {
       changeView(nextView as Dimension);
@@ -1168,6 +1219,8 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     setupSearch();
     setupInitialState();
     bindMapInteractions();
+    const slug = new URLSearchParams(window.location.search).get("person");
+    if (slug) showJourney(slug, hasExplicitView);
     map.resize();
 
     window.setTimeout(() => {
