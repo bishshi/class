@@ -36,7 +36,7 @@ const olderArticle = articleIndex >= 0 && articleIndex < articles.length - 1 ? a
 const folioNumber = String(Math.max(1, articles.length - articleIndex)).padStart(3, "0");
 ---
 
-<BaseLayout title={`${article.title} · 青春刊物`} description={article.excerpt} image={article.cover || undefined}>
+<BaseLayout {article} title={`${article.title} · 青春刊物`} description={article.excerpt} image={article.cover || undefined}>
   <Fancybox slot="head" />
   <div class="reading-progress" aria-hidden="true"><span></span></div>
 

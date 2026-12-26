@@ -1,7 +1,10 @@
 ---
 import { site } from "../data/site";
 
+import type { WechatArticle } from "../data/articles";
+
 interface Props {
+  article?: WechatArticle;
   title?: string;
   description?: string;
   image?: string;
@@ -9,6 +12,7 @@ interface Props {
 }
 
 const {
+  article,
   title = site.name,
   description = site.description,
   image = site.heroImage,
@@ -43,8 +47,20 @@ const structuredData = {
       name: documentTitle,
       description,
       isPartOf: { "@id": `${new URL("/", baseUrl)}#website` },
+      inLanguage: "zh-CN",
+      mainEntity: article ? { "@id": `${canonicalUrl}#article` } : undefined
+    },
+    ...(article ? [{
+      "@type": "Article",
+      "@id": `${canonicalUrl}#article`,
+      mainEntityOfPage: { "@id": `${canonicalUrl}#webpage` },
+      headline: article.title,
+      description: article.excerpt,
+      articleSection: article.category,
+      datePublished: article.date,
+      image: imageUrl.toString(),
       inLanguage: "zh-CN"
-    }
+    }] : [])
   ]
 };
 ---
@@ -54,18 +70,20 @@ const structuredData = {
 <meta name="robots" content={robots} />
 <link rel="canonical" href={canonicalUrl} />
 
-<meta property="og:type" content="website" />
+<meta property="og:type" content={article ? "article" : "website"} />
+{article && <meta property="article:published_time" content={article.date} />}
+{article && <meta property="article:section" content={article.category} />}
 <meta property="og:locale" content="zh_CN" />
 <meta property="og:site_name" content={site.name} />
 <meta property="og:title" content={documentTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:image" content={imageUrl} />
-<meta property="og:image:alt" content={`${site.name}校园记忆`} />
+<meta property="og:image:alt" content={article?.title ?? `${site.name}校园记忆`} />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={documentTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={imageUrl} />
 
-<script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")} />
