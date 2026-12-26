@@ -15,12 +15,21 @@ test("随机回忆首次失败后可重试，查看器不可用时回退到原�
   await page.route("**/api/random-memory.json", route => ++calls === 1
     ? route.fulfill({ status: 503 })
     : route.fulfill({ json: [{ type: "photo", items: [{ title: "照片", href: Object.values(aliases)[1] }] }] }));
-  await page.route("**/photo-viewer.*.js", route => route.abort());
+  const viewer = Promise.withResolvers<void>();
+  await page.route("**/photo-viewer.*.js", async route => {
+    await viewer.promise;
+    await route.abort();
+  });
   await page.goto("/");
   const button = page.locator("#random-memory-button");
   await button.click();
   await expect(page.locator("#random-memory-status")).toContainText("再试");
+  const loading = page.waitForRequest("**/photo-viewer.*.js");
   await button.click();
+  await loading;
+  await expect(button).toBeDisabled();
+  viewer.resolve();
+  await expect(button).toBeEnabled();
   await expect(page.locator("#random-photo-dialog")).toBeVisible();
   expect(calls).toBe(2);
 });
