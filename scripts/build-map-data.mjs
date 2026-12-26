@@ -715,7 +715,8 @@ async function build() {
   const manifest = {
     dataVersion,
     generatedAt:
-      existingManifest?.dataVersion === dataVersion && typeof existingManifest.generatedAt === "string"
+      existingManifest?.dataVersion === dataVersion && typeof existingManifest.generatedAt === "string" &&
+      Number.isFinite(Date.parse(existingManifest.generatedAt))
         ? existingManifest.generatedAt
         : new Date().toISOString(),
     source: SOURCE_LABEL,
@@ -733,41 +734,30 @@ async function build() {
     )
   };
 
+  // 生成和校验共用完整清单，避免新增分片后遗漏内容校验。
+  const outputs = new Map([
+    [path.join(boundariesDir, "nation.geojson"), nationFile],
+    [path.join(boundariesDir, "provinces.geojson"), provinceFile],
+    [path.join(boundariesDir, "province-labels.geojson"), provinceLabelsFile],
+    [classMapDataPath, classMapFile],
+    [provinceIndexPath, provinceIndexFile]
+  ]);
+  for (const [code, content] of prefectureFiles) {
+    outputs.set(path.join(prefecturesDir, code + ".geojson"), content);
+  }
+  outputs.set(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+
   if (checkOnly) {
     const checks = [];
-    if (existingManifest?.dataVersion !== dataVersion) {
-      checks.push("src/data/map-manifest.generated.json 与最新数据不一致");
-    }
-    try {
-      if (readFileSync(classMapDataPath, "utf8") !== classMapFile) {
-        checks.push("src/data/class-map.generated.json 与最新公开数据不一致");
-      }
-    } catch {
-      checks.push("缺少 src/data/class-map.generated.json");
-    }
-    try {
-      if (readFileSync(provinceIndexPath, "utf8") !== provinceIndexFile) {
-        checks.push("src/data/province-index.generated.json 与最新边界数据不一致");
-      }
-    } catch {
-      checks.push("缺少 src/data/province-index.generated.json");
-    }
-    if (!existsSync(path.join(boundariesDir, "nation.geojson"))) {
-      checks.push("缺少 public/maps/boundaries/nation.geojson");
-    }
-    if (!existsSync(path.join(boundariesDir, "provinces.geojson"))) {
-      checks.push("缺少 public/maps/boundaries/provinces.geojson");
-    }
-    try {
-      if (readFileSync(path.join(boundariesDir, "province-labels.geojson"), "utf8") !== provinceLabelsFile) {
-        checks.push("public/maps/boundaries/province-labels.geojson 与最新省级标注数据不一致");
-      }
-    } catch {
-      checks.push("缺少 public/maps/boundaries/province-labels.geojson");
-    }
-    for (const provinceCode of prefectureFiles.keys()) {
-      if (!existsSync(path.join(prefecturesDir, `${provinceCode}.geojson`))) {
-        checks.push(`缺少 public/maps/boundaries/prefectures/${provinceCode}.geojson`);
+    for (const [file, content] of outputs) {
+      const relative = path.relative(outRoot, file).split(path.sep).join("/");
+      try {
+        if ((await readFile(file, "utf8")).replaceAll("\r\n", "\n") !== content) {
+          checks.push(relative + " 与最新地图数据不一致");
+        }
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+        checks.push("缺少 " + relative);
       }
     }
     if (checks.length > 0) {
@@ -788,15 +778,9 @@ async function build() {
   await mkdir(path.join(outRoot, "public/maps/fonts"), { recursive: true });
   await mkdir(path.join(outRoot, "public/maps/tiles"), { recursive: true });
 
-  await writeFile(path.join(boundariesDir, "nation.geojson"), nationFile, "utf8");
-  await writeFile(path.join(boundariesDir, "provinces.geojson"), provinceFile, "utf8");
-  await writeFile(path.join(boundariesDir, "province-labels.geojson"), provinceLabelsFile, "utf8");
-  for (const [provinceCode, content] of prefectureFiles) {
-    await writeFile(path.join(prefecturesDir, `${provinceCode}.geojson`), content, "utf8");
+  for (const [file, content] of outputs) {
+    await writeFile(file, content, "utf8");
   }
-  await writeFile(classMapDataPath, classMapFile, "utf8");
-  await writeFile(provinceIndexPath, provinceIndexFile, "utf8");
-  await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 
   console.log(
     `[map] 已生成 ${provinces.length} 个省级边界、${prefectureFeatures.length} 个地级边界（${prefectureFiles.size} 个省级分片），版本 ${dataVersion}。`

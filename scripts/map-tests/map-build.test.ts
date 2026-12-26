@@ -418,6 +418,27 @@ test("构建脚本：生成边界/统计/版本且 --check 可校验最新状态
   });
 });
 
+test("--check 拒绝损坏的各级边界以及版本号未变的错误清单", () => {
+  withTempWorkspace(({ peoplePath, outDir }) => {
+    const env = { MAP_PEOPLE_PATH: peoplePath, MAP_OUT_DIR: outDir };
+    const build = runBuild(env);
+    assert.equal(build.status, 0, build.stderr);
+    const files = ["nation.geojson", "provinces.geojson", "prefectures/140000.geojson"];
+    for (const file of files) {
+      writeFileSync(path.join(outDir, "public/maps/boundaries", file), "{}");
+    }
+    const manifestPath = path.join(outDir, "src/data/map-manifest.generated.json");
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    manifest.files.nation = "/wrong.geojson";
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+    const check = runBuild(env, ["--check"]);
+    assert.notEqual(check.status, 0);
+    for (const file of [...files, "map-manifest.generated.json"]) {
+      assert.ok(check.stderr.includes(file), check.stderr);
+    }
+  });
+});
+
 test("构建脚本：同城多人合并计数，全部撤回后不保留公开资料", () => {
   withTempWorkspace(({ peoplePath, outDir }) => {
     const env = { MAP_PEOPLE_PATH: peoplePath, MAP_OUT_DIR: outDir };
