@@ -43,20 +43,16 @@ import Icon from "./Icon.astro";
   const photoClose = document.querySelector<HTMLButtonElement>(".random-photo-close");
   let previousHref = "";
   let cachedGroups: MemoryGroup[] | null = null;
-  let pendingFetch: Promise<MemoryGroup[]> | null = null;
 
   const loadMemoryGroups = async (): Promise<MemoryGroup[]> => {
     if (cachedGroups) return cachedGroups;
-    if (!pendingFetch) {
-      pendingFetch = fetch("/api/random-memory.json")
-        .then((res) => (res.ok ? res.json() : []))
-        .then((data: MemoryGroup[]) => {
-          cachedGroups = Array.isArray(data) ? data : [];
-          return cachedGroups;
-        })
-        .catch(() => []);
-    }
-    return pendingFetch;
+    const response = await fetch("/api/random-memory.json", { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error("Memory request failed");
+    const data = await response.json();
+    const groups = Array.isArray(data) ? data.filter(group => Array.isArray(group?.items) && group.items.length) : [];
+    if (!groups.length) throw new Error("No memories available");
+    cachedGroups = groups;
+    return groups;
   };
 
   photoClose?.addEventListener("click", () => photoDialog?.close());
@@ -66,9 +62,22 @@ import Icon from "./Icon.astro";
   photoDialog?.addEventListener("close", () => photoImage?.removeAttribute("src"));
 
   button?.addEventListener("click", async () => {
-    const groups = await loadMemoryGroups();
-    const availableGroups = groups.filter((group) => group.items.length > 0);
-    if (availableGroups.length === 0) return;
+    if (button.disabled) return;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    let availableGroups: MemoryGroup[];
+    try {
+      availableGroups = await loadMemoryGroups();
+    } catch {
+      if (status) {
+        status.classList.remove("sr-only");
+        status.textContent = "回忆加载失败，请再试一次。";
+      }
+      return;
+    } finally {
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+    }
 
     const group = availableGroups[Math.floor(Math.random() * availableGroups.length)];
     const candidates = group.items.filter((item) => item.href !== previousHref);
@@ -76,26 +85,24 @@ import Icon from "./Icon.astro";
     const item = pool[Math.floor(Math.random() * pool.length)];
     previousHref = item.href;
 
-    if (status) status.textContent = `这次抽到：${item.title}`;
+    if (status) {
+      status.classList.add("sr-only");
+      status.textContent = `这次抽到：${item.title}`;
+    }
 
     if (group.type === "photo") {
-      const fancybox = (
-        window as typeof window & {
-          Fancybox?: {
-            show?: (
-              items: Array<{ src: string; caption?: string }>,
-              options?: Record<string, unknown>
-            ) => void;
-          };
-        }
-      ).Fancybox;
       const caption = [item.title, item.caption].filter(Boolean).join(" — ");
-      if (fancybox?.show) {
-        fancybox.show([{ src: item.href, caption }], {
+      try {
+        const { Fancybox } = await import("../lib/photo-viewer");
+        if (Fancybox.getInstance()) return;
+        Fancybox.show([{ src: item.href, caption }], {
+          triggerEl: button,
           animated: true,
           dragToClose: true
         });
         return;
+      } catch {
+        // 离线且尚未加载查看器时使用原生对话框。
       }
       if (photoDialog && photoImage && photoCaption && typeof photoDialog.showModal === "function") {
         photoImage.src = item.href;

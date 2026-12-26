@@ -215,7 +215,7 @@
       if (empty) empty.hidden = matches.length > 0;
     };
 
-    const renderCalendar = () => {
+    const renderCalendar = (focusDay?: number) => {
       if (calendarYearButton) calendarYearButton.textContent = `${calendarYear}年`;
       if (calendarMonthButton) calendarMonthButton.textContent = `${calendarMonth}月`;
       if (!calendarGrid) return;
@@ -223,6 +223,7 @@
       const fragment = document.createDocumentFragment();
       const firstWeekday = new Date(calendarYear, calendarMonth - 1, 1).getDay();
       const daysInMonth = new Date(calendarYear, calendarMonth, 0).getDate();
+      const tabDay = focusDay ?? (calendarMonth === selectedMonth && selectedDay <= daysInMonth ? selectedDay : 1);
 
       for (let index = 0; index < firstWeekday; index += 1) {
         const spacer = document.createElement("span");
@@ -236,6 +237,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.calendarDay = String(day);
+        button.tabIndex = day === tabDay ? 0 : -1;
         button.className = "memory-calendar-day";
         button.setAttribute(
           "aria-label",
@@ -268,7 +270,20 @@
       }
 
       calendarGrid.replaceChildren(fragment);
+      if (focusDay) calendarGrid.querySelector<HTMLButtonElement>(`[data-calendar-day="${focusDay}"]`)?.focus();
     };
+
+    calendarGrid?.addEventListener("keydown", event => {
+      if (!(event.target instanceof HTMLButtonElement) || event.altKey || event.ctrlKey || event.metaKey) return;
+      const offsets: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+      const offset = offsets[event.key];
+      if (!offset) return;
+      event.preventDefault();
+      const date = new Date(calendarYear, calendarMonth - 1, Number(event.target.dataset.calendarDay) + offset);
+      calendarYear = date.getFullYear();
+      calendarMonth = date.getMonth() + 1;
+      renderCalendar(date.getDate());
+    });
 
     calendarGrid?.addEventListener("click", (event) => {
       const target = event.target;
@@ -278,7 +293,7 @@
 
       renderMemories(calendarMonth, Number(button.dataset.calendarDay));
       setJumpOpen(false);
-      renderCalendar();
+      renderCalendar(Number(button.dataset.calendarDay));
     });
 
     calendarYearButton?.addEventListener("click", () => {
@@ -296,7 +311,7 @@
       calendarYear = Number(yearInput.value);
       calendarMonth = Number(monthSelect.value);
       setJumpOpen(false);
-      renderCalendar();
+      renderCalendar(1);
     });
 
     previousButton?.addEventListener("click", () => {

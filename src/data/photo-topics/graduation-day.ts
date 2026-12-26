@@ -5,7 +5,7 @@ export const graduationDayTopic: PhotoTopic = {
   slug: "graduation-day",
   title: "毕业那天",
   text: "合照、签名、花束、校门和没说完的话，都放在这个专题里。",
-  cover: "/assets/wechat-archive/wechat-145.webp",
+  cover: "/assets/article-images/24d43b3869036a9c.webp",
   photos: [
     {
       title: "最后一张合照",

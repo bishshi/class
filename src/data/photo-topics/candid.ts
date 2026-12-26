@@ -5,7 +5,7 @@ export const candidTopic: PhotoTopic = {
   slug: "candid",
   title: "没被摆拍的瞬间",
   text: "走廊、食堂、晚霞和笑场。真正会让人停下来的，常常是不太整齐的照片。",
-  cover: "/assets/wechat-archive/wechat-499.webp",
+  cover: "/assets/article-images/6f254bde075e0eb6.webp",
   photos: [
     {
       title: "走廊偶遇",

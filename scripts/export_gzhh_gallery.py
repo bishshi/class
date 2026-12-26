@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / ".tmp" / "gzhh-images"
 AUDIT = BASE / "audit.json"
 OUTPUT = ROOT / "public" / "assets" / "wechat-archive"
+ALIASES = json.loads((ROOT / "src/data/image-aliases.json").read_text(encoding="utf-8"))
 
 SELECTED_IDS = [
     81, 84, 85, 88, 89,
@@ -29,19 +30,22 @@ OUTPUT.mkdir(parents=True, exist_ok=True)
 exported = []
 for image_id in SELECTED_IDS:
     record = records[image_id]
-    source_path = ROOT / record["path"]
     output_name = f"wechat-{image_id:03d}.webp"
-    output_path = OUTPUT / output_name
-    with Image.open(source_path) as image:
-        frame = ImageOps.exif_transpose(image).convert("RGB")
-        frame.thumbnail((1800, 1800), Image.Resampling.LANCZOS)
-        frame.save(output_path, "WEBP", quality=84, method=6)
+    legacy = f"/assets/wechat-archive/{output_name}"
+    output_path = ROOT / "public" / ALIASES.get(legacy, legacy).lstrip("/")
+    if legacy not in ALIASES:
+        with Image.open(ROOT / record["path"]) as image:
+            frame = ImageOps.exif_transpose(image).convert("RGB")
+            frame.thumbnail((1800, 1800), Image.Resampling.LANCZOS)
+            frame.save(output_path, "WEBP", quality=84, method=6)
+    with Image.open(output_path) as exported_image:
+        width, height = exported_image.size
     exported.append({
         "id": image_id,
-        "file": output_name,
+        "file": ALIASES.get(legacy, legacy),
         "source": record.get("sources", [""])[0],
-        "width": frame.width,
-        "height": frame.height,
+        "width": width,
+        "height": height,
         "bytes": output_path.stat().st_size,
     })
 

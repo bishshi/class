@@ -37,7 +37,7 @@ export const newYear2027Meta = {
   heroTitle: "岁序更新，612班依然热气腾腾",
   heroCopy:
     "2021 年冬天我们在礼堂唱过元旦的歌，2024 年夏天从高平一中出发。即将到来的 2027 农历新年，愿散落在不同城市的我们，依然有底气、有热望、有随时能聊起来的老朋友。",
-  heroImage: "/assets/wechat-archive/wechat-470.webp",
+  heroImage: "/assets/article-images/5cd77b95104652d9.webp",
   targetIso: "2027-02-06T00:00:00+08:00",
   graduationDate: "2024-06-08"
 };
@@ -150,34 +150,34 @@ export const newYearFortunes: NewYearFortune[] = [
 
 export const newYearGallery: NewYearPhoto[] = [
   {
-    src: "/assets/wechat-archive/wechat-176.webp",
+    src: "/assets/article-images/ee96910b9c930cfa.webp",
     title: "2021 元旦歌咏",
     caption: "高中第一个跨年，站在舞台上把歌唱给彼此听。",
     date: "2021-12-31"
   },
   {
-    src: "/assets/wechat-archive/wechat-470.webp",
+    src: "/assets/article-images/5cd77b95104652d9.webp",
     title: "操场晚会灯火",
     caption: "夜色和欢呼一起亮起来的时候，最像过节。",
   },
   {
-    src: "/assets/wechat-archive/wechat-480.webp",
+    src: "/assets/article-images/d00da673abc63995.webp",
     title: "挥动的荧光棒",
     caption: "人群里的一片光海，后来成了共同的暗号。",
   },
   {
-    src: "/assets/wechat-archive/wechat-455.webp",
+    src: "/assets/article-images/618ce12e3615eb73.webp",
     title: "山脚下的大合照",
     caption: "一起走过很远的路，站在镜头前笑得很整齐。",
   },
   {
-    src: "/assets/wechat-archive/wechat-145.webp",
+    src: "/assets/article-images/24d43b3869036a9c.webp",
     title: "红色班服与气球",
     caption: "热闹的颜色，永远让人想起盛夏和出发。",
     date: "2024-06-06"
   },
   {
-    src: "/assets/wechat-archive/wechat-373.webp",
+    src: "/assets/article-images/8a3b0c106f2dbe82.webp",
     title: "夕阳里的教室",
     caption: "所有远行的故事，都是从这间教室开始的。",
   }

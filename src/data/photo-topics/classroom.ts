@@ -5,7 +5,7 @@ export const classroomTopic: PhotoTopic = {
   slug: "classroom",
   title: "教室日常",
   text: "黑板、课桌、窗边、试卷，还有那些写在草稿纸边角的小情绪。",
-  cover: "/assets/wechat-archive/wechat-373.webp",
+  cover: "/assets/article-images/8a3b0c106f2dbe82.webp",
   photos: [
     {
       title: "窗边",

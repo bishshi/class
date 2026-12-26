@@ -11,6 +11,7 @@ const precacheExtensions = new Set([".css", ".js", ".webmanifest"]);
 const precachePages = new Set(["index.html", "offline/index.html"]);
 // Astro 的 ClassMap 入口包含公开名单，和地图引擎一样只在访问地图时加载。
 const lazyMapChunkPattern = /(?:^|\/)(?:maplibre|pmtiles|class-?map)[^/]*$/i;
+const lazyViewerPattern = /\/(?:photo-viewer\.[^/]+\.js|fancybox[^/]*\.css)$/i;
 const precacheAssets = new Set([
   site.heroImage.replace(/^\//, ""),
   "icons/apple-touch-icon.png",
@@ -64,6 +65,7 @@ const precacheFiles = allFiles
     ({ relativePath }) =>
       relativePath !== "sw.js" &&
       !lazyMapChunkPattern.test(relativePath) &&
+      !lazyViewerPattern.test(relativePath) &&
       (precachePages.has(relativePath) || precacheExtensions.has(path.extname(relativePath)) || precacheAssets.has(relativePath))
   )
   .sort((left, right) => left.relativePath.localeCompare(right.relativePath));

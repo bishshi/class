@@ -1,11 +1,23 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
+import { copyFile, link, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { dirname, join, relative, sep } from "node:path";
+import aliases from "../src/data/image-aliases.json" with { type: "json" };
 import { fileURLToPath } from "node:url";
 import { imageMetadata } from "astro/assets/utils";
 import { parse } from "parse5";
 
 export async function prepareImages({ dir, logger }) {
   const root = fileURLToPath(dir);
+  // 任意静态服务器都能响应历史链接，不依赖部署平台的重定向规则。
+  for (const [legacy, source] of Object.entries(aliases)) {
+    const target = join(root, legacy);
+    await mkdir(dirname(target), { recursive: true });
+    try {
+      await link(join(root, source), target);
+    } catch (error) {
+      if (!["EXDEV", "ENOTSUP", "EPERM", "EACCES", "ENOSYS"].includes(error.code)) throw error;
+      await copyFile(join(root, source), target);
+    }
+  }
   const sizes = new Map();
   let count = 0;
   for (const file of await readdir(root, { recursive: true })) {

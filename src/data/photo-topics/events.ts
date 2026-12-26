@@ -5,7 +5,7 @@ export const eventsTopic: PhotoTopic = {
   slug: "events",
   title: "班级活动",
   text: "运动会、晚会、春游、比赛，所有离开课桌之后还在一起发光的时刻。",
-  cover: "/assets/wechat-archive/wechat-455.webp",
+  cover: "/assets/article-images/618ce12e3615eb73.webp",
   photos: [
     {
       title: "高一下学期表彰大会",

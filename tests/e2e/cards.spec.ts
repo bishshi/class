@@ -22,7 +22,7 @@ test("首页纪念卡入口、相册、本机照片和留言下载", async ({ pa
   await page.locator("#file").setInputFiles({ name: "bad.png", mimeType: "image/png", buffer: Buffer.from("oops") });
   await expect(page.locator("#card-status")).toContainText("读取失败");
   await expect(page.locator("#save-card")).toBeDisabled();
-  await page.locator("#file").setInputFiles("public/assets/wechat-archive/wechat-145.webp");
+  await page.locator("#file").setInputFiles("public/assets/article-images/24d43b3869036a9c.webp");
   expect((await download(page, "photo")).equals(album)).toBe(false);
   await page.locator('[data-mode="message"]').click();
   await page.locator("#caption").fill("   ");
@@ -71,7 +71,7 @@ test("更换照片保留手写寄语，手机首屏显示完整预览", async ({
   await caption.fill("那年夏天");
   await album.selectOption("");
   await expect(caption).toHaveValue("那年夏天");
-  await page.locator("#file").setInputFiles("public/assets/wechat-archive/wechat-145.webp");
+  await page.locator("#file").setInputFiles("public/assets/article-images/24d43b3869036a9c.webp");
   await expect(page.locator("#save-card")).toBeEnabled();
   await expect(caption).toHaveValue("那年夏天");
   await page.locator('[data-mode="message"]').click();

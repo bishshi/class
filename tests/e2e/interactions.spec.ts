@@ -1,0 +1,76 @@
+import { test, expect } from "@playwright/test";
+import aliases from "../../src/data/image-aliases.json" with { type: "json" };
+
+test.use({ serviceWorkers: "block" });
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.class612_ny2027_dialog_dismissed_date =
+      new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format(new Date());
+  });
+  await page.route("https://**/*", route => route.abort());
+});
+
+test("随机回忆首次失败后可重试，查看器不可用时回退到原生对话框", async ({ page }) => {
+  let calls = 0;
+  await page.route("**/api/random-memory.json", route => ++calls === 1
+    ? route.fulfill({ status: 503 })
+    : route.fulfill({ json: [{ type: "photo", items: [{ title: "照片", href: Object.values(aliases)[1] }] }] }));
+  await page.route("**/photo-viewer.*.js", route => route.abort());
+  await page.goto("/");
+  const button = page.locator("#random-memory-button");
+  await button.click();
+  await expect(page.locator("#random-memory-status")).toContainText("再试");
+  await button.click();
+  await expect(page.locator("#random-photo-dialog")).toBeVisible();
+  expect(calls).toBe(2);
+});
+
+test("日历键盘跨月移动，选择后保留焦点", async ({ page }) => {
+  await page.goto("/");
+  const day = page.locator('[data-calendar-day="1"]');
+  await day.press("ArrowLeft");
+  await expect(page.locator("[data-calendar-day]:focus")).toHaveText(/^(28|29|30|31)$/);
+  await page.keyboard.press("ArrowRight");
+  await expect(day).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  const selected = page.locator('[data-calendar-day="8"]');
+  await expect(selected).toBeFocused();
+  await expect(selected).toHaveAttribute("aria-pressed", "true");
+});
+
+test("窄屏答题卡关闭时跳过焦点，展开和关闭后焦点正确", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/exam/");
+  const toggle = page.locator("[data-score-toggle]");
+  await toggle.press("Tab");
+  await expect(page.locator("#scorer :focus")).toHaveCount(0);
+  await toggle.click();
+  await expect(page.locator("[data-answer-jump]").first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.locator("#scorer")).toHaveJSProperty("inert", false);
+});
+
+test("本地查看器按需加载，支持切换和退出", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", req => { if (req.url().includes("photo-viewer.")) requests.push(req.url()); });
+  await page.goto("/anniversary/");
+  expect(requests).toHaveLength(0);
+  await page.locator("[data-fancybox]").first().click();
+  await expect(page.locator(".fancybox__container")).toBeVisible();
+  expect(requests).toHaveLength(1);
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".fancybox__slide.is-selected")).toHaveAttribute("data-index", "1");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".fancybox__container")).toHaveCount(0);
+});
+
+test("旧照片地址可访问，预缓存跳过查看器主体", async ({ request }) => {
+  expect(await (await request.get("/sw.js")).text()).not.toMatch(/photo-viewer\.|fancybox[^/]*\.css/i);
+  const [legacy, source] = Object.entries(aliases)[1];
+  const oldFile = await request.get(legacy);
+  expect(oldFile.ok()).toBeTruthy();
+  expect((await oldFile.body()).equals(await (await request.get(source)).body())).toBe(true);
+});

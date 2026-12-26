@@ -403,7 +403,12 @@ let questionNumber = 0;
     const cardSeatNumber = document.querySelector("#card-seat-number");
     const draftStorageKey = "examDraft";
 
+    const mobileSheet = matchMedia("(max-width: 820px)");
     const setScoreMenuOpen = (isOpen) => {
+      if (!isOpen && mobileSheet.matches && scoreSidebar.contains(document.activeElement)) {
+        scoreToggle.focus({ preventScroll: true });
+      }
+      scoreSidebar.inert = mobileSheet.matches && !isOpen;
       scoreSidebar?.classList.toggle("is-open", isOpen);
 
       if (scoreToggle) {
@@ -412,6 +417,9 @@ let questionNumber = 0;
         scoreToggle.textContent = isOpen ? "×" : "答";
       }
     };
+
+    mobileSheet.addEventListener("change", () => setScoreMenuOpen(false));
+    setScoreMenuOpen(false);
 
     const normalizeAnswer = (value) =>
       String(value || "")
@@ -859,7 +867,9 @@ let questionNumber = 0;
       });
     });
     scoreToggle?.addEventListener("click", () => {
-      setScoreMenuOpen(!scoreSidebar?.classList.contains("is-open"));
+      const open = !scoreSidebar.classList.contains("is-open");
+      setScoreMenuOpen(open);
+      if (open) scoreSidebar.querySelector("[data-answer-jump]")?.focus({ preventScroll: true });
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {

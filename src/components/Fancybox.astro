@@ -1,29 +1,18 @@
----
----
-
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css"
-/>
-<script
-  is:inline
-  defer
-  src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"
-></script>
-<script is:inline>
-  (() => {
-    const initFancybox = () => {
-      window.Fancybox?.bind("[data-fancybox]", {
-        animated: true,
-        dragToClose: true
-      });
-    };
-
-    if (document.readyState === "loading") {
-      window.addEventListener("DOMContentLoaded", initFancybox, { once: true });
-    } else {
-      initFancybox();
+<script>
+  document.addEventListener("click", async event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>("a[data-fancybox]");
+    if (!link) return;
+    event.preventDefault();
+    try {
+      const { Fancybox } = await import("../lib/photo-viewer");
+      if (Fancybox.getInstance()) return;
+      const group = [...document.querySelectorAll<HTMLAnchorElement>("a[data-fancybox]")]
+        .filter(item => item.dataset.fancybox === link.dataset.fancybox);
+      Fancybox.fromNodes(group, { startIndex: group.indexOf(link), triggerEl: link });
+    } catch {
+      window.location.assign(link.href);
     }
-  })();
+  });
 </script>
