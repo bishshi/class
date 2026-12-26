@@ -83,3 +83,25 @@ test("旧照片地址可访问，预缓存跳过查看器主体", async ({ reque
   expect(oldFile.ok()).toBeTruthy();
   expect((await oldFile.body()).equals(await (await request.get(source)).body())).toBe(true);
 });
+
+test.describe("相册列表", () => {
+  test.use({ deviceScaleFactor: 1 });
+  test("按显示宽度加载缩略图，点击后展示原图", async ({ page }) => {
+    const requests: string[] = [];
+    page.on("request", req => requests.push(new URL(req.url()).pathname));
+    await page.goto("/gallery/bjrz/");
+    const link = page.locator(".scrap-link").first();
+    const original = await link.getAttribute("href");
+    expect(original).toMatch(/^\/assets\//);
+    const image = link.locator("img");
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) =>
+      img.naturalWidth > 0 && img.currentSrc.includes("/gallery-thumbs/")
+    )).toBe(true);
+    expect(requests).not.toContain(original);
+    await link.click();
+    const full = page.locator(`.fancybox__slide img[src="${original}"]`);
+    await expect(full).toBeVisible();
+    await expect.poll(() => full.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  });
+});
