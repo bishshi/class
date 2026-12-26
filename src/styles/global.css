@@ -4180,6 +4180,7 @@ body {
 }
 
 .hero p:not(.eyebrow) {
+  text-wrap: balance;
   max-width: 35em;
   margin-top: 26px;
   color: rgba(247, 250, 248, 0.76);
@@ -4876,7 +4877,7 @@ textarea:focus-visible {
 
   .hero h1 {
     font-size: clamp(44px, 14vw, 60px);
-    line-height: 1.04;
+    line-height: 1.1;
   }
 
   .hero p:not(.eyebrow) {
@@ -4898,7 +4899,6 @@ textarea:focus-visible {
     padding-inline: 10px;
     font-size: 14px;
   }
-
 
   .hero-photo {
     min-height: 68vw;
@@ -5180,4 +5180,14 @@ textarea:focus-visible {
 .ny-dialog-secondary:hover {
   border-color: #d9a441;
   background: #ffffff;
+}
+
+/* 在较矮的笔记本屏幕上保留两行入口。 */
+@media (min-width: 821px) and (max-height: 850px) {
+  .hero-content { padding-block: clamp(24px, 4vh, 34px); }
+  .archive-index { margin-bottom: 20px; }
+  .hero .eyebrow { margin-top: 8px; }
+  .hero h1 { font-size: clamp(50px, min(6.6vw, 9vh), 76px); }
+  .hero h1::after { margin-top: 18px; }
+  .hero p:not(.eyebrow), .hero-actions { margin-top: 18px; }
 }
