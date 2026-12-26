@@ -34,7 +34,7 @@ import { site } from "../data/site";
             <li><strong>照片：</strong><code>photo</code> 可留空；如需放照片，将图片放入 <code>public</code> 后填写以 <code>/</code> 开头的路径。</li>
             <li><strong>关键词：</strong><code>keywords</code> 是数组，建议保留 1 到 3 个短词，列表页和个人页都会显示。</li>
             <li><strong>个人页：</strong><code>currentStatus</code>、<code>highlight</code>、<code>toPastSelf</code>、<code>favoriteMemory</code> 和 <code>messageToClass</code> 会生成详情内容。</li>
-            <li><strong>班级地图：</strong>只有明确同意公开城市的同学才添加到 <code>src/data/class-map.ts</code>；不要填写地址、学校校区或实时位置。</li>
+            <li><strong>班级地图：</strong>每位同学在 <code>people.ts</code> 中用 <code>map: &#123; enabled, cityCode &#125;</code> 控制是否公开；地图只展示 <code>src/data/cities.json</code> 中的城市中心点近似值，不会展示住址、学校校区或实时位置。城市字典覆盖全国地级及以上城市与高平市；通过 Issue 表单填写「山西太原」或「山西省太原市」等城市名会自动规范为六位代码，详见 <code>docs/class-map.md</code>。</li>
           </ol>
         </aside>
 

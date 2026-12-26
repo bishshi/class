@@ -9,3 +9,6 @@ dist/
 .tmp/
 public/probe.txt
 public/__speed/
+test-results/
+playwright-report/
+blob-report/

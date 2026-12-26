@@ -43,12 +43,23 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-const cacheSuccessfulResponse = async (cacheName, request, response) => {
-  if (response.ok && response.type === "basic") {
-    const cache = await caches.open(cacheName);
-    await cache.put(request, response.clone());
-  }
+const MAX_RUNTIME_ENTRIES = 80;
 
+// 运行时缓存按插入顺序淘汰最早条目，避免长期使用后无限增长。
+const putInCache = async (cacheName, request, response) => {
+  if (!response.ok || response.type !== "basic" || response.status === 206) return;
+  const cache = await caches.open(cacheName);
+  await cache.put(request, response.clone());
+  if (cacheName !== RUNTIME_CACHE) return;
+  const keys = await cache.keys();
+  if (keys.length > MAX_RUNTIME_ENTRIES) {
+    const excess = keys.slice(0, keys.length - MAX_RUNTIME_ENTRIES);
+    await Promise.all(excess.map((key) => cache.delete(key)));
+  }
+};
+
+const cacheSuccessfulResponse = async (cacheName, request, response) => {
+  await putInCache(cacheName, request, response);
   return response;
 };
 
@@ -90,6 +101,20 @@ const staleWhileRevalidate = async (request, event) => {
   return networkPromise;
 };
 
+// 地图边界等 GeoJSON 使用带版本号的 URL：优先取网络最新版，失败时回退到已访问缓存。
+// 不预缓存任何地图数据；PMTiles 大文件不进入 SW 缓存（Range 请求直接绕过）。
+const networkFirstMap = async (request) => {
+  try {
+    const response = await fetch(request);
+    await putInCache(RUNTIME_CACHE, request, response);
+    return response;
+  } catch (error) {
+    const cachedResponse = await caches.match(request);
+    if (cachedResponse) return cachedResponse;
+    throw error;
+  }
+};
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
 
@@ -100,6 +125,13 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  if (url.pathname.startsWith("/maps/")) {
+    if (!url.pathname.endsWith(".pmtiles") && !url.pathname.endsWith(".pmtiles.json")) {
+      event.respondWith(networkFirstMap(request));
+    }
     return;
   }
 

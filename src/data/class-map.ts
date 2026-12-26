@@ -1,68 +1,18 @@
-import { people } from "./people";
-
-export interface ClassMapEntry {
-  personSlug: string;
-  city: string;
-  province: string;
-  /** 城市中心点经度，仅用于城市级地图投影。 */
-  longitude: number;
-  /** 城市中心点纬度，仅用于城市级地图投影。 */
-  latitude: number;
-}
+import generatedDataset from "./class-map.generated.json";
+import type { MapCity, MapDataset, MapStats, SchoolOrigin } from "../lib/map/types";
 
 /**
- * 只有明确同意在班级地图公开的同学，才应出现在这个列表中。
- * 地图仅展示城市中心点，不采集或保存个人精确位置。
+ * 运行时地图数据由 `scripts/build-map-data.mjs` 根据
+ * `src/data/people.ts`（仅 map.enabled=true 的公开字段）与 `src/data/cities.json` 自动生成。
+ * 不要直接修改 `class-map.generated.json`，运行 `pnpm map:build` 重新生成即可。
  */
-export const classMapEntries: ClassMapEntry[] = [
-  { personSlug: "student-a", city: "北京", province: "北京市", longitude: 116.4074, latitude: 39.9042 },
-  { personSlug: "biss", city: "高平", province: "山西省", longitude: 112.9239, latitude: 35.798 }
-];
+export const mapDataset = generatedDataset as unknown as MapDataset;
+export const mapCities: MapCity[] = mapDataset.cities;
+export const mapStats: MapStats = mapDataset.stats;
+export const schoolOrigin: SchoolOrigin = mapDataset.origin;
 
-const peopleBySlug = new Map(people.map((person) => [person.slug, person]));
-
-const toMapPerson = (person: (typeof people)[number]) => ({
-  slug: person.slug,
-  initial: person.initial,
-  name: person.name,
-  photo: person.photo,
-  direction: person.direction
-});
-
-export const mapCities = Array.from(
-  classMapEntries.reduce((cities, entry) => {
-    const person = peopleBySlug.get(entry.personSlug);
-    if (!person) return cities;
-
-    const key = `${entry.province}-${entry.city}`;
-    const existing = cities.get(key);
-
-    if (existing) {
-      existing.people.push(toMapPerson(person));
-    } else {
-      cities.set(key, {
-        key,
-        city: entry.city,
-        province: entry.province,
-        longitude: entry.longitude,
-        latitude: entry.latitude,
-        people: [toMapPerson(person)]
-      });
-    }
-
-    return cities;
-  }, new Map<string, {
-    key: string;
-    city: string;
-    province: string;
-    longitude: number;
-    latitude: number;
-    people: ReturnType<typeof toMapPerson>[];
-  }>()).values()
-).sort((a, b) => b.people.length - a.people.length || a.city.localeCompare(b.city, "zh-CN"));
-
-export const mapStats = {
-  cityCount: mapCities.length,
-  publicPeopleCount: mapCities.reduce((total, city) => total + city.people.length, 0),
-  provinceCount: new Set(mapCities.map((city) => city.province)).size
-};
+/**
+ * 历史足迹时间轴预留入口：当前没有可核验的真实历史数据，因此保持为空数组，
+ * 页面不会据此生成任何虚构时间轴。
+ */
+export const historyFootprints: import("../lib/map/types").HistoricalFootprint[] = [];

@@ -1,0 +1,70 @@
+---
+import type { MapThemeDefinition, ThemeId } from "../../lib/map/types";
+
+interface Props {
+  themes: MapThemeDefinition[];
+  currentTheme: ThemeId;
+  trailsVisible?: boolean;
+}
+
+const { themes, currentTheme, trailsVisible = true } = Astro.props;
+---
+
+<div class="cm-toolbar" role="group" aria-label="地图显示与分享工具">
+  <div class="cm-view-switch" role="group" aria-label="从全国视图重新开始">
+    <button class="cm-tool-btn" type="button" data-map-action="reset" title="返回全国视图">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+        <path d="M3 4v5h5"></path>
+      </svg>
+      <span>全国</span>
+    </button>
+  </div>
+
+  <div class="cm-theme-switch" role="group" aria-label="地图主题">
+    {
+      themes.map((theme) => (
+        <button
+          class:list={["cm-theme-btn", theme.id === currentTheme && "is-active"]}
+          type="button"
+          data-map-theme-option={theme.id}
+          aria-pressed={theme.id === currentTheme ? "true" : "false"}
+          title={theme.description}
+        >
+          <span class:list={["cm-theme-swatch", `cm-theme-swatch-${theme.id}`]} aria-hidden="true"></span>
+          <span data-map-theme-label>{theme.label}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="cm-tool-group" role="group" aria-label="图层与分享">
+    <button
+      class:list={["cm-tool-btn", trailsVisible && "is-active"]}
+      type="button"
+      data-map-action="toggle-trails"
+      aria-pressed={trailsVisible ? "true" : "false"}
+      title="显示或隐藏纪念连线（高平市中心示意起点）"
+    >
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="6" cy="18" r="2.5"></circle>
+        <circle cx="18" cy="6" r="2.5"></circle>
+        <path d="M8 16.5C11 11 12 9 16 7.5"></path>
+      </svg>
+      <span>纪念连线</span>
+    </button>
+    <button class="cm-tool-btn" type="button" data-map-action="share" title="复制当前视图链接">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 13a5 5 0 0 0 7.07 0l2-2a5 5 0 0 0-7.07-7.07l-1.1 1.1"></path>
+        <path d="M14 11a5 5 0 0 0-7.07 0l-2 2a5 5 0 0 0 7.07 7.07l1.1-1.1"></path>
+      </svg>
+      <span>分享视图</span>
+    </button>
+    <button class="cm-tool-btn" type="button" data-map-action="fullscreen" aria-pressed="false" title="全屏查看地图">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"></path>
+      </svg>
+      <span>全屏</span>
+    </button>
+  </div>
+</div>
