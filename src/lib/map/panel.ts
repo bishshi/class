@@ -1,3 +1,4 @@
+import { countPeople, dimensions } from "./journeys";
 import type { MapCity } from "./types";
 
 export interface PanelElements {
@@ -60,7 +61,10 @@ function renderPersonList(city: MapCity, highlightSlug?: string | null): Documen
     name.textContent = person.name;
     const direction = document.createElement("small");
     direction.textContent = [person.direction, person.school].filter(Boolean).join(" · ");
-    text.append(name, direction);
+    const stages = document.createElement("small");
+    stages.textContent = person.locations.map(item =>
+      [dimensions[item.type], item.organization].filter(Boolean).join(" · ")).join(" / ");
+    text.append(name, stages, direction);
 
     link.append(avatar, text, createArrow());
     fragment.append(link);
@@ -123,7 +127,7 @@ export function renderProvincePanel(
   cities: MapCity[],
   options: { showClear?: boolean; highlightSlug?: string | null } = {}
 ): void {
-  const peopleCount = cities.reduce((total, city) => total + city.peopleCount, 0);
+  const peopleCount = countPeople(cities);
   setPanelContent(elements, {
     eyebrow: "Province",
     title: province.name,

@@ -1,8 +1,9 @@
+import { filterDataset } from "../../src/lib/map/journeys";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import dataset from "../../src/data/class-map.generated.json" with { type: "json" };
 import type { MapDataset } from "../../src/lib/map/types";
 
-const mapCities = (dataset as unknown as MapDataset).cities;
+const mapCities = filterDataset(dataset as unknown as MapDataset, "current").cities;
 
 const defaultTitle = mapCities[0]?.name ?? "等待足迹点亮";
 const city = mapCities[1] ?? mapCities[0];
@@ -270,7 +271,27 @@ test("WebGL 不可用时展示错误提示与城市名单备用视图", async ({
   await expect(page.locator("[data-map-error]")).toBeVisible();
   await expect(page.locator("[data-map-error]")).toContainText("WebGL");
   await expect(page.locator("[data-map-fallback]")).toBeVisible();
-  await expect(page.locator("[data-map-fallback] .cm-fallback-city")).toHaveCount(mapCities.length);
-  if (city) await expect(page.locator("[data-map-fallback]")).toContainText(city.name);
+  await expect(page.locator("[data-map-fallback] .cm-fallback-city")).toHaveCount(dataset.cities.length);
+  if (dataset.cities.length) await expect(page.locator("[data-map-fallback]")).toContainText(dataset.cities[0].name);
   else await expect(page.locator("[data-map-fallback]")).toContainText("还没有同学授权");
+});
+
+test("切换经历同步统计、标记和分享地址，刷新后保留", async ({ page }) => {
+  const { root, pageErrors } = await openMap(page);
+  for (const key of ["work", "hometown", "undergraduate", "master", "doctorate", "all", "current"] as const) {
+    const data = filterDataset(dataset as unknown as MapDataset, key);
+    await page.locator('[data-dimension="' + key + '"]').click();
+    await expect(root).toHaveAttribute("data-active-view", key);
+    await expect(page.locator(".map-city-marker")).toHaveCount(data.cities.length);
+    await expect(page.locator(".cm-summary-item strong")).toHaveText([
+      data.stats.publicPeopleCount, data.cities.length, data.stats.provinceCount, data.stats.experienceCount
+    ].map(String));
+    expect(new URL(page.url()).searchParams.get("view")).toBe(key === "current" ? null : key);
+    if (key === "work") {
+      await page.reload();
+      await expect(root).toHaveAttribute("data-map-state", "ready");
+      await expect(root).toHaveAttribute("data-active-view", key);
+    }
+  }
+  expect(pageErrors).toEqual([]);
 });

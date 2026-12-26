@@ -1,3 +1,4 @@
+import { dimensions, filterDataset, countPeople, type Dimension } from "./journeys";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import type {
@@ -90,7 +91,10 @@ function isProvinceFeatureCollection(
 }
 
 export async function initClassMap(options: ClassMapInitOptions): Promise<ClassMapController> {
-  const { root, dataset, manifest, provinceIndex, externalConfig } = options;
+  const { root, dataset: allData, manifest, provinceIndex, externalConfig } = options;
+  const requested = new URLSearchParams(window.location.search).get("view") ?? "";
+  let view: Dimension = Object.hasOwn(dimensions, requested) ? requested as Dimension : "current";
+  let dataset = filterDataset(allData, view);
   const mapCanvas = root.querySelector<HTMLElement>("[data-map-canvas]");
   const loadingElement = root.querySelector<HTMLElement>("[data-map-loading]");
   const errorElement = root.querySelector<HTMLElement>("[data-map-error]");
@@ -122,10 +126,10 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   let selectedPrefectureStateIds = new Set<string>();
   let trailAnimationRunning = false;
 
-  const citiesByCode = new Map(dataset.cities.map((city) => [city.code, city]));
+  let citiesByCode = new Map(dataset.cities.map((city) => [city.code, city]));
   const provincesByCode = new Map(provinceIndex.map((province) => [province.code, province]));
-  const provincePeopleCounts = new Map(dataset.stats.provinceRanking.map((province) => [province.code, province.peopleCount]));
-  const provinceHasClassmates = new Set(dataset.cities.map((city) => city.provinceCode));
+  let provincePeopleCounts = new Map(dataset.stats.provinceRanking.map((province) => [province.code, province.peopleCount]));
+  let provinceHasClassmates = new Set(dataset.cities.map((city) => city.provinceCode));
   const provinceStateSources = ["provinces", "province-labels"] as const;
 
   function setProvinceFeatureState(code: string, state: Record<string, boolean>): void {
@@ -415,6 +419,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     if (!map || destroyed) return;
     const center = map.getCenter();
     replaceMapUrl({
+      view,
       city: explicitSelection && selection?.type === "city" ? selection.code : undefined,
       province: explicitSelection && selection?.type === "province" ? selection.code : undefined,
       longitude: center.lng,
@@ -564,7 +569,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     if (!options.silent) {
       urlTrackingEnabled = true;
       updateUrlFromState();
-      const peopleCount = provinceCities.reduce((total, city) => total + city.peopleCount, 0);
+      const peopleCount = countPeople(provinceCities);
       announce(
         provinceCities.length > 0
           ? `已定位到${province.name}，${provinceCities.length} 座公开城市，${peopleCount} 位公开同学`
@@ -680,9 +685,64 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     }
   }
 
+  function setupMarkers() {
+    if (!map || !maplibre) return;
+    markers?.destroy();
+    markers = new CityMarkerLayer({
+      maplibre,
+      map,
+      cities: dataset.cities,
+      originCode: dataset.origin.code,
+      onSelectCity: (code) => {
+        urlTrackingEnabled = true;
+        hideTooltip();
+        selectCity(code, { fly: true, source: "user" });
+      }
+    });
+
+  }
+
+  function renderView() {
+    root.dataset.activeView = view;
+    for (const button of root.querySelectorAll<HTMLElement>("[data-dimension]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.dimension === view));
+    }
+    const template = root.querySelector<HTMLTemplateElement>('[data-view="' + view + '"]');
+    if (template) {
+      root.querySelector("[data-summary]")?.replaceChildren(template.content.querySelector(".cm-summary")!.cloneNode(true));
+      root.querySelector("[data-rankings]")?.replaceChildren(template.content.querySelector(".cm-insights")!.cloneNode(true));
+    }
+  }
+
+  function changeView(next: Dimension) {
+    if (next === view || !mapReady || !map) return;
+    view = next;
+    dataset = filterDataset(allData, view);
+    citiesByCode = new Map(dataset.cities.map(city => [city.code, city]));
+    provincePeopleCounts = new Map(dataset.stats.provinceRanking.map(p => [p.code, p.peopleCount]));
+    for (const code of provinceHasClassmates) setProvinceFeatureState(code, { hasClassmates: false });
+    provinceHasClassmates = new Set(provincePeopleCounts.keys());
+    renderView();
+    searchController?.close();
+    searchController?.destroy();
+    const input = searchRoot?.querySelector<HTMLInputElement>("input");
+    if (input) input.value = "";
+    setupSearch();
+    setupMarkers();
+    resetToNational({ animate: false });
+    applyProvinceBaseStates();
+    updateTrailData();
+    announce(dimensions[view] + "，" + dataset.stats.publicPeopleCount + " 位同学，" + dataset.stats.experienceCount + " 段经历");
+  }
+
   function handleRootClick(event: MouseEvent): void {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
+    const nextView = target.closest<HTMLElement>("[data-dimension]")?.dataset.dimension;
+    if (nextView && Object.hasOwn(dimensions, nextView)) {
+      changeView(nextView as Dimension);
+      return;
+    }
     const themeButton = target.closest<HTMLElement>("[data-map-theme-option]");
     if (themeButton && root.contains(themeButton)) {
       const next = themeButton.dataset.mapThemeOption as ThemeId | undefined;
@@ -950,6 +1010,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     }
   }
 
+  renderView();
   applyPalette();
   updateFullscreenButton();
   root.addEventListener("click", handleRootClick);
@@ -1103,18 +1164,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     if (errorElement) errorElement.hidden = true;
     if (fallbackElement) fallbackElement.hidden = true;
 
-    markers = new CityMarkerLayer({
-      maplibre,
-      map,
-      cities: dataset.cities,
-      originCode: dataset.origin.code,
-      onSelectCity: (code) => {
-        urlTrackingEnabled = true;
-        hideTooltip();
-        selectCity(code, { fly: true, source: "user" });
-      }
-    });
-
+    setupMarkers();
     setupSearch();
     setupInitialState();
     bindMapInteractions();

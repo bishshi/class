@@ -206,7 +206,7 @@
 /* 概览条 */
 .cm-summary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(120px, 0.7fr)) minmax(240px, 1.5fr);
+  grid-template-columns: repeat(4, minmax(108px, 0.7fr)) minmax(240px, 1.5fr);
   gap: 0;
   margin-bottom: 14px;
   overflow: hidden;
@@ -1239,8 +1239,8 @@
   background: var(--cm-surface);
 }
 
-.cm-app:fullscreen .cm-summary,
-.cm-app:fullscreen .cm-insights,
+.cm-app:fullscreen [data-summary],
+.cm-app:fullscreen [data-rankings],
 .cm-app:fullscreen .cm-attribution,
 .cm-app:fullscreen .cm-fallback {
   display: none;
@@ -1264,7 +1264,7 @@
   }
 
   .cm-summary {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .cm-summary-item {
@@ -1272,7 +1272,7 @@
     border-bottom: 1px solid var(--cm-border);
   }
 
-  .cm-summary-item:nth-child(3) {
+  .cm-summary-item:nth-child(even) {
     border-right: 0;
   }
 
@@ -1409,4 +1409,38 @@
   .cm-spinner {
     animation: none;
   }
+}
+
+.cm-dimensions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 16px;
+}
+.cm-dimensions button {
+  padding: 10px 13px;
+  border: 1px solid var(--cm-border);
+  border-radius: 10px;
+  background: var(--cm-surface);
+  color: var(--cm-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cm-dimensions span { margin-left: 4px; font-size: 12px; opacity: .85; }
+[data-dimension="hometown"], [data-active-view="hometown"] { --stage-color: #ae5316; }
+[data-dimension="undergraduate"], [data-active-view="undergraduate"] { --stage-color: #235f9c; }
+[data-dimension="master"], [data-active-view="master"] { --stage-color: #7650a2; }
+[data-dimension="doctorate"], [data-active-view="doctorate"] { --stage-color: #ac3949; }
+[data-dimension="work"], [data-active-view="work"] { --stage-color: #197052; }
+.cm-dimensions button[aria-pressed="true"] {
+  color: white;
+  background: var(--stage-color, #24594f);
+  border-color: transparent;
+}
+.cm-dimensions button:hover { outline: 1px solid var(--cm-green-text); }
+.cm-app .cm-stage { --map-marker: var(--stage-color, #217357); --map-marker-text: white; }
+@media (max-width: 600px) {
+  .cm-dimensions button { padding: 9px; font-size: 13px; flex: 1 0 auto; }
 }

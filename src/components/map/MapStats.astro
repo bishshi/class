@@ -1,0 +1,96 @@
+---
+import type { MapStats } from "../../lib/map/types";
+interface Props { mapStats: MapStats; summary?: boolean }
+const { mapStats, summary } = Astro.props;
+---
+{summary ? (
+  <div class="cm-summary" aria-label="班级地图概览">
+    <div class="cm-summary-item">
+      <strong>{mapStats.publicPeopleCount}</strong>
+      <span>位公开同学</span>
+    </div>
+    <div class="cm-summary-item">
+      <strong>{mapStats.cityCount}</strong>
+      <span>座城市</span>
+    </div>
+    <div class="cm-summary-item">
+      <strong>{mapStats.provinceCount}</strong>
+      <span>个省级地区</span>
+    </div>
+    <div class="cm-summary-item"><strong>{mapStats.experienceCount}</strong><span>段公开经历</span></div>
+    {
+      mapStats.topCity ? (
+        <button
+          class="cm-top-city"
+          type="button"
+          data-map-jump-city={mapStats.topCity.code}
+          title="定位到人数最多的城市"
+        >
+          <span class="cm-top-city-label">人数最多城市</span>
+          <strong>{mapStats.topCity.name}</strong>
+          <small>{mapStats.topCity.province} · {mapStats.topCity.peopleCount} 位同学</small>
+        </button>
+      ) : (
+        <p class="cm-top-city cm-top-city-empty">还没有公开足迹，等待第一位同学点亮城市。</p>
+      )
+    }
+  </div>
+) : (
+  <section class="cm-insights" aria-label="班级足迹统计与排名">
+    <div class="cm-insight-card">
+      <div class="cm-insight-head">
+        <p class="cm-eyebrow">Provinces</p>
+        <h3>各省公开人数</h3>
+        <small>按人数排序，点击可定位省份</small>
+      </div>
+      {
+        mapStats.provinceRanking.length > 0 ? (
+          <ol class="cm-rank-list">
+            {mapStats.provinceRanking.map((province, index) => (
+              <li>
+                <button type="button" class="cm-rank-item" data-map-jump-province={province.code}>
+                  <span class="cm-rank-no">{index + 1}</span>
+                  <span class="cm-rank-main">
+                    <strong>{province.name}</strong>
+                    <small>{province.cityCount} 座城市</small>
+                  </span>
+                  <span class="cm-rank-count">{province.peopleCount} 人</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="cm-insight-empty">暂无公开的省级足迹。</p>
+        )
+      }
+    </div>
+
+    <div class="cm-insight-card">
+      <div class="cm-insight-head">
+        <p class="cm-eyebrow">Cities</p>
+        <h3>各城市公开人数</h3>
+        <small>按人数与城市名排序，点击可定位城市</small>
+      </div>
+      {
+        mapStats.cityRanking.length > 0 ? (
+          <ol class="cm-rank-list">
+            {mapStats.cityRanking.map((city, index) => (
+              <li>
+                <button type="button" class="cm-rank-item" data-map-jump-city={city.code}>
+                  <span class="cm-rank-no">{index + 1}</span>
+                  <span class="cm-rank-main">
+                    <strong>{city.name}</strong>
+                    <small>{city.province}</small>
+                  </span>
+                  <span class="cm-rank-count">{city.peopleCount} 人</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="cm-insight-empty">暂无公开的城市足迹。</p>
+        )
+      }
+    </div>
+  </section>
+)}
