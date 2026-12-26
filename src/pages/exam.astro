@@ -317,6 +317,7 @@ let questionNumber = 0;
                         <span>{question.number} 题</span>
                         <input
                           data-manual-score
+                          data-question-number={question.number}
                           data-points={question.points}
                           type="number"
                           min="0"
@@ -331,7 +332,12 @@ let questionNumber = 0;
                 </div>
               </section>
 
+              <div class="draft-tools">
+                <span id="draft-status" role="status">姓名、考号和答案会保存在本机。</span>
+                <button type="button" id="clear-draft">清除草稿</button>
+              </div>
               <button class="score-submit" type="submit">提交</button>
+              <div id="submit-error" role="alert" hidden></div>
 
               <div class="score-total" aria-live="polite">
                 <div>
@@ -469,63 +475,75 @@ let questionNumber = 0;
       ),
       manualScores: Object.fromEntries(
         [...document.querySelectorAll("[data-manual-score]")].map((input) => {
-          const label = input.closest(".manual-score-item");
-          const numberText = label?.querySelector("span")?.textContent ?? "";
-          const questionNumber = Number(numberText.match(/\d+/)?.[0] ?? 0);
+          const questionNumber = input.dataset.questionNumber;
 
           return [questionNumber, input.value];
         })
       )
     });
 
-    const saveDraft = () => {
-      localStorage.setItem(draftStorageKey, JSON.stringify(getDraft()));
+    const draftStatus = document.querySelector("#draft-status");
+    const submitError = document.querySelector("#submit-error");
+    let saveTimer;
+    const flushDraft = () => {
+      if (saveTimer == null) return;
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      try {
+        localStorage.setItem(draftStorageKey, JSON.stringify(getDraft()));
+        draftStatus.textContent = "姓名、考号和答案已保存在本机。";
+      } catch {
+        draftStatus.textContent = "草稿保存失败，离开页面可能丢失答案。";
+      }
     };
+    const saveDraft = () => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(flushDraft, 300);
+    };
+    window.addEventListener("pagehide", flushDraft);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) flushDraft();
+    });
 
     const restoreDraft = () => {
-      const draft = JSON.parse(localStorage.getItem(draftStorageKey) || "null");
-
-      if (!draft) {
+      let draft;
+      try {
+        const raw = localStorage.getItem(draftStorageKey);
+        if (raw === null) return;
+        draft = JSON.parse(raw);
+        if (!draft || typeof draft !== "object" || Array.isArray(draft)) throw new Error();
+      } catch {
+        draftStatus.textContent = "无法读取本机草稿，可以继续答题。";
         return;
       }
+      const text = value => typeof value === "string" ? value : "";
 
       if (candidateName) {
-        candidateName.value = draft.candidate?.name || "";
+        candidateName.value = text(draft.candidate?.name);
       }
 
       if (admissionNumber) {
-        admissionNumber.value = draft.candidate?.admissionNumber || "";
+        admissionNumber.value = text(draft.candidate?.admissionNumber);
       }
 
       if (seatNumber) {
-        seatNumber.value = draft.candidate?.seatNumber || admissionNumber?.value.slice(-2) || "";
+        seatNumber.value = admissionNumber?.value.slice(-2) || "";
       }
 
-      Object.entries(draft.choices || {}).forEach(([questionNumber, optionValue]) => {
-        const option = document.querySelector(
-          `[data-select-option][data-question-number="${questionNumber}"][data-option-value="${optionValue}"]`
-        );
-
-        option?.classList.add("is-selected");
+      document.querySelectorAll("[data-select-option]").forEach(option => {
+        const { questionNumber, optionValue } = option.dataset;
+        option.classList.toggle("is-selected", draft.choices?.[questionNumber] === optionValue);
       });
 
-      Object.entries(draft.fills || {}).forEach(([key, value]) => {
-        const [questionNumber, blankIndex] = key.split("-");
-        const input = document.querySelector(
-          `[data-fill-answer][data-question-number="${questionNumber}"][data-blank-index="${blankIndex}"]`
-        );
-
-        if (input) {
-          input.value = value;
-        }
+      document.querySelectorAll("[data-fill-answer]").forEach(input => {
+        const key = input.dataset.questionNumber + "-" + (input.dataset.blankIndex || "0");
+        input.value = text(draft.fills?.[key]);
       });
 
       document.querySelectorAll("[data-manual-score]").forEach((input) => {
-        const label = input.closest(".manual-score-item");
-        const numberText = label?.querySelector("span")?.textContent ?? "";
-        const questionNumber = Number(numberText.match(/\d+/)?.[0] ?? 0);
+        const questionNumber = input.dataset.questionNumber;
 
-        if (draft.manualScores?.[questionNumber] != null) {
+        if (typeof draft.manualScores?.[questionNumber] === "string") {
           input.value = draft.manualScores[questionNumber];
           clampManualScoreInput(input);
         }
@@ -570,9 +588,7 @@ let questionNumber = 0;
       });
 
       scorer?.querySelectorAll("[data-manual-score]").forEach((input) => {
-        const label = input.closest(".manual-score-item");
-        const numberText = label?.querySelector("span")?.textContent ?? "";
-        const questionNumber = Number(numberText.match(/\d+/)?.[0] ?? 0);
+        const questionNumber = input.dataset.questionNumber;
 
         if (questionNumber) {
           setAnswerCardState(questionNumber, Number(input.value) > 0);
@@ -762,12 +778,41 @@ let questionNumber = 0;
       };
     };
 
+    document.querySelector("#clear-draft").addEventListener("click", () => {
+      if (!confirm("清除本机草稿并重置姓名、考号和所有答案？已提交的成绩会保留。")) return;
+      try {
+        localStorage.removeItem(draftStorageKey);
+      } catch {
+        draftStatus.textContent = "无法清除本机草稿，请检查浏览器存储设置。";
+        return;
+      }
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      [candidateName, admissionNumber, seatNumber, ...document.querySelectorAll("[data-fill-answer]")]
+        .forEach(input => { input.value = ""; });
+      document.querySelectorAll("[data-select-option]").forEach(option => option.classList.remove("is-selected"));
+      scorer.reset();
+      syncCandidateInfo();
+      updateAnswerCardStates();
+      updateScores();
+      submitError.hidden = true;
+      draftStatus.textContent = "本机草稿已清除。";
+    });
+
     scorer?.addEventListener("submit", (event) => {
       event.preventDefault();
+      flushDraft();
       const result = updateScores();
 
       if (result) {
-        sessionStorage.setItem("examResult", JSON.stringify(result));
+        try {
+          sessionStorage.setItem("examResult", JSON.stringify(result));
+        } catch {
+          submitError.hidden = false;
+          submitError.textContent = "成绩保存失败，未交卷。答案仍在当前页，请检查浏览器存储设置后重试。";
+          submitError.scrollIntoView({ block: "nearest" });
+          return;
+        }
         window.location.href = "/exam/result/";
       }
     });
@@ -783,20 +828,22 @@ let questionNumber = 0;
         document
           .querySelectorAll(`[data-select-option][data-question-number="${questionNumber}"]`)
           .forEach((option) => option.classList.toggle("is-selected", option === button));
-        updateAnswerCardStates();
+        setAnswerCardState(questionNumber, true);
         saveDraft();
       });
     });
     document.querySelectorAll("[data-fill-answer]").forEach((input) => {
       input.addEventListener("input", () => {
-        updateAnswerCardStates();
+        const number = input.dataset.questionNumber;
+        const blanks = document.querySelectorAll(`[data-fill-answer][data-question-number="${number}"]`);
+        setAnswerCardState(number, [...blanks].some(blank => blank.value.trim()));
         saveDraft();
       });
     });
     scorer?.querySelectorAll("[data-manual-score]").forEach((input) => {
       input.addEventListener("input", () => {
         clampManualScoreInput(input);
-        updateAnswerCardStates();
+        setAnswerCardState(input.dataset.questionNumber, Number(input.value) > 0);
         saveDraft();
       });
     });

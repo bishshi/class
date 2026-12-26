@@ -1864,6 +1864,24 @@ h2 {
   text-align: right;
 }
 
+.draft-tools, #submit-error {
+  padding: 0 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.draft-tools button {
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  color: var(--green-deep);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#submit-error { color: #a13228; }
+
 .score-submit {
   min-height: 44px;
   border: 0;

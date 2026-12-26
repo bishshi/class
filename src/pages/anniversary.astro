@@ -1,4 +1,5 @@
 ---
+import { existsSync } from "node:fs";
 import "../styles/anniversary.css";
 import Fancybox from "../components/Fancybox.astro";
 import SeoHead from "../components/SeoHead.astro";
@@ -38,6 +39,8 @@ const gallery = [
 
 const backgroundMusic = "/assets/anniversary/background-music.mp3";
 const anniversaryVideo = "/assets/anniversary/anniversary-video.mp4";
+const hasMusic = existsSync("public" + backgroundMusic);
+const hasVideo = existsSync("public" + anniversaryVideo);
 const videoPoster = "/assets/campus-hero.png";
 const anniversaryDescription =
   "高平一中2024届612班毕业周年专题，重温三年里的时间切片、班级影像和毕业后的共同回忆。";
@@ -92,16 +95,15 @@ const anniversaryDescription =
             <a class="secondary-action" href="/gallery/">去照片墙</a>
           </div>
         </div>
-        <aside class="music-player" aria-label="背景音乐">
+        {hasMusic && <aside class="music-player" aria-label="背景音乐">
           <span class="music-mark" aria-hidden="true">♪</span>
           <div class="music-copy">
             <strong>背景乐</strong>
-            <span>替换 public/assets/anniversary/background-music.mp3</span>
           </div>
           <audio controls preload="metadata" loop>
             <source src={backgroundMusic} type="audio/mpeg" />
           </audio>
-        </aside>
+        </aside>}
         <div class="hero-count">
           <strong>2</strong>
           <span>周年纪念</span>
@@ -139,7 +141,7 @@ const anniversaryDescription =
           <p class="eyebrow">Replay</p>
           <h2 id="gallery-title">一些会自己发光的画面</h2>
         </div>
-        <div class="video-feature" aria-label="周年视频">
+        {hasVideo && <div class="video-feature" aria-label="周年视频">
           <div class="video-frame">
             <video controls preload="metadata" poster={videoPoster}>
               <source src={anniversaryVideo} type="video/mp4" />
@@ -148,11 +150,8 @@ const anniversaryDescription =
           <div class="video-caption">
             <p class="eyebrow">Film</p>
             <h3>周年视频</h3>
-            <p>
-              替换 public/assets/anniversary/anniversary-video.mp4，这里会显示为专题视频播放区。
-            </p>
           </div>
-        </div>
+        </div>}
         <div class="photo-strip">
           {
             gallery.map((src, index) => (

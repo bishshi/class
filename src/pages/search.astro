@@ -122,6 +122,9 @@ const isConfigured = Boolean(typesenseConfig.host && typesenseConfig.apiKey);
             option.textContent = `${value}（${count}）`;
             select.append(option);
           });
+          if (current && !values.some(item => item.value === current)) {
+            select.add(new Option(current, current));
+          }
           select.value = current;
         };
 
@@ -212,6 +215,7 @@ const isConfigured = Boolean(typesenseConfig.host && typesenseConfig.apiKey);
         };
 
         const search = async () => {
+          clearTimeout(debounceTimer);
           requestController?.abort();
           requestController = new AbortController();
           status.textContent = "正在寻找记忆……";
@@ -276,6 +280,7 @@ const isConfigured = Boolean(typesenseConfig.host && typesenseConfig.apiKey);
           search();
         });
         input.addEventListener("input", () => {
+          requestController?.abort();
           clearTimeout(debounceTimer);
           page = 1;
           debounceTimer = setTimeout(search, 280);
