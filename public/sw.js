@@ -88,6 +88,13 @@ const networkFirstNavigation = async (request, event) => {
 };
 
 const cacheFirst = async (request, event) => {
+  // 预缓存用 URL 写入，而模块请求可能带 Origin。服务器返回 Vary: Origin 时，
+  // 仅对清单内的同源构建资源按写入时的完整 URL 查找，保留查询参数。
+  const url = new URL(request.url);
+  if (url.pathname.startsWith("/_astro/") && PRECACHE_URLS.includes(url.pathname + url.search)) {
+    const precached = await matchCached(request.url, { cacheName: PRECACHE_CACHE });
+    if (precached) return precached;
+  }
   const cachedResponse = await matchCached(request);
 
   if (cachedResponse) {
