@@ -1,3 +1,4 @@
+import { editJourney } from "./lib/edit-journey.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { createCityResolver } from "./lib/city-lookup.mjs";
@@ -46,6 +47,8 @@ const mapActions = new Set(["keep", "enable", "revoke"]);
 
 const sectionAliases = new Map([
   ...textFields.map((field) => [field.toLowerCase(), field]),
+  ...["journeyAction", "journeyId", "journeyType", "startYear", "endYear", "isCurrent",
+    "organization", "organizationConsent"].map(field => [field.toLowerCase(), field]),
   ["clearfields", "clearFields"],
   ["mapaction", "mapAction"],
   ["mapcitycode", "mapCityCode"],
@@ -69,6 +72,7 @@ function parseIssueForm(body) {
 
     const start = matches[index].index + matches[index][0].length;
     const end = index + 1 < matches.length ? matches[index + 1].index : body.length;
+    if (Object.hasOwn(result, field)) throw new Error("重复表单字段 " + field);
     result[field] = normalizeValue(body.slice(start, end));
   }
 
@@ -178,7 +182,13 @@ function resolveMapConfig(existing, input, cityResolver) {
 
   const hasConsent = parseConsent(input.mapConsent);
   const oldCityCode = typeof oldMap?.cityCode === "string" ? oldMap.cityCode.trim() : "";
-  if (oldMap?.locations) throw new Error("多段经历请使用经历编辑表单");
+  if (oldMap?.locations) {
+    if (action !== "keep" || input.mapCityCode) throw new Error("多段经历请使用更新一段成长足迹表单");
+    if (input.location === existing.location) return { map: oldMap, action };
+    // 资料中的所在地变化时撤下当前点，不能影响其余已授权历史。
+    const locations = oldMap.locations.map(item => item.current ? { ...item, visible: false } : item);
+    return { map: { ...oldMap, locations }, action, forcedDisabled: true };
+  }
   const oldEnabled = Boolean(oldMap?.enabled);
   const cityInput = resolveCityInput(input.mapCityCode, cityResolver);
   const inputCityCode = cityInput.code;
@@ -305,7 +315,7 @@ function formatPerson(person) {
   ];
   if (person.map?.locations) {
     lines[lines.length - 1] += ",";
-    lines.push("    map: " + quote(person.map));
+    lines.push("    map: " + JSON.stringify(person.map, null, 2).replaceAll("\n", "\n    "));
   } else if (person.map) {
     lines[lines.length - 1] += ",";
     lines.push(
@@ -329,13 +339,24 @@ ${people.map(formatPerson).join(",\n")}
 
 function main() {
   const input = parseIssueForm(issueBody);
-  assertValidRequiredFields(input);
+  const journey = Object.hasOwn(input, "journeyAction");
+  if (!journey) assertValidRequiredFields(input);
   const clearFieldSet = parseClearFields(input.clearFields);
   const cityResolver = loadCityDictionary();
 
   const { peopleIntro, people } = readPeopleModule(peoplePath);
   const existingIndex = people.findIndex((person) => person.slug === input.slug);
   const existing = existingIndex >= 0 ? people[existingIndex] : null;
+  if (journey) {
+    if (!existing) throw new Error("请先创建同学资料并核对 slug");
+    if (input.mapAction || input.name) throw new Error("请勿混合提交成长足迹和个人资料");
+    const map = editJourney(existing.map, input, cityResolver);
+    if (map) existing.map = map;
+    else delete existing.map;
+    writeFileSync(peoplePath, formatPeopleModule(peopleIntro, people), "utf8");
+    console.log("已处理成长足迹：" + input.journeyAction);
+    return;
+  }
   const mapResult = resolveMapConfig(existing, input, cityResolver);
   const nextPerson = buildPerson({ existing, input, clearFieldSet, mapResult });
 

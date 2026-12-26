@@ -602,3 +602,45 @@ test("经历按授权过滤，跨城市、同省和全国按同学去重", () =>
     }
   });
 });
+
+test("经历 Issue 单段增改撤、单位授权、旧记录迁移和普通资料更新", () => {
+  withTempWorkspace(workspace => {
+    const slug = "student-a";
+    const consent = "- [X] 明确授权";
+    const request = { slug, journeyId: "master-1", journeyAction: "add", journeyType: "master",
+      mapCityCode: "山西太原", startYear: "2024", organization: "甲大学", mapConsent: consent, organizationConsent: consent };
+    const records = () => JSON.parse(JSON.stringify(readPeople(workspace.peoplePath).people[0].map ?? {}));
+    const original = readFileSync(workspace.peoplePath, "utf8");
+    for (const patch of [{ mapConsent: "- [ ] 未授权" }, { organizationConsent: "" }, { startYear: "20" },
+      { journeyId: "current" }, { slug: "missing" }, { journeyAction: "update" }]) {
+      assert.notEqual(runUpdate(workspace, { ...request, ...patch }).status, 0);
+      assert.equal(readFileSync(workspace.peoplePath, "utf8"), original);
+    }
+    function submit(fields: Record<string, string>) {
+      const result = runUpdate(workspace, fields);
+      assert.equal(result.status, 0, result.stderr);
+    }
+    submit(request);
+    assert.equal(records().locations.length, 2);
+    assert.equal(records().locations[0].type, "current");
+    assert.equal(records().locations[1].organizationVisible, true);
+    submit({ ...request, journeyAction: "update", mapCityCode: "上海", organization: "", endYear: "2026" });
+    assert.equal(records().locations[1].cityCode, "310100");
+    assert.equal(records().locations[1].organization, undefined);
+    submit({ ...request, journeyId: "work-1", journeyType: "work", isCurrent: consent });
+    assert.equal(records().locations.length, 2);
+    assert.equal(records().locations[1].current, true);
+    const before = records();
+    const form = personToSections(readPeople(workspace.peoplePath).people[0]);
+    submit(form);
+    assert.deepEqual(records(), before);
+    submit({ ...form, location: "杭州" });
+    assert.equal(records().locations[1].visible, false);
+    assert.equal(records().locations[0].visible, true);
+    submit({ slug, journeyAction: "remove", journeyId: "work-1" });
+    assert.equal(records().locations.length, 1);
+    submit({ slug, journeyAction: "revoke-all" });
+    assert.deepEqual(records(), {});
+    assert.equal(readPeople(workspace.peoplePath).people[1].map?.cityCode, "140581");
+  });
+});

@@ -313,3 +313,14 @@ test("个人成长足迹可分享、定位和返回班级地图", async ({ page 
   expect(new URL(page.url()).searchParams.has("person")).toBe(false);
   expect(pageErrors).toEqual([]);
 });
+
+test("个人主页仅列出授权经历，链接指向同一人的地图", async ({ page }) => {
+  test.skip(!dataset.cities.length, "暂无公开同学");
+  const person = dataset.cities[0].people[0];
+  await page.goto("/people/" + person.slug + "/");
+  const card = page.locator("[data-profile-journey]");
+  await expect(card).toContainText(dataset.cities[0].name);
+  await card.locator("a").click();
+  await expect(page.locator(".cm-timeline")).toBeVisible({ timeout: 25000 });
+  await expect(page.locator("[data-city-title]")).toHaveText(person.name);
+});
