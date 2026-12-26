@@ -92,7 +92,8 @@ export async function prepareImages({ dir, logger }) {
           if (!relative(root, imagePath).startsWith("assets" + sep)) {
             throw new Error("无效图片路径 " + src);
           }
-          const gallery = attrs.class?.split(/\s+/).includes("scrap-image-file") && !attrs.srcset;
+          const gallery = !attrs.srcset && (Object.hasOwn(attrs, "data-preview") ||
+            attrs.class?.split(/\s+/).includes("scrap-image-file"));
           const input = !sizes.has(src) || (gallery && !previews.has(src)) ? await readFile(imagePath) : null;
           if (!sizes.has(src)) {
             sizes.set(src, await imageMetadata(input, src));

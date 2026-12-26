@@ -9,7 +9,6 @@ export const site = {
     "把散落在相册、聊天记录和心里的瞬间放回同一个地方。这里先留给高中的三年，也留给一年后的我们。",
   description:
     "高平一中2024届612班纪念网站，收录三年时间线、班级照片、青春刊物和同学近况，保存我们共同走过的高中时光。",
-  anniversary: "2024.06 - 2026.06 · 毕业周年纪念",
   heroImage: "/assets/article-images/8a3b0c106f2dbe82.webp",
   footer: "高平一中612班纪念网站"
 };
@@ -45,20 +44,9 @@ export const navItems = [
   { label: "搜索", href: "/search/", icon: "magnifying-glass", iconOnly: true }
 ];
 
-const leavingCampusDate = "2024-06-08";
-const millisecondsPerDay = 24 * 60 * 60 * 1000;
+export const leavingCampusDate = "2024-06-08";
 
-const getDaysSince = (date: string) => {
-  const [year, month, day] = date.split("-").map(Number);
-  const start = Date.UTC(year, month - 1, day);
-  const now = new Date();
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-
-  return Math.max(0, Math.floor((today - start) / millisecondsPerDay));
-};
-
-export const stats = [
-  { value: "1095+", label: "一起经过的高中日子" },
-  { value: String(getDaysSince(leavingCampusDate)), label: "离开校园后的日子", daysSinceDate: leavingCampusDate },
-  { value: "∞", label: "还会被想起的瞬间" }
-];
+export function daysSinceLeaving(now = new Date()) {
+  const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format(now);
+  return Math.max(0, Math.floor((Date.parse(date) - Date.parse(leavingCampusDate)) / 86400000));
+}

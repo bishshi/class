@@ -1,4 +1,5 @@
 ---
+import TopicGrid from "../components/TopicGrid.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Fancybox from "../components/Fancybox.astro";
 import Icon from "../components/Icon.astro";
@@ -8,10 +9,15 @@ import RandomMemory from "../components/RandomMemory.astro";
 import { galleryIntro, photoTopics } from "../data/photos";
 import { featuredMessage, messages, messagesIntro } from "../data/messages";
 import { people, peopleIntro } from "../data/people";
-import { site, stats } from "../data/site";
+import { site, daysSinceLeaving, leavingCampusDate } from "../data/site";
 import { timeline, timelineIntro } from "../data/timeline";
 import { articles, featuredArticles } from "../data/articles";
 
+const stats = [
+  { value: "1095+", label: "一起经过的高中日子" },
+  { value: articles.length, label: "收录的青春刊物" },
+  { value: "∞", label: "还会被想起的瞬间" }
+];
 const previewTimeline = timeline.slice(0, 4);
 const previewPhotoTopics = photoTopics.slice(0, 4);
 const previewPeople = people.slice(0, 6);
@@ -32,7 +38,7 @@ const heroRestTail = heroRest.slice(4);
         <span>ARCHIVE NO. 612</span>
         <span>{site.cohort} · 高平一中</span>
       </div>
-      <p class="eyebrow">{site.anniversary}</p>
+      <p class="eyebrow"><time datetime={leavingCampusDate}>{leavingCampusDate.replaceAll("-", ".")}</time> · 离开校园已 <strong data-days-since>{daysSinceLeaving()}</strong> 天</p>
       <h1>
         <span>{heroLead}，</span>
         <span>{heroRestLead}</span>
@@ -75,7 +81,7 @@ const heroRestTail = heroRest.slice(4);
     {
       stats.map((item) => (
         <div class="stat">
-          <strong data-days-since={item.daysSinceDate}>{item.value}</strong>
+          <strong>{item.value}</strong>
           <span>{item.label}</span>
         </div>
       ))
@@ -144,23 +150,7 @@ const heroRestTail = heroRest.slice(4);
           <p>{galleryIntro.text}</p>
         </div>
 
-        <div class="photo-grid">
-          {
-            previewPhotoTopics.map((topic) => (
-              <a
-                class="photo-card topic-card"
-                href={`/gallery/${topic.slug}/`}
-                
-              >
-                {topic.cover && <img class="card-bg-img" src={topic.cover} alt="" loading="lazy" decoding="async" />}
-                <div>
-                  <strong>{topic.title}</strong>
-                  <span>{topic.text}</span>
-                </div>
-              </a>
-            ))
-          }
-        </div>
+        <TopicGrid topics={previewPhotoTopics} />
 
         <a class="section-link" href="/gallery/">查看全部照片</a>
       </div>
@@ -276,31 +266,9 @@ const heroRestTail = heroRest.slice(4);
     </section>
   </main>
   <script>
-    const daysEl = document.querySelector<HTMLElement>("[data-days-since]");
-    const startDate = daysEl?.dataset.daysSince;
-    if (daysEl && startDate) {
-      const [y, m, d] = startDate.split("-").map(Number);
-      const startUtc = Date.UTC(y, m - 1, d);
-      const parts = new Intl.DateTimeFormat("zh-CN", {
-        timeZone: "Asia/Shanghai",
-        year: "numeric",
-        month: "numeric",
-        day: "numeric"
-      }).formatToParts(new Date());
-      const map = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-      const todayUtc = Date.UTC(Number(map.year), Number(map.month) - 1, Number(map.day));
-      const days = Math.max(0, Math.floor((todayUtc - startUtc) / 86400000));
-      daysEl.textContent = String(days);
-    }
+    import { daysSinceLeaving } from "../data/site";
+    const daysEl = document.querySelector("[data-days-since]");
+    if (daysEl) daysEl.textContent = String(daysSinceLeaving());
   </script>
   <NewYear2027Dialog />
 </BaseLayout>
-
-<style>
-  @media (max-width: 560px) {
-    .hero-actions :global(.random-memory-button) {
-      grid-column: auto;
-      grid-row: auto;
-    }
-  }
-</style>
