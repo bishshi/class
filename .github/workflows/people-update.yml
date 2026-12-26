@@ -21,6 +21,10 @@ jobs:
   update-people:
     if: contains(github.event.issue.labels.*.name, 'people-update') || startsWith(github.event.issue.title, 'people:')
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        # 显式使用 bash，让 Actions 启用 pipefail，保留 tee 前的失败状态。
+        shell: bash
     steps:
       - name: Checkout
         uses: actions/checkout@v4
