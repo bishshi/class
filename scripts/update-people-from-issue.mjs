@@ -178,6 +178,7 @@ function resolveMapConfig(existing, input, cityResolver) {
 
   const hasConsent = parseConsent(input.mapConsent);
   const oldCityCode = typeof oldMap?.cityCode === "string" ? oldMap.cityCode.trim() : "";
+  if (oldMap?.locations) throw new Error("多段经历请使用经历编辑表单");
   const oldEnabled = Boolean(oldMap?.enabled);
   const cityInput = resolveCityInput(input.mapCityCode, cityResolver);
   const inputCityCode = cityInput.code;
@@ -302,7 +303,10 @@ function formatPerson(person) {
     `    favoriteMemory: ${quote(person.favoriteMemory)},`,
     `    contact: ${quote(person.contact ?? "")}`
   ];
-  if (person.map) {
+  if (person.map?.locations) {
+    lines[lines.length - 1] += ",";
+    lines.push("    map: " + quote(person.map));
+  } else if (person.map) {
     lines[lines.length - 1] += ",";
     lines.push(
       `    map: { enabled: ${Boolean(person.map.enabled)}, cityCode: ${quote(person.map.cityCode ?? "")} }`

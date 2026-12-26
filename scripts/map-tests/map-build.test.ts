@@ -568,3 +568,37 @@ test("构建脚本：无效城市字典、未知城市代码、重复/非法 slu
     assert.match(result.stderr, /不是最新状态|缺少/);
   });
 });
+
+test("经历按授权过滤，跨城市、同省和全国按同学去重", () => {
+  withTempWorkspace(({ peoplePath, outDir }) => {
+    const { people } = readPeople(peoplePath);
+    const locations = [
+      { id: "home", type: "hometown", cityCode: "140581", visible: true },
+      { id: "study", type: "master", cityCode: "140100", visible: true, organization: "私有单位" },
+      { id: "job", type: "work", cityCode: "140100", visible: true, current: true,
+        organization: "公开单位", organizationVisible: true },
+      { id: "hidden", type: "doctorate", cityCode: "310100" }
+    ];
+    const env = { MAP_PEOPLE_PATH: peoplePath, MAP_OUT_DIR: outDir };
+    function build(items: unknown[]) {
+      const records = people.map((person, i) => ({ ...person, map: { enabled: i === 0, locations: items } }));
+      writeFileSync(peoplePath, "export const peopleIntro = {}; export const people = " + JSON.stringify(records));
+      return runBuild(env);
+    }
+    const result = build(locations);
+    assert.equal(result.status, 0, result.stderr);
+    const json = readFileSync(path.join(outDir, "src/data/class-map.generated.json"), "utf8");
+    assert.doesNotMatch(json, /私有单位|student-b|doctorate|310100|wx-demo|示例大学/);
+    assert.match(json, /公开单位/);
+    const { stats, cities } = JSON.parse(json);
+    assert.equal(stats.experienceCount, 3);
+    assert.equal(stats.publicPeopleCount, 1);
+    assert.equal(stats.provinceRanking[0].peopleCount, 1);
+    assert.equal(cities.length, 2);
+    assert.ok(cities.every((city: { peopleCount: number }) => city.peopleCount === 1));
+    for (const change of [{ id: "job" }, { current: true }, { type: "hometown" },
+      { startYear: 2025, endYear: 2024 }, { visible: "true" }]) {
+      assert.notEqual(build([...locations, { ...locations[1], id: "other", ...change }]).status, 0);
+    }
+  });
+});

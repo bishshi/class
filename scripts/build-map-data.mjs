@@ -1,3 +1,5 @@
+import { publicLocations } from "./lib/map-locations.mjs";
+import { rankCities, compareRank } from "../src/lib/map/journeys.ts";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -127,7 +129,7 @@ function validateCities(dictionary) {
   return validCities;
 }
 
-function validatePeople(people, cityCodeSet, cityByCode) {
+function validatePeople(people, cityByCode) {
   if (!Array.isArray(people)) {
     fail("people.ts 中的 people 必须是数组。");
     return;
@@ -135,7 +137,7 @@ function validatePeople(people, cityCodeSet, cityByCode) {
 
   const seenSlugs = new Set();
   const publishedPeople = [];
-  const cityCounts = new Map();
+
 
   for (const [index, person] of people.entries()) {
     const prefix = `people[${index}]`;
@@ -165,37 +167,30 @@ function validatePeople(people, cityCodeSet, cityByCode) {
       continue;
     }
 
-    const cityCode = typeof mapConfig.cityCode === "string" ? mapConfig.cityCode.trim() : "";
-    if (cityCode) {
-      if (!/^\d{6}$/.test(cityCode)) {
-        fail(`${prefix}.map.cityCode「${cityCode}」必须是六位数字行政区划代码。`);
-      } else if (!cityCodeSet.has(cityCode)) {
-        fail(`${prefix}.map.cityCode「${cityCode}」不在 src/data/cities.json 城市字典中。`);
-      }
+    let locations;
+    try {
+      locations = publicLocations(mapConfig, cityByCode);
+    } catch (error) {
+      fail(prefix + ".map: " + error.message);
+      continue;
     }
-
-    if (mapConfig.enabled) {
-      if (!cityCode) {
-        fail(`${prefix} 已开启地图公开（map.enabled=true），但没有填写 map.cityCode。`);
-        continue;
-      }
+    for (const [cityCode, entries] of Map.groupBy(locations, item => item.cityCode)) {
       const entry = cityByCode.get(cityCode);
-      if (!entry) continue;
       const publicPerson = {
+        locations: entries,
         slug,
         initial: String(person.initial ?? ""),
         name: String(person.name ?? ""),
         photo: String(person.photo ?? ""),
-        school: String(person.school ?? ""),
+        school: mapConfig.locations ? "" : String(person.school ?? ""),
         direction: String(person.direction ?? ""),
         keywords: Array.isArray(person.keywords) ? person.keywords.map(String) : []
       };
       publishedPeople.push({ cityCode, entry, person: publicPerson });
-      cityCounts.set(cityCode, (cityCounts.get(cityCode) ?? 0) + 1);
     }
   }
 
-  return { publishedPeople, cityCounts };
+  return { publishedPeople };
 }
 
 function roundNumber(value) {
@@ -492,53 +487,8 @@ function buildPublicMapDataset(publishedPeople, cityByCode) {
       peopleCount: cityPeople.length,
       aliases: Array.isArray(entry.aliases) ? [...entry.aliases] : []
     }))
-    .sort(
-      (left, right) =>
-        right.peopleCount - left.peopleCount ||
-        left.name.localeCompare(right.name, "zh-CN") ||
-        left.code.localeCompare(right.code)
-    );
-
-  const cityRanking = mapCities.map((city) => ({
-    code: city.code,
-    name: city.name,
-    fullName: city.fullName,
-    province: city.province,
-    provinceCode: city.provinceCode,
-    peopleCount: city.peopleCount
-  }));
-
-  const provinceGroups = new Map();
-  for (const city of mapCities) {
-    const existing = provinceGroups.get(city.provinceCode);
-    if (existing) {
-      existing.peopleCount += city.peopleCount;
-      existing.cityCount += 1;
-    } else {
-      provinceGroups.set(city.provinceCode, {
-        code: city.provinceCode,
-        name: city.province,
-        peopleCount: city.peopleCount,
-        cityCount: 1
-      });
-    }
-  }
-
-  const provinceRanking = [...provinceGroups.values()].sort(
-    (left, right) =>
-      right.peopleCount - left.peopleCount ||
-      left.name.localeCompare(right.name, "zh-CN") ||
-      left.code.localeCompare(right.code)
-  );
-
-  const stats = {
-    publicPeopleCount: mapCities.reduce((total, city) => total + city.peopleCount, 0),
-    cityCount: mapCities.length,
-    provinceCount: provinceGroups.size,
-    topCity: cityRanking[0] ?? null,
-    provinceRanking,
-    cityRanking
-  };
+    .sort(compareRank);
+  const stats = rankCities(mapCities);
 
   const originCity = cityByCode.get("140581");
   if (!originCity) {
@@ -561,10 +511,9 @@ function buildPublicMapDataset(publishedPeople, cityByCode) {
 async function build() {
   const dictionary = JSON.parse(readFileSync(citiesPath, "utf8"));
   const cities = validateCities(dictionary);
-  const cityCodeSet = new Set(cities.map((city) => city.code));
   const cityByCode = new Map(cities.map((city) => [city.code, city]));
   const { people } = readPeopleModule(peoplePath);
-  const { publishedPeople, cityCounts } = validatePeople(people, cityCodeSet, cityByCode);
+  const { publishedPeople } = validatePeople(people, cityByCode);
 
   const atlas = readAtlas();
   const provinceCollection = feature(atlas, atlas.objects.provinces);
@@ -764,7 +713,7 @@ async function build() {
       throw new Error(`地图生成物不是最新状态：\n- ${checks.join("\n- ")}\n请运行 pnpm map:build 重新生成。`);
     }
     console.log(
-      `[map] 校验通过：${cities.length} 个城市字典条目，${publishedPeople.length} 位公开同学，${cityCounts.size} 座公开城市，${provinces.length} 个省级边界，${prefectureFeatures.length} 个地级边界。`
+      `[map] 校验通过：${cities.length} 个城市字典条目，${mapDataset.stats.publicPeopleCount} 位公开同学，${mapDataset.stats.cityCount} 座公开城市，${provinces.length} 个省级边界，${prefectureFeatures.length} 个地级边界。`
     );
     return;
   }
@@ -786,7 +735,7 @@ async function build() {
     `[map] 已生成 ${provinces.length} 个省级边界、${prefectureFeatures.length} 个地级边界（${prefectureFiles.size} 个省级分片），版本 ${dataVersion}。`
   );
   console.log(
-    `[map] 当前公开数据：${publishedPeople.length} 位同学，${cityCounts.size} 座城市（${cities.length} 个字典条目）。`
+    `[map] 当前公开数据：${mapDataset.stats.publicPeopleCount} 位同学，${mapDataset.stats.cityCount} 座城市（${cities.length} 个字典条目）。`
   );
 }
 

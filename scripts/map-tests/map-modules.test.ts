@@ -39,6 +39,7 @@ function person(slug: string, name: string, direction: string, school = "示例�
     photo: "",
     school,
     direction,
+    locations: [],
     keywords: ["关键词"]
   };
 }
@@ -89,6 +90,7 @@ const gaoping = city(
 const dataset: MapDataset = {
   cities: [beijing, gaoping],
   stats: {
+    experienceCount: 2,
     publicPeopleCount: 2,
     cityCount: 2,
     provinceCount: 2,

@@ -16,6 +16,13 @@
       "latitude": 39.9042,
       "people": [
         {
+          "locations": [
+            {
+              "type": "current",
+              "cityCode": "110100",
+              "current": true
+            }
+          ],
           "slug": "student-a",
           "initial": "A",
           "name": "同学 A",
@@ -51,6 +58,13 @@
       "latitude": 35.798,
       "people": [
         {
+          "locations": [
+            {
+              "type": "current",
+              "cityCode": "140581",
+              "current": true
+            }
+          ],
           "slug": "biss",
           "initial": "BI",
           "name": "毕爽爽",
@@ -80,6 +94,7 @@
   ],
   "stats": {
     "publicPeopleCount": 2,
+    "experienceCount": 2,
     "cityCount": 2,
     "provinceCount": 2,
     "topCity": {
