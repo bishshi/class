@@ -12,6 +12,7 @@ export function getStaticPaths() {
 }
 
 const { topic } = Astro.props;
+const photos = topic.photos.toSorted((a, b) => Number(Boolean(b.image)) - Number(Boolean(a.image)));
 ---
 
 <BaseLayout
@@ -34,7 +35,7 @@ const { topic } = Astro.props;
       <div class="section-inner">
         <div class="scrapbook">
           {
-            topic.photos.map((photo) => (
+            photos.map((photo) => (
               <article class="scrap-photo">
                 {photo.image ? (
                   <a
@@ -56,7 +57,7 @@ const { topic } = Astro.props;
                   </a>
                 ) : (
                   <div class="scrap-frame">
-                    <div class="scrap-image scrap-placeholder" aria-hidden="true"></div>
+                    <div class="scrap-image scrap-placeholder"><span>等待补充回忆</span></div>
                     <div class="scrap-copy">
                       <strong>{photo.title}</strong>
                       <span>{photo.caption}</span>
@@ -71,3 +72,13 @@ const { topic } = Astro.props;
     </section>
   </main>
 </BaseLayout>
+
+<style>
+  .scrap-placeholder { display: grid; place-items: center; }
+  .scrap-placeholder span {
+    padding: 6px 12px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 14px;
+  }
+</style>

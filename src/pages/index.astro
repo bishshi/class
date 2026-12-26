@@ -1,4 +1,5 @@
 ---
+import TopicGrid from "../components/TopicGrid.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Fancybox from "../components/Fancybox.astro";
 import Icon from "../components/Icon.astro";
@@ -149,23 +150,7 @@ const heroRestTail = heroRest.slice(4);
           <p>{galleryIntro.text}</p>
         </div>
 
-        <div class="photo-grid">
-          {
-            previewPhotoTopics.map((topic) => (
-              <a
-                class="photo-card topic-card"
-                href={`/gallery/${topic.slug}/`}
-                
-              >
-                {topic.cover && <img class="card-bg-img" src={topic.cover} alt="" loading="lazy" decoding="async" />}
-                <div>
-                  <strong>{topic.title}</strong>
-                  <span>{topic.text}</span>
-                </div>
-              </a>
-            ))
-          }
-        </div>
+        <TopicGrid topics={previewPhotoTopics} />
 
         <a class="section-link" href="/gallery/">查看全部照片</a>
       </div>

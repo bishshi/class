@@ -3,7 +3,7 @@ import type { PhotoTopic } from "../photo-types";
 export const bjrzTopic: PhotoTopic = {
   slug: "bjrz",
   title: "班级日志",
-  text: "来自 bjrz 图床合集的班级日志照片，把日常片段按时间顺序收在这里。",
+  text: "那些年，一页一页写下的班级日常。",
   cover: "/assets/bjrz/bjrz-01.png",
   photos: [
     {

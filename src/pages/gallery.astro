@@ -1,11 +1,12 @@
 ---
+import TopicGrid from "../components/TopicGrid.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { galleryIntro, photoTopics } from "../data/photos";
 import { site } from "../data/site";
 ---
 
 <BaseLayout title={`${galleryIntro.title} · ${site.className}`} description={galleryIntro.text}>
-  <main class="page-main">
+  <main class="page-main gallery-index">
     <section class="page-hero">
       <div class="section-inner">
         <a class="back-link" href="/">返回首页</a>
@@ -17,22 +18,7 @@ import { site } from "../data/site";
 
     <section class="gallery-band">
       <div class="section-inner">
-        <div class="photo-grid page-grid">
-          {
-            photoTopics.map((topic) => (
-              <a
-                class="photo-card topic-card"
-                href={`/gallery/${topic.slug}/`}
-              >
-                {topic.cover && <img class="card-bg-img" src={topic.cover} alt="" loading="lazy" decoding="async" />}
-                <div>
-                  <strong>{topic.title}</strong>
-                  <span>{topic.text}</span>
-                </div>
-              </a>
-            ))
-          }
-        </div>
+        <TopicGrid topics={photoTopics} />
       </div>
     </section>
   </main>
