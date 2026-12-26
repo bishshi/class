@@ -69,9 +69,9 @@ export function createCityResolver(cities) {
       .join("、");
 
   const assertProvinceDisambiguation = (raw, city, provinceName) => {
-    if (city && provinceName && city.province !== provinceName) {
+    if (city && provinceName && (city.province !== provinceName || provinceName.endsWith("省"))) {
       throw new Error(
-        `「${raw}」是省级名称，同时匹配到${city.province}${city.fullName}（${city.code}）；请填写具体城市名（如省份+城市名「${provinceName}${city.name}」）或六位城市代码。`
+        `「${raw}」是省级名称，同时匹配到${city.province}${city.fullName}（${city.code}）；请填写具体城市名（如「${city.province}${city.fullName}」）或六位城市代码。`
       );
     }
   };
@@ -118,11 +118,16 @@ export function createCityResolver(cities) {
       );
     }
 
-    // 支持“山西省太原市小店区”等更细粒度写法：取能匹配到的最长城市别名前缀。
+    // 支持“山西省太原市小店区”等更细粒度写法：只允许完整行政名称后接区县，禁止按简称或拼音猜测。
     for (const key of prefixKeys) {
       if (!normalized.startsWith(key)) continue;
+      const suffix = normalized.slice(key.length);
+      if (!/^[\p{Script=Han}]{1,16}(?:区|县|旗)$/u.test(suffix)) continue;
       const codes = aliasToCodes.get(key);
-      if (!codes) continue;
+      if (!codes || ![...codes].every((code) => {
+        const fullName = normalizeCityInput(byCode.get(code)?.fullName);
+        return fullName && key.endsWith(fullName);
+      })) continue;
       if (codes.size === 1) {
         const city = byCode.get([...codes][0]) ?? null;
         // 前缀键本身是省级名称时（如“海南”同时是青海省海南藏族自治州的城市名），

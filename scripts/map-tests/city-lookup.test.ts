@@ -86,7 +86,10 @@ test("城市解析拒绝未知输入、非法代码与跨省同名歧义", () =>
     assert.throws(() => resolver.resolve(input), /省级名称/, `省级名称「${input}」不应解析为城市`);
   }
   // 即使以省名开头但包含无法识别的后缀，也不能被前缀回退解析为省外城市。
-  assert.throws(() => resolver.resolve("海南省火星区"), /省级名称/);
+  for (const input of ["海南省火星区", "吉林", "吉林省延吉市", "吉林省梅河口市", "吉林省公主岭市",
+    "吉林省长白县", "朝阳区", "西安区", "高平路", "太原市人民路", "taiyuanabc"]) {
+    assert.throws(() => resolver.resolve(input), /省级名称|无法解析城市/, input);
+  }
   assert.throws(() => resolver.resolve("11010"), /六位/);
   assert.throws(() => resolver.resolve("999999"), /城市字典/);
   // “海南”是省级简称，不能被误解析为青海省海南藏族自治州。
