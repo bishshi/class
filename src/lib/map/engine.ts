@@ -100,6 +100,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   const toastElement = root.querySelector<HTMLElement>("[data-map-toast]");
   const searchRoot = root.querySelector<HTMLElement>("[data-map-search]");
   const panelRoot = root.querySelector<HTMLElement>("[data-city-panel]");
+  const liveStatusElement = root.querySelector<HTMLElement>("[data-map-live-status]");
 
   let destroyed = false;
   let map: MapLibreMap | null = null;
@@ -125,6 +126,18 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   const provincesByCode = new Map(provinceIndex.map((province) => [province.code, province]));
   const provincePeopleCounts = new Map(dataset.stats.provinceRanking.map((province) => [province.code, province.peopleCount]));
   const provinceHasClassmates = new Set(dataset.cities.map((city) => city.provinceCode));
+  const provinceStateSources = ["provinces", "province-labels"] as const;
+
+  function setProvinceFeatureState(code: string, state: Record<string, boolean>): void {
+    if (!map) return;
+    for (const source of provinceStateSources) {
+      try {
+        map.setFeatureState({ source, id: code }, state);
+      } catch {
+        // source 尚未就绪或样式正在切换
+      }
+    }
+  }
 
   const runtimeExternal: MapExternalConfig = { ...externalConfig };
   const availableThemes = getAvailableThemes(runtimeExternal);
@@ -172,6 +185,12 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
+  }
+
+  function announce(message: string): void {
+    if (!liveStatusElement) return;
+    liveStatusElement.textContent = "";
+    liveStatusElement.textContent = message;
   }
 
   function showToast(message: string): void {
@@ -274,53 +293,28 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   function applyHoverProvince(code: string | null): void {
     if (!map || code === currentHoverProvince) return;
     if (currentHoverProvince) {
-      try {
-        map.setFeatureState({ source: "provinces", id: currentHoverProvince }, { hover: false });
-      } catch {
-        // source 尚未就绪
-      }
+      setProvinceFeatureState(currentHoverProvince, { hover: false });
     }
     currentHoverProvince = code;
     if (code) {
-      try {
-        map.setFeatureState({ source: "provinces", id: code }, { hover: true });
-      } catch {
-        // source 尚未就绪
-      }
+      setProvinceFeatureState(code, { hover: true });
     }
   }
 
   function applySelectedProvinceState(): void {
-    if (!map) return;
     const nextCode = selection?.type === "province" ? selection.code : null;
     if (currentSelectedProvinceState && currentSelectedProvinceState !== nextCode) {
-      try {
-        map.setFeatureState(
-          { source: "provinces", id: currentSelectedProvinceState },
-          { selected: false }
-        );
-      } catch {
-        // source 尚未就绪
-      }
+      setProvinceFeatureState(currentSelectedProvinceState, { selected: false });
     }
     currentSelectedProvinceState = nextCode;
     if (nextCode) {
-      try {
-        map.setFeatureState({ source: "provinces", id: nextCode }, { selected: true });
-      } catch {
-        // source 尚未就绪
-      }
+      setProvinceFeatureState(nextCode, { selected: true });
     }
   }
 
   function applyProvinceBaseStates(): void {
-    if (!map) return;
     for (const code of provinceHasClassmates) {
-      try {
-        map.setFeatureState({ source: "provinces", id: code }, { hasClassmates: true });
-      } catch {
-        // source 尚未就绪
-      }
+      setProvinceFeatureState(code, { hasClassmates: true });
     }
     currentSelectedProvinceState = null;
     currentHoverProvince = null;
@@ -478,6 +472,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
       urlTrackingEnabled = true;
       updateUrlFromState();
     }
+    announce("已返回全国视图");
   }
 
   function applyDefaultPanel(): void {
@@ -525,6 +520,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     if (!options.silent) {
       urlTrackingEnabled = true;
       updateUrlFromState();
+      announce(`已定位到${city.name}，${city.province}，${city.peopleCount} 位公开同学`);
     }
   }
 
@@ -546,14 +542,14 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     applyPrefectureSelectionStates();
     updateHighlightedTrail();
 
+    const provinceCities = dataset.cities
+      .filter((city) => city.provinceCode === code)
+      .sort(
+        (left, right) =>
+          right.peopleCount - left.peopleCount ||
+          left.name.localeCompare(right.name, "zh-CN")
+      );
     if (panel) {
-      const provinceCities = dataset.cities
-        .filter((city) => city.provinceCode === code)
-        .sort(
-          (left, right) =>
-            right.peopleCount - left.peopleCount ||
-            left.name.localeCompare(right.name, "zh-CN")
-        );
       renderProvincePanel(panel, { code: province.code, name: province.name }, provinceCities, {
         showClear: true
       });
@@ -568,6 +564,12 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     if (!options.silent) {
       urlTrackingEnabled = true;
       updateUrlFromState();
+      const peopleCount = provinceCities.reduce((total, city) => total + city.peopleCount, 0);
+      announce(
+        provinceCities.length > 0
+          ? `已定位到${province.name}，${provinceCities.length} 座公开城市，${peopleCount} 位公开同学`
+          : `已定位到${province.name}，暂无公开同学足迹`
+      );
     }
   }
 
@@ -580,6 +582,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     updateHighlightedTrail();
     applyDefaultPanel();
     if (urlTrackingEnabled) updateUrlFromState();
+    announce("已清除当前选择");
   }
 
   function restoreRuntimeAfterStyle(): void {
@@ -615,6 +618,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
     trailsVisible = visible;
     setTrailsLayerVisibility();
     if (urlTrackingEnabled) updateUrlFromState();
+    announce(visible ? "已显示纪念连线" : "已隐藏纪念连线");
   }
 
   function hideTooltip(): void {
@@ -1062,6 +1066,12 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
       }),
       "bottom-right"
     );
+
+    const mapCanvasElement = map.getCanvas();
+    mapCanvasElement.setAttribute("aria-label", "中国地图交互画布：方向键平移，加号和减号缩放");
+    if (document.getElementById("class-map-keyboard-help")) {
+      mapCanvasElement.setAttribute("aria-describedby", "class-map-keyboard-help");
+    }
 
     resizeObserver = new ResizeObserver(() => {
       map?.resize();

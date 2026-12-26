@@ -44,6 +44,7 @@ pnpm map:cities  # 从 cn-atlas 重新生成全国地级及以上城市字典与
 pnpm map:build   # 校验地图数据并生成边界、公开数据与统计（predev/prebuild 会自动执行）
 pnpm map:validate # 校验地图生成物是否最新
 pnpm map:test    # 运行地图模块、构建与 Issue 更新脚本测试
+pnpm map:e2e     # 运行 Playwright 桌面/移动视口浏览器验收（需先 pnpm build 与安装 Chromium）
 ```
 
 `pnpm build` 会在 Astro 构建完成后生成带内容版本号的 Service Worker，并预缓存页面、样式、脚本、应用图标和首页主视觉。照片等大体积资源采用访问后缓存，第三方接口始终走网络。地图的 MapLibre/PMTiles 懒加载 chunk、Worker 与 `/maps/` 数据不会预缓存。
@@ -54,7 +55,8 @@ pnpm map:test    # 运行地图模块、构建与 Issue 更新脚本测试
 
 - 数据：`src/data/cities.json` 由 `cn-atlas` 自动生成，覆盖全国 34 个省级行政区下的 372 个地级/直辖行政单元与高平市共 373 条城市字典（WGS84 城市中心点近似值）；`src/data/people.ts` 中每人通过 `map: { enabled, cityCode }` 明确授权公开，只有 `enabled: true` 且城市代码合法者会进入 `src/data/class-map.generated.json`。修改后运行 `pnpm map:build`。
 - 隐私：不采集定位、不展示住址或校区、不生成未授权轨迹；撤回授权（Issue 表单 `mapAction: revoke` 或删除 `map`）后重新构建即不再展示。历史提交、Issue、缓存仍可能保留旧记录。
-- 边界：由 `cn-atlas` TopoJSON 本地转换为 GeoJSON（全国/省级/地级），非官方标准地图；不内置也不虚构区县、道路、水系等详细数据，可通过 `PUBLIC_MAP_PMTILES_*` / `PUBLIC_MAP_SATELLITE_*` 环境变量接入合法瓦片源，详见文档。
+- 多级行政区：由 `cn-atlas` TopoJSON 本地转换为 GeoJSON（全国/省级/地级），并生成 34 个省级行政区的内部省名标注点；省名使用本地 CJK 字形渲染，不请求外部 glyph 服务。边界非官方标准地图；不内置也不虚构区县、道路、水系等详细数据，可通过 `PUBLIC_MAP_PMTILES_*` / `PUBLIC_MAP_SATELLITE_*` 环境变量接入合法瓦片源，详见文档。
+- 可访问性与验收：地图画布、搜索框、标记与面板支持键盘操作、焦点环和 `aria-live` 状态播报；`tests/e2e/` 使用 Playwright 在桌面与移动视口验收加载、搜索、省份/聚合、主题、连线、URL 恢复、第三方地图请求与 WebGL 降级。`pnpm map:e2e`（首次需 `pnpm exec playwright install chromium`）。
 - 自动化：`people-update` Issue 表单与 `scripts/update-people-from-issue.mjs` 支持新增/修改、清空字段、地图授权与撤回；`mapCityCode` 可填城市名（如「山西太原」「山西省太原市」）或六位代码，会自动规范为代码，未知城市名/代码会报错。城市变更不会自动延续授权，工作流在更新后执行 `pnpm map:build`、`pnpm map:validate` 与 `pnpm exec astro check` 再创建 PR。
 
 `pnpm build:protected` 会额外混淆 `dist` 页面中的汉字并生成按需裁剪的 WOFF2 字体。该模式会降低搜索引擎理解正文的能力，不适合需要 SEO 的正式部署。字体混淆不修改源码，也不能替代访问控制或版权保护。

@@ -312,6 +312,159 @@ function geometryBounds(geometry) {
   return found ? [minLng, minLat, maxLng, maxLat] : null;
 }
 
+function ringSignedArea(ring) {
+  let sum = 0;
+  for (let index = 0; index < ring.length - 1; index += 1) {
+    const [x1, y1] = ring[index];
+    const [x2, y2] = ring[index + 1];
+    sum += x1 * y2 - x2 * y1;
+  }
+  return sum / 2;
+}
+
+function ringCentroid(ring) {
+  let area = 0;
+  let cx = 0;
+  let cy = 0;
+  for (let index = 0; index < ring.length - 1; index += 1) {
+    const [x1, y1] = ring[index];
+    const [x2, y2] = ring[index + 1];
+    const cross = x1 * y2 - x2 * y1;
+    area += cross;
+    cx += (x1 + x2) * cross;
+    cy += (y1 + y2) * cross;
+  }
+  if (Math.abs(area) < 1e-12) {
+    const first = ring[0] ?? [0, 0];
+    return [first[0], first[1]];
+  }
+  return [cx / (3 * area), cy / (3 * area)];
+}
+
+function pointInRing(point, ring) {
+  const [x, y] = point;
+  let inside = false;
+  for (let index = 0, previous = ring.length - 1; index < ring.length; previous = index, index += 1) {
+    const [xi, yi] = ring[index];
+    const [xj, yj] = ring[previous];
+    const intersects = yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi || Number.EPSILON) + xi;
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
+function pointInPolygon(point, polygon) {
+  if (!polygon.length || !pointInRing(point, polygon[0])) return false;
+  for (let index = 1; index < polygon.length; index += 1) {
+    if (pointInRing(point, polygon[index])) return false;
+  }
+  return true;
+}
+
+function sampleRing(ring, maxPoints = 180) {
+  if (ring.length <= maxPoints) return ring;
+  const step = Math.ceil((ring.length - 1) / maxPoints);
+  const sampled = [];
+  for (let index = 0; index < ring.length - 1; index += step) sampled.push(ring[index]);
+  sampled.push(ring[0]);
+  return sampled;
+}
+
+function distanceToSegmentSquared(point, start, end) {
+  const dx = end[0] - start[0];
+  const dy = end[1] - start[1];
+  const lengthSquared = dx * dx + dy * dy;
+  if (lengthSquared <= 1e-18) {
+    const px = point[0] - start[0];
+    const py = point[1] - start[1];
+    return px * px + py * py;
+  }
+  const t = Math.max(0, Math.min(1, ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy) / lengthSquared));
+  const px = point[0] - (start[0] + t * dx);
+  const py = point[1] - (start[1] + t * dy);
+  return px * px + py * py;
+}
+
+function distanceToRingSquared(point, ring) {
+  let best = Number.POSITIVE_INFINITY;
+  for (let index = 0; index < ring.length - 1; index += 1) {
+    best = Math.min(best, distanceToSegmentSquared(point, ring[index], ring[index + 1]));
+  }
+  return best;
+}
+
+/**
+ * 为省级名称标注选取一个落在行政区内部、尽量远离边界的点。
+ * 先用最大多边形质心；质心落在凹形边界外时，退回内部网格搜索（类似简化版 polylabel）。
+ */
+function chooseLabelPoint(geometry) {
+  const polygons =
+    geometry?.type === "Polygon"
+      ? [geometry.coordinates]
+      : geometry?.type === "MultiPolygon"
+        ? geometry.coordinates
+        : [];
+  const validPolygons = polygons.filter((polygon) => Array.isArray(polygon) && polygon[0]?.length >= 4);
+  if (validPolygons.length === 0) return null;
+
+  let largest = validPolygons[0];
+  let largestArea = Math.abs(ringSignedArea(largest[0]));
+  for (const polygon of validPolygons.slice(1)) {
+    const area = Math.abs(ringSignedArea(polygon[0]));
+    if (area > largestArea) {
+      largest = polygon;
+      largestArea = area;
+    }
+  }
+
+  const outer = largest[0];
+  const centroid = ringCentroid(outer);
+  if (pointInPolygon(centroid, largest)) {
+    return [roundNumber(centroid[0]), roundNumber(centroid[1])];
+  }
+
+  const [minLng, minLat, maxLng, maxLat] = geometryBounds({ type: "Polygon", coordinates: largest });
+  const center = [(minLng + maxLng) / 2, (minLat + maxLat) / 2];
+  if (pointInPolygon(center, largest)) {
+    return [roundNumber(center[0]), roundNumber(center[1])];
+  }
+
+  let bestPoint = null;
+  let bestScore = -1;
+  const bounds = geometryBounds({ type: "Polygon", coordinates: largest });
+  const distanceRings = largest.map((ring) => sampleRing(ring));
+  const steps = 20;
+  for (let row = 1; row < steps; row += 1) {
+    for (let column = 1; column < steps; column += 1) {
+      const point = [
+        bounds[0] + ((bounds[2] - bounds[0]) * column) / steps,
+        bounds[1] + ((bounds[3] - bounds[1]) * row) / steps
+      ];
+      if (!pointInPolygon(point, largest)) continue;
+      let score = Number.POSITIVE_INFINITY;
+      for (const ring of distanceRings) {
+        score = Math.min(score, distanceToRingSquared(point, ring));
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestPoint = point;
+      }
+    }
+  }
+
+  if (bestPoint) return [roundNumber(bestPoint[0]), roundNumber(bestPoint[1])];
+  const fallback = centroid.every(Number.isFinite) ? centroid : center;
+  return [roundNumber(fallback[0]), roundNumber(fallback[1])];
+}
+
+function getProvinceLabelName(name) {
+  const short = name.replace(
+    /(壮族自治区|回族自治区|维吾尔自治区|特别行政区|自治区|省|市)$/,
+    ""
+  );
+  return short || name;
+}
+
 function buildPublicMapDataset(publishedPeople, cityByCode) {
   const groups = new Map();
   for (const { cityCode, entry, person } of publishedPeople) {
@@ -476,16 +629,44 @@ async function build() {
   const provinceIndex = provinces
     .map((item) => {
       const bbox = geometryBounds(item.geometry);
-      return bbox
+      const labelPoint = chooseLabelPoint(item.geometry);
+      return bbox && labelPoint
         ? {
             code: item.properties.code,
             name: item.properties.name,
-            bbox
+            bbox,
+            labelPoint
           }
         : null;
     })
     .filter(Boolean)
     .sort((left, right) => left.code.localeCompare(right.code));
+
+  const provincePeopleCounts = new Map(
+    mapDataset.stats.provinceRanking.map((province) => [province.code, province.peopleCount])
+  );
+  const provinceLabelFeatures = provinceIndex.map((province) => {
+    const peopleCount = provincePeopleCounts.get(province.code) ?? 0;
+    return {
+      type: "Feature",
+      id: province.code,
+      properties: {
+        code: province.code,
+        name: getProvinceLabelName(province.name),
+        fullName: province.name,
+        hasClassmates: peopleCount > 0,
+        peopleCount
+      },
+      geometry: {
+        type: "Point",
+        coordinates: province.labelPoint
+      }
+    };
+  });
+  const provinceLabelsFile = JSON.stringify({
+    type: "FeatureCollection",
+    features: provinceLabelFeatures
+  });
 
   const prefectureGroups = new Map();
   for (const item of prefectureFeatures) {
@@ -516,6 +697,8 @@ async function build() {
   versionHash.update(nationFile);
   versionHash.update(provinceFile);
   versionHash.update(classMapFile);
+  versionHash.update(provinceIndexFile);
+  versionHash.update(provinceLabelsFile);
   for (const [provinceCode, content] of prefectureFiles) {
     versionHash.update(provinceCode);
     versionHash.update(content);
@@ -539,6 +722,7 @@ async function build() {
     files: {
       nation: `/maps/boundaries/nation.geojson?v=${dataVersion}`,
       provinces: `/maps/boundaries/provinces.geojson?v=${dataVersion}`,
+      provinceLabels: `/maps/boundaries/province-labels.geojson?v=${dataVersion}`,
       prefectures: `/maps/boundaries/prefectures/{provinceCode}.geojson?v=${dataVersion}`
     },
     provincePrefectureFiles: Object.fromEntries(
@@ -574,6 +758,13 @@ async function build() {
     if (!existsSync(path.join(boundariesDir, "provinces.geojson"))) {
       checks.push("缺少 public/maps/boundaries/provinces.geojson");
     }
+    try {
+      if (readFileSync(path.join(boundariesDir, "province-labels.geojson"), "utf8") !== provinceLabelsFile) {
+        checks.push("public/maps/boundaries/province-labels.geojson 与最新省级标注数据不一致");
+      }
+    } catch {
+      checks.push("缺少 public/maps/boundaries/province-labels.geojson");
+    }
     for (const provinceCode of prefectureFiles.keys()) {
       if (!existsSync(path.join(prefecturesDir, `${provinceCode}.geojson`))) {
         checks.push(`缺少 public/maps/boundaries/prefectures/${provinceCode}.geojson`);
@@ -599,6 +790,7 @@ async function build() {
 
   await writeFile(path.join(boundariesDir, "nation.geojson"), nationFile, "utf8");
   await writeFile(path.join(boundariesDir, "provinces.geojson"), provinceFile, "utf8");
+  await writeFile(path.join(boundariesDir, "province-labels.geojson"), provinceLabelsFile, "utf8");
   for (const [provinceCode, content] of prefectureFiles) {
     await writeFile(path.join(prefecturesDir, `${provinceCode}.geojson`), content, "utf8");
   }

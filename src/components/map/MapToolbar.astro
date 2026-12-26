@@ -10,7 +10,7 @@ interface Props {
 const { themes, currentTheme, trailsVisible = true } = Astro.props;
 ---
 
-<div class="cm-toolbar" role="toolbar" aria-label="地图显示与分享工具">
+<div class="cm-toolbar" role="group" aria-label="地图显示与分享工具">
   <div class="cm-view-switch" role="group" aria-label="从全国视图重新开始">
     <button class="cm-tool-btn" type="button" data-map-action="reset" title="返回全国视图">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

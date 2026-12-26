@@ -35,6 +35,8 @@ export function initMapSearch(options: MapSearchOptions): MapSearchController {
   let debounceTimer: number | undefined;
   let destroyed = false;
 
+  const resultIdPrefix = input.id || "cm-search";
+
   const setStatus = (message: string) => {
     if (status) status.textContent = message;
   };
@@ -95,7 +97,7 @@ export function initMapSearch(options: MapSearchOptions): MapSearchController {
 
     currentResults.forEach((result, index) => {
       const item = document.createElement("li");
-      item.id = `cm-search-result-${index}`;
+      item.id = `${resultIdPrefix}-result-${index}`;
       item.className = "cm-search-result";
       item.setAttribute("role", "option");
       item.setAttribute("aria-selected", "false");

@@ -120,6 +120,7 @@ const manifest: MapManifest = {
   files: {
     nation: "/maps/boundaries/nation.geojson?v=test",
     provinces: "/maps/boundaries/provinces.geojson?v=test",
+    provinceLabels: "/maps/boundaries/province-labels.geojson?v=test",
     prefectures: "/maps/boundaries/prefectures/{provinceCode}.geojson?v=test"
   },
   provincePrefectureFiles: {
@@ -203,7 +204,12 @@ test("搜索索引覆盖姓名、城市、省份、学校、专业并支持中�
 
   // 传入省级索引后，即使某省暂无公开同学也能被搜索并定位。
   const withAllProvinces = buildSearchIndex(dataset, [
-    { code: "510000", name: "四川省", bbox: [97.3, 26.0, 108.5, 34.3] }
+    {
+      code: "510000",
+      name: "四川省",
+      bbox: [97.3, 26.0, 108.5, 34.3],
+      labelPoint: [104.1, 30.7]
+    }
   ]);
   const byEmptyProvince = searchMap(withAllProvinces, "四川");
   assert.ok(
@@ -244,10 +250,15 @@ test("主题可用性、样式生成与 CSS 变量", () => {
   assert.equal(style.version, 8);
   assert.equal(style.glyphs, undefined);
   assert.ok(style.sources.nation && style.sources.provinces && style.sources.prefectures);
+  assert.equal(style.sources["province-labels"]?.type, "geojson");
   const layerIds = style.layers.map((layer) => layer.id);
-  for (const id of ["background", "nation-fill", "province-fill", "province-line", "prefecture-line", "trails-base", "trails-flow"]) {
+  for (const id of ["background", "nation-fill", "province-fill", "province-line", "prefecture-line", "province-label", "trails-base", "trails-flow"]) {
     assert.ok(layerIds.includes(id), `缺少图层 ${id}`);
   }
+  const provinceLabelLayer = style.layers.find((layer) => layer.id === "province-label");
+  assert.equal(provinceLabelLayer?.type, "symbol");
+  assert.equal((provinceLabelLayer as { source?: string } | undefined)?.source, "province-labels");
+  assert.deepEqual((provinceLabelLayer as { layout?: Record<string, unknown> } | undefined)?.layout?.["text-field"], ["get", "name"]);
   assert.ok(!layerIds.includes("satellite"));
   assert.ok(!layerIds.includes("detail-roads"));
 

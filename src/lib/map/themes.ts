@@ -317,6 +317,11 @@ export function buildMapStyle(
       data: manifest.files.provinces,
       promoteId: "code"
     },
+    "province-labels": {
+      type: "geojson",
+      data: manifest.files.provinceLabels,
+      promoteId: "code"
+    },
     prefectures: {
       type: "geojson",
       data: EMPTY_COLLECTION,
@@ -520,6 +525,59 @@ export function buildMapStyle(
           ["case", ["boolean", ["feature-state", "selected"], false], 1.8, 1.05]
         ],
         "line-opacity": satelliteTheme ? 0.78 : 0.86
+      }
+    },
+    {
+      id: "province-label",
+      type: "symbol",
+      source: "province-labels",
+      minzoom: 2.9,
+      maxzoom: 6.8,
+      layout: {
+        "text-field": ["get", "name"],
+        "text-font": ["Noto Sans SC Medium"],
+        "text-size": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          2.8,
+          10,
+          4.5,
+          11.5,
+          6.5,
+          13.5
+        ],
+        "text-letter-spacing": 0.06,
+        "text-padding": 6,
+        "text-allow-overlap": false,
+        "text-ignore-placement": false,
+        "text-max-width": 7
+      },
+      paint: {
+        "text-color": [
+          "case",
+          ["boolean", ["feature-state", "selected"], false],
+          palette.provinceLineSelected,
+          ["boolean", ["feature-state", "hover"], false],
+          palette.provinceLineSelected,
+          palette.label
+        ],
+        "text-halo-color": palette.labelHalo,
+        "text-halo-width": 1.4,
+        "text-halo-blur": 0.4,
+        "text-opacity": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          2.9,
+          0.68,
+          4.2,
+          0.92,
+          6.1,
+          0.86,
+          6.8,
+          0
+        ]
       }
     },
     {

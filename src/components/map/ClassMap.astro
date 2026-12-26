@@ -49,7 +49,17 @@ const hasData = mapDataset.cities.length > 0;
 
   <div class="cm-shell">
     <div class="cm-stage">
-      <div class="cm-canvas" data-map-canvas role="region" aria-label="中国地图：省级与地级行政区边界、公开城市标记和母校纪念连线"></div>
+      <div
+        class="cm-canvas"
+        data-map-canvas
+        role="region"
+        aria-label="中国地图：省级与地级行政区边界、公开城市标记和母校纪念连线"
+        aria-describedby="class-map-keyboard-help"
+      ></div>
+      <p class="cm-sr-only" id="class-map-keyboard-help">
+        地图画布支持键盘操作：方向键平移，加号和减号缩放。按 Tab 键可依次访问搜索框、缩放控件、工具栏、城市标记与统计列表。
+      </p>
+      <div class="cm-sr-only" data-map-live-status role="status" aria-live="polite" aria-atomic="true"></div>
 
       <MapSearch idPrefix="class-map" />
 

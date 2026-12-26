@@ -20,6 +20,7 @@
     "map:build": "node scripts/build-map-data.mjs",
     "map:validate": "node scripts/build-map-data.mjs --check",
     "map:test": "node --import tsx --test scripts/map-tests/*.test.ts",
+    "map:e2e": "playwright test",
     "articles:download": "node scripts/download-gzhh-images.mjs",
     "articles:import": "node scripts/import-gzhh-articles.mjs",
     "articles:localize": "node scripts/run-localize-gzhh.mjs",
@@ -39,6 +40,7 @@
   },
   "devDependencies": {
     "@openfonts/noto-sans-sc_chinese-simplified": "^1.44.10",
+    "@playwright/test": "^1.66.1",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.12",
     "@types/topojson-client": "^3.1.5",

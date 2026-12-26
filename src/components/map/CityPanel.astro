@@ -9,9 +9,9 @@ interface Props {
 const { initialCity, origin } = Astro.props;
 ---
 
-<aside class="cm-panel" data-city-panel aria-label="城市与省份信息面板" aria-live="polite">
+<aside class="cm-panel" data-city-panel aria-label="城市与省份信息面板">
   <div class="cm-panel-heading">
-    <div class="cm-panel-heading-text">
+    <div class="cm-panel-heading-text" aria-live="polite" aria-atomic="true">
       <p class="cm-eyebrow" data-city-eyebrow>City</p>
       <h2 data-city-title>{initialCity?.name ?? "等待足迹点亮"}</h2>
       <p class="cm-panel-subtitle" data-city-subtitle>

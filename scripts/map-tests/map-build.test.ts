@@ -371,6 +371,7 @@ test("构建脚本：生成边界/统计/版本且 --check 可校验最新状态
     for (const file of [
       "nation.geojson",
       "provinces.geojson",
+      "province-labels.geojson",
       "prefectures/110000.geojson",
       "prefectures/140000.geojson"
     ]) {
@@ -391,8 +392,20 @@ test("构建脚本：生成边界/统计/版本且 --check 可校验最新状态
     assert.equal(typeof manifest.dataVersion, "string");
     assert.equal(manifest.dataVersion.length, 12);
     assert.ok(manifest.files.provinces.includes(`v=${manifest.dataVersion}`));
+    assert.ok(manifest.files.provinceLabels.includes(`v=${manifest.dataVersion}`));
     assert.equal(provinceIndex.length, 34);
-    assert.ok(provinceIndex.find((entry: { code: string }) => entry.code === "140000").bbox.length === 4);
+    const shanxiEntry = provinceIndex.find((entry: { code: string }) => entry.code === "140000");
+    assert.equal(shanxiEntry.bbox.length, 4);
+    assert.equal(shanxiEntry.labelPoint.length, 2);
+    assert.ok(shanxiEntry.labelPoint[0] >= shanxiEntry.bbox[0] && shanxiEntry.labelPoint[0] <= shanxiEntry.bbox[2]);
+    assert.ok(shanxiEntry.labelPoint[1] >= shanxiEntry.bbox[1] && shanxiEntry.labelPoint[1] <= shanxiEntry.bbox[3]);
+    const provinceLabels = JSON.parse(readFileSync(path.join(boundaries, "province-labels.geojson"), "utf8"));
+    assert.equal(provinceLabels.features.length, 34);
+    const shanxiLabel = provinceLabels.features.find((feature: { properties: { code: string } }) => feature.properties.code === "140000");
+    assert.equal(shanxiLabel.properties.name, "山西");
+    assert.equal(shanxiLabel.properties.hasClassmates, true);
+    assert.equal(shanxiLabel.geometry.type, "Point");
+    assert.deepEqual(shanxiLabel.geometry.coordinates, shanxiEntry.labelPoint);
 
     const check = runBuild(env, ["--check"]);
     assert.equal(check.status, 0, `${check.stdout}\n${check.stderr}`);

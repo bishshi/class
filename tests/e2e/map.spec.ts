@@ -1,0 +1,190 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+async function openMap(page: Page): Promise<{ root: Locator; pageErrors: string[] }> {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.goto("/map/");
+  const root = page.locator("[data-class-map]");
+  await expect(root).toHaveAttribute("data-map-state", "ready", { timeout: 25_000 });
+  await expect(page.locator("[data-map-loading]")).toBeHidden();
+  return { root, pageErrors };
+}
+
+test("地图加载、搜索定位、主题连线与 URL 恢复", async ({ page }) => {
+  // 站点自身的统计与图片代理不属于地图底图来源；地图样式、边界、字形与瓦片不得请求第三方服务。
+  const siteAnalyticsHosts = new Set(["umami.biss.click", "pic.biss.click"]);
+  const externalMapRequests: string[] = [];
+  page.on("request", (request) => {
+    try {
+      const url = new URL(request.url());
+      if (
+        !["127.0.0.1", "localhost"].includes(url.hostname) &&
+        !["data:", "blob:"].includes(url.protocol) &&
+        !siteAnalyticsHosts.has(url.hostname)
+      ) {
+        externalMapRequests.push(request.url());
+      }
+    } catch {
+      // 忽略无法解析的请求地址
+    }
+  });
+  const { root, pageErrors } = await openMap(page);
+  await expect(page.locator(".cm-stage canvas")).toBeVisible();
+
+  const search = page.locator("[data-map-search-input]");
+  await search.fill("山西高平");
+  const cityResult = page.locator('.cm-search-result[data-kind="city"]').first();
+  await expect(cityResult).toContainText("高平");
+  await expect(cityResult).toContainText("山西省");
+  await search.press("Enter");
+
+  await expect(page.locator("[data-city-title]")).toHaveText("高平");
+  await expect(page).toHaveURL(/[?&]city=140581(?:&|$)/);
+  await expect(page.locator("[data-map-live-status]")).toContainText("高平");
+
+  await page.locator('[data-map-theme-option="dark"]').click();
+  await expect(root).toHaveAttribute("data-map-theme", "dark");
+  await expect(page).toHaveURL(/[?&]theme=dark(?:&|$)/);
+
+  const trailsButton = page.locator('[data-map-action="toggle-trails"]');
+  await trailsButton.click();
+  await expect(trailsButton).toHaveAttribute("aria-pressed", "false");
+  await expect(page).toHaveURL(/[?&]trails=0(?:&|$)/);
+
+  await page.reload();
+  await expect(root).toHaveAttribute("data-map-state", "ready", { timeout: 25_000 });
+  await expect(root).toHaveAttribute("data-map-theme", "dark");
+  await expect(page.locator("[data-city-title]")).toHaveText("高平");
+  await expect(trailsButton).toHaveAttribute("aria-pressed", "false");
+
+  await page.locator('.cm-toolbar [data-map-action="reset"]').click();
+  await expect(page.locator("[data-city-title]")).toHaveText("北京");
+  await expect(page.locator('[data-city-panel] [data-map-action="clear-selection"]')).toBeHidden();
+  await expect(page.locator("[data-map-live-status]")).toContainText("全国");
+
+  const url = new URL(page.url());
+  expect(url.searchParams.get("city")).toBeNull();
+  expect(url.searchParams.get("province")).toBeNull();
+  expect(url.searchParams.get("theme")).toBe("dark");
+  expect(url.searchParams.get("trails")).toBe("0");
+
+  expect(externalMapRequests).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});
+
+test("省份定位、键盘搜索与地图可访问性属性", async ({ page }) => {
+  await openMap(page);
+
+  const search = page.locator("#class-map-search-input");
+  await expect(search).toHaveAttribute("role", "combobox");
+  await expect(search).toHaveAttribute("aria-haspopup", "listbox");
+  await expect(search).toHaveAttribute("aria-controls", "class-map-search-results");
+  await expect(search).toHaveAttribute("aria-describedby", "class-map-search-help");
+  await expect(page.locator("#class-map-search-results")).toHaveAttribute("role", "listbox");
+  await expect(page.locator("#class-map-keyboard-help")).toContainText("方向键平移");
+
+  const canvas = page.locator(".maplibregl-canvas");
+  await expect(canvas).toHaveAttribute("tabindex", "0");
+  await expect(canvas).toHaveAttribute("aria-label", /中国地图交互画布/);
+  await expect(canvas).toHaveAttribute("aria-describedby", "class-map-keyboard-help");
+
+  await page.locator('[data-map-jump-province="140000"]').click();
+  await expect(page.locator("[data-city-title]")).toHaveText("山西省");
+  await expect(page).toHaveURL(/[?&]province=140000(?:&|$)/);
+  await expect(page.locator(".map-province-city")).toHaveCount(1);
+  await expect(page.locator("[data-map-live-status]")).toContainText("山西省");
+
+  await search.fill("高平");
+  const result = page.locator(".cm-search-result").first();
+  await expect(result).toBeVisible();
+  await search.press("ArrowDown");
+  await expect(result).toHaveAttribute("aria-selected", "true");
+  const activeId = await search.getAttribute("aria-activedescendant");
+  expect(activeId).toBeTruthy();
+  await expect(page.locator(`#${activeId}`)).toContainText("高平");
+
+  await search.press("Escape");
+  await expect(page.locator("[data-map-search-results]")).toBeHidden();
+  await expect(search).toHaveValue("高平");
+  await search.press("Escape");
+  await expect(search).toHaveValue("");
+
+  await search.fill("山西高平");
+  await search.press("ArrowDown");
+  await search.press("Enter");
+  await expect(page.locator("[data-city-title]")).toHaveText("高平");
+
+  await canvas.focus();
+  await expect(canvas).toBeFocused();
+});
+
+test("聚合标记按真实人数合并并在点击后展开", async ({ page }) => {
+  await openMap(page);
+  const cluster = page.locator(".map-cluster-marker");
+
+  if ((await cluster.count()) > 0) {
+    await expect(cluster.first()).toContainText("2");
+    await expect(cluster.first()).toHaveAttribute("aria-label", /2 座城市.*2 位公开同学/);
+    await cluster.first().click();
+    await expect(page.locator(".map-city-marker:not(.is-clustered)")).toHaveCount(2, {
+      timeout: 8_000
+    });
+  } else {
+    await expect(page.locator(".map-city-marker:not(.is-clustered)")).toHaveCount(2);
+  }
+
+  await page.locator('.map-city-marker[data-city-code="140581"]').click();
+  await expect(page.locator("[data-city-title]")).toHaveText("高平");
+  await expect(page).toHaveURL(/[?&]city=140581(?:&|$)/);
+});
+
+test("桌面双栏与移动端单栏布局且无横向溢出", async ({ page }, testInfo) => {
+  await openMap(page);
+  const stage = page.locator(".cm-stage");
+  const panel = page.locator("[data-city-panel]");
+  await expect(stage).toBeVisible();
+  await expect(panel).toBeVisible();
+
+  const stageBox = await stage.boundingBox();
+  const panelBox = await panel.boundingBox();
+  expect(stageBox).not.toBeNull();
+  expect(panelBox).not.toBeNull();
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+
+  if (testInfo.project.name.includes("mobile")) {
+    expect(panelBox!.y).toBeGreaterThanOrEqual(stageBox!.y + stageBox!.height - 2);
+  } else {
+    expect(panelBox!.x).toBeGreaterThanOrEqual(stageBox!.x + stageBox!.width - 2);
+    expect(Math.abs(panelBox!.y - stageBox!.y)).toBeLessThan(4);
+  }
+});
+
+test("WebGL 不可用时展示错误提示与城市名单备用视图", async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      contextId: string,
+      ...args: unknown[]
+    ) {
+      if (typeof contextId === "string" && contextId.toLowerCase().includes("webgl")) {
+        return null;
+      }
+      return originalGetContext.apply(this, [contextId, ...args] as never);
+    } as typeof originalGetContext;
+  });
+
+  await page.goto("/map/");
+  const root = page.locator("[data-class-map]");
+  await expect(root).toHaveAttribute("data-map-state", "error");
+  await expect(page.locator("[data-map-loading]")).toBeHidden();
+  await expect(page.locator("[data-map-error]")).toBeVisible();
+  await expect(page.locator("[data-map-error]")).toContainText("WebGL");
+  await expect(page.locator("[data-map-fallback]")).toBeVisible();
+  await expect(page.locator("[data-map-fallback]")).toContainText("高平");
+  await expect(page.locator("[data-map-fallback]")).toContainText("北京");
+});

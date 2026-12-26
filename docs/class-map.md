@@ -5,9 +5,10 @@
 ## 功能概览
 
 - 现代 WebGIS 渲染：拖动、滚轮/双指缩放、缩放按钮、全屏、返回全国、平滑过渡、加载与失败提示。
-- 多级行政区：全国边界、34 个省级行政区、372 个地级行政区；地级边界按当前视野从本地分片懒加载。
+- 多级行政区：全国边界、34 个省级行政区（含行政区内部省名标注，随缩放淡入淡出）、372 个地级行政区；地级边界按当前视野从本地分片懒加载。
 - 动态聚合：同城多人合并为城市标记；不同城市按屏幕空间距离随缩放动态聚合，标记数字始终为真实公开人数之和（不使用 MapLibre 默认 `point_count`）。
-- 省份交互：悬停提示与高亮、点击省份定位并展示该省公开统计与城市列表；优先使用 Feature State。
+- 省份交互：悬停提示与高亮、点击省份定位并展示该省公开统计与城市列表；省份边界与省名标注共享 Feature State（优先使用 Feature State）。
+- 可访问性：地图画布、搜索框（combobox/listbox 关联与 `aria-activedescendant`）、工具栏、聚合与城市标记均支持键盘聚焦与可见焦点环；选中城市、省份、清除选择、返回全国、切换连线会通过 `aria-live` 状态区播报；触控目标在粗指针设备上不小于 44px；正文与强调色对比度满足可读性要求。
 - 搜索：按姓名、城市、省份、学校、专业/方向匹配公开资料，支持城市别名与省份+城市名简写（如「山西太原」「山西高平」）；全部 34 个省级行政区均可搜索定位（暂无公开同学的省份会显示空状态提示），支持中文输入法组合输入、模糊匹配、方向键/Enter/Escape 键盘操作。
 - URL 分享：保存和恢复城市、省份、中心点、缩放、主题与纪念连线开关。
 - 母校纪念连线：以高平市城市中心点作为纪念性示意起点，大圆弧曲线、流动虚线动画、按公开人数加权，选中城市时高亮；**不代表真实行程或迁徙路线，也不代表学校校区精确位置**。
@@ -79,7 +80,7 @@ src/
 |   |-- people.ts                    # 同学资料与 map 授权字段
 |   |-- class-map.ts                 # 运行时导出（数据、统计、母校起点、历史足迹占位）
 |   |-- class-map.generated.json     # 自动生成：公开地图数据与统计
-|   |-- province-index.generated.json# 自动生成：省级索引与 bbox
+|   |-- province-index.generated.json# 自动生成：省级索引、bbox 与内部标注点
 |   `-- map-manifest.generated.json  # 自动生成：数据版本与按省地级分片地址
 |-- lib/map/
 |   |-- types.ts                     # 共享类型
@@ -103,7 +104,9 @@ scripts/
 |-- update-people-from-issue.mjs     # Issue 表单更新脚本
 |-- lib/city-lookup.mjs              # 城市名/别名/代码解析器
 `-- map-tests/                       # 单元与流程测试
-public/maps/boundaries/              # 生成的 GeoJSON 边界（本地优先）
+tests/e2e/                           # Playwright 桌面与移动视口浏览器验收
+playwright.config.ts                 # Playwright 配置（自动启动本地预览）
+public/maps/boundaries/              # 生成的 GeoJSON 边界与省名标注点（本地优先）
 ```
 
 数据、渲染、交互与面板逻辑分离；GeoJSON 边界不打包进 JS，由浏览器按需请求。
@@ -112,7 +115,8 @@ public/maps/boundaries/              # 生成的 GeoJSON 边界（本地优先�
 
 - 缩放范围：基础底图为 `2.8`–`8.2`，默认全国视角，二维俯视，禁用旋转与倾斜；当部署者配置了合法 PMTiles 详细底图（raster 类型，或 vector 类型且指定了 source-layer）时，最大缩放放宽到 `14` 以显示道路和建筑层级，PMTiles 初始化失败回退基础底图时恢复为 `8.2`。
 - 缩放至 `4.3` 级后按当前视野最多加载 4 个省级分片的地级边界；点击城市/省份时优先加载对应省份分片。地级加载失败只记录警告，不影响基础地图。
-- 省份填色、边界与选中态使用 Feature State（`hover`、`selected`、`hasClassmates`）；切换主题后重新应用。
+- 省份填色、边界与选中态使用 Feature State（`hover`、`selected`、`hasClassmates`）；省名标注同步响应悬停/选中态，切换主题后重新应用。
+- 省名标注点由构建脚本为每个省级行政区选取：优先使用最大多边形质心，质心落在凹形边界外时退回内部网格搜索，保证标注点位于行政区内部；数据输出到 `province-labels.geojson`，不引入外部标注服务。
 - 标记与聚合标记为可聚焦按钮；聚合数字为真实人数总和，`aria-label` 同时说明城市数与人数。点击聚合标记会放大至展开；若城市过近则额外推进缩放。
 - 移动端触控使用 `cooperativeGestures`（双指操作）避免页面滚动被地图劫持。
 - 连线动画在 `prefers-reduced-motion`、页面不可见或未显示连线时自动停止。
@@ -124,7 +128,8 @@ public/maps/boundaries/              # 生成的 GeoJSON 边界（本地优先�
 
 - 默认主题「纪念」、可选「浅色」「深色」；「卫星」仅在配置 `PUBLIC_MAP_SATELLITE_TILES_URL` 后出现在切换器中，URL 中的无效主题会回退到「纪念」。
 - 主题色板集中在 `src/lib/map/themes.ts`，并映射为 `.cm-app` 上的 CSS 变量供 DOM 标记、工具栏与面板复用。
-- 地图样式不依赖外部 glyph 服务，中文标签使用本机字体（`localIdeographFontFamily`）；当前没有需要 glyph 的文本图层。
+- 地图样式不依赖外部 glyph 服务：省名标注使用 MapLibre 本地 CJK 字形渲染（`localIdeographFontFamily` 指向本机中文字体回退列表），样式不配置 `glyphs` URL，因此不会向第三方字体服务发送请求。
+- 省名标注层 `province-label` 在缩放 `2.9–6.8` 间显示，字号随缩放从 10px 平滑增大到 14px 左右，并在接近地级视角时淡出，避免遮挡城市标记；无公开同学的省份同样显示名称，与搜索覆盖全部 34 个省级行政区保持一致。
 
 ## 详细底图与 PMTiles 扩展
 
@@ -158,6 +163,8 @@ pnpm map:validate   # 校验生成物是否为最新（CI/提交前）
 pnpm map:test       # 运行地图模块、构建与 Issue 更新脚本测试
 pnpm exec astro check
 pnpm build          # prebuild 自动执行 map:build
+pnpm exec playwright install chromium  # 首次运行浏览器验收前安装 Chromium
+pnpm map:e2e        # 构建后运行 Playwright 浏览器验收（桌面 + 移动视口）
 ```
 
 `pnpm dev`、`pnpm build`、`pnpm build:protected` 的 `pre*` 钩子会自动执行 `map:build`。
@@ -183,7 +190,7 @@ pnpm build          # prebuild 自动执行 map:build
 - `mapCityCode` 同时接受六位城市代码与城市名：如「山西太原」「山西省太原市」「山西 太原」「太原」「太原市」「山西省太原市小店区」都会解析为 `140100`（山西省太原市）；也支持拼音（如 `taiyuan`）与高平别名（如「晋城高平」）。脚本会把解析出的规范六位代码写入 `people.ts`，并在日志中说明转换结果。无法解析或存在歧义时会报错并提示补充省份、完整城市名或代码。
 - 校验：必填字段、slug 格式、城市名/城市代码可解析性与字典存在性、`clearFields` 仅允许 `photo`/`contact`。校验失败时不写入文件，workflow 在 issue 中回复错误日志且不创建 PR。
 - workflow 在更新后执行 `pnpm map:build`、`pnpm map:validate` 与 `pnpm exec astro check`，再通过 `create-pull-request` 创建更新分支；PR 必须审核后合并，不直接推送 master。同一 Issue 的更新通过 `concurrency` 串行执行，避免并发写入同一分支。
-- 仓库 CI（`.github/workflows/ci.yml`）会在 PR 与 master 推送时运行 `pnpm map:validate`、`pnpm map:test`、`pnpm exec astro check` 与 `pnpm build`。
+- 仓库 CI（`.github/workflows/ci.yml`）会在 PR 与 master 推送时运行 `pnpm map:validate`、`pnpm map:test`、`pnpm exec astro check`、`pnpm build`，随后安装 Chromium 并运行 `pnpm map:e2e`（`tests/e2e/map.spec.ts`）。浏览器验收覆盖桌面与 Pixel 7 视口下的地图加载、搜索定位、省份与聚合交互、主题切换、连线开关、URL 恢复、键盘/ARIA 属性、响应式布局、无第三方地图请求以及 WebGL 不可用时的降级视图。
 
 > 注意：编辑 issue 或重新提交会更新同一个 PR 分支（由 workflow 管理）。Issue 表单中的内容会进入 GitHub 历史，请勿提交不愿长期保留的信息。
 
@@ -210,4 +217,4 @@ pnpm build          # prebuild 自动执行 map:build
 - 城市字典中除北京、高平外的坐标由行政边界最大多边形质心计算，是城市中心点近似值，不是测绘级坐标或市政中心精确位置；母校连线起点也是高平市城市中心点示意。
 - 卫星主题与 PMTiles 详细图层需要部署环境提供合法瓦片；本地未做真实第三方瓦片联调，相关配置仅通过单元测试验证样式生成。
 - Service Worker 更新依赖构建版本号；极端情况下（浏览器缓存、CDN 缓存、离线缓存）撤回后的旧视图可能仍短暂存在，直到缓存刷新。
-- 浏览器自动化验收覆盖 Chromium 桌面宽度（约 1083px）；移动端布局与触控手势基于响应式 CSS 与 MapLibre 触控配置，未做真机手势测试。
+- Playwright 浏览器自动化验收覆盖 Chromium 桌面（1280×900）与移动视口（Pixel 7，约 412×915），使用无头软件 WebGL 渲染；真机触控手势、iOS Safari/Android WebView 的字体与性能表现尚未做真机测试。

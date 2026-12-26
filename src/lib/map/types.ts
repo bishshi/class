@@ -195,6 +195,8 @@ export interface ProvinceIndexEntry {
   name: string;
   /** [minLng, minLat, maxLng, maxLat] */
   bbox: [number, number, number, number];
+  /** 省级名称标注点（WGS84 经纬度，保证位于行政区内部） */
+  labelPoint: LngLatTuple;
 }
 
 export interface MapManifest {
@@ -204,6 +206,7 @@ export interface MapManifest {
   files: {
     nation: string;
     provinces: string;
+    provinceLabels: string;
     prefectures: string;
   };
   provincePrefectureFiles: Record<string, string>;
