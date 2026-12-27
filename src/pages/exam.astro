@@ -392,7 +392,7 @@ let questionNumber = 0;
                   <strong><output id="total-score">0</output><small> / {totalMax}</small></strong>
                 </div>
               </div>
-              <p class="score-total-note">14 题为姓名题，单独计算得分；罚分只从姓名题和总分中体现，不计入客观题。</p>
+              <p class="score-total-note">第 14 题单独计分，重复姓名只算一次。得分为负时，按负分计入总分，最低为 -26 分。</p>
             </form>
           </aside>
         </div>
@@ -651,7 +651,6 @@ let questionNumber = 0;
       let choiceAnswered = 0;
       let fillAnswered = 0;
       let manualAnswered = 0;
-      let namePenalty = 0;
       let nameScore = 0;
       let rawTotal = 0;
       const correctChoiceNumbers = new Set();
@@ -697,10 +696,9 @@ let questionNumber = 0;
             const standardSet = new Set(standardNames);
             const submittedSet = new Set(submittedNames);
             const correctCount = [...submittedSet].filter((name) => standardSet.has(name)).length;
-            const missingCount = Math.max(0, standardSet.size - correctCount);
-            const wrongCount = submittedNames.filter((name) => !standardSet.has(name)).length;
-            namePenalty = (missingCount + wrongCount) * (question.penaltyPerMistake ?? 1);
-            nameScore = question.points - namePenalty;
+            // 错写、漏写和重复都会减少答对的姓名数，同一空只扣一次。
+            const mistakes = standardSet.size - correctCount;
+            nameScore = question.points - mistakes * (question.penaltyPerMistake ?? 1);
           }
 
           return;
@@ -814,7 +812,7 @@ let questionNumber = 0;
           manualAnswered,
           manualTotal: scorer.querySelectorAll("[data-manual-score]").length,
           bonusApplied: bonusApplies,
-          namePenalty,
+          namePenalty: Math.min(0, nameScore),
           totalFloored: rawTotal < 0
         },
         submittedAt: new Date().toISOString()

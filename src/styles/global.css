@@ -2358,7 +2358,7 @@ h2 {
   font-weight: 800;
 }
 
-.penalty-note {
+.penalty-note:not([hidden]) {
   display: grid;
   gap: 6px;
   margin-top: 16px;

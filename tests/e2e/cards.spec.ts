@@ -44,6 +44,9 @@ test("成绩页保留原分享图，纪念卡只使用分数", async ({ page }) 
   if (await toggle.isVisible()) await toggle.click();
   await page.locator(".score-submit").click();
   await expect(page.locator("#result-title")).toContainText("测试同学");
+  await expect(page.locator("#result-total")).toHaveText("0");
+  await expect(page.locator("#name-penalty")).toHaveText("-26");
+  await expect(page.locator("#floor-note")).toBeVisible();
   const original = page.waitForEvent("download");
   await page.locator("#download-share").click();
   expect((await original).suggestedFilename()).toContain("612-score-");

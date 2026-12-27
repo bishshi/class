@@ -115,6 +115,8 @@ import { site } from "../../data/site";
               .every(count => Number.isSafeInteger(count) && count >= 0) ||
             typeof breakdown.bonusApplied !== "boolean" ||
             typeof (breakdown.totalFloored ?? false) !== "boolean") return null;
+        // 旧成绩中的 namePenalty 是距满分的差值，展示时统一从题目得分取负分。
+        breakdown.namePenalty = Math.min(0, score.name ?? 0);
         return { candidate, score, breakdown };
       } catch {
         return null;
@@ -194,10 +196,10 @@ import { site } from "../../data/site";
       ctx.fillText(`主观题：${data.breakdown.manualAnswered} / ${data.breakdown.manualTotal}`, 500, 935);
       ctx.fillText(`奖励分：${data.breakdown.bonusApplied ? "已获得" : "未获得"}`, 500, 985);
 
-      if (data.breakdown.namePenalty > 0 || data.breakdown.totalFloored) {
+      if (data.breakdown.namePenalty < 0) {
         ctx.fillStyle = "#c96452";
         ctx.font = "800 24px Microsoft YaHei, sans-serif";
-        ctx.fillText(`14题罚分：${data.breakdown.namePenalty || 0}分`, 110, 1035);
+        ctx.fillText(`14题罚分：${data.breakdown.namePenalty}分`, 110, 1035);
 
         if (data.breakdown.totalFloored) {
           ctx.fillText("原始总分为负，最终总分按0分记录", 500, 1035);
@@ -232,9 +234,9 @@ import { site } from "../../data/site";
       setText("#bonus-status", result.breakdown.bonusApplied ? "已获得" : "未获得");
       setText("#result-comment", getComment(result.score.total, result.score.totalMax));
 
-      if (result.breakdown.namePenalty > 0 || result.breakdown.totalFloored) {
+      if (result.breakdown.namePenalty < 0) {
         document.querySelector<HTMLElement>("#penalty-note")!.hidden = false;
-        setText("#name-penalty", result.breakdown.namePenalty || 0);
+        setText("#name-penalty", result.breakdown.namePenalty);
 
         if (result.breakdown.totalFloored) {
           document.querySelector<HTMLElement>("#floor-note")!.hidden = false;

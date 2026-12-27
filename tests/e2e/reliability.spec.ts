@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
+import { examScoring } from "../../src/data/exam";
 
 test.use({ serviceWorkers: "block" });
 
@@ -7,6 +8,36 @@ async function openSheet(page: Page) {
   const toggle = page.locator("[data-score-toggle]");
   if (await toggle.isVisible()) await toggle.click();
 }
+
+test("姓名题错漏不重复扣分，总分只计入一次姓名题得分", async ({ page }) => {
+  const names = examScoring.fillQuestions.find(q => q.mode === "unordered-names")!.answers as string[];
+  const submit = async (values: string[]) => {
+    await page.goto("/exam/");
+    await page.locator("#candidate-name").fill("测试同学");
+    await page.locator("#admission-number").fill("123456789");
+    await openSheet(page);
+    await page.locator('[data-manual-score][data-question-number="24"]').fill("40");
+    const blanks = page.locator('[data-fill-answer][data-question-number="14"]');
+    await expect(blanks).toHaveCount(56);
+    await blanks.evaluateAll((inputs, values) => {
+      inputs.forEach((input, i) => { (input as HTMLInputElement).value = values[i] ?? ""; });
+      inputs[0].dispatchEvent(new Event("input", { bubbles: true }));
+    }, values);
+    await page.locator(".score-submit").click();
+    await expect(page.locator("#result-title")).toContainText("测试同学");
+  };
+  await submit([...names].reverse());
+  await expect(page.locator("#result-total")).toHaveText("70");
+  await expect(page.locator("#penalty-note")).toBeHidden();
+  await submit([...names.slice(0, 26), names[0], "错名"]);
+  await expect(page.locator("#result-name-score")).toHaveText("0");
+  await expect(page.locator("#penalty-note")).toBeHidden();
+  await submit(names.map((_, i) => "错名" + i));
+  await expect(page.locator("#result-name-score")).toHaveText("-26");
+  await expect(page.locator("#result-total")).toHaveText("14");
+  await expect(page.locator("#name-penalty")).toHaveText("-26");
+  await expect(page.locator("#floor-note")).toBeHidden();
+});
 
 test("损坏草稿不阻塞答题，重新保存、恢复和清除草稿", async ({ page }) => {
   const errors: string[] = [];
