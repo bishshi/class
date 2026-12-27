@@ -1,5 +1,5 @@
-name: 更新一段成长足迹
-description: 仅修改已有同学的一段公开城市经历，或撤回地图授权
+name: 编辑或撤回单段成长足迹
+description: 追加、修改或删除一段经历，也可撤回全部地图授权
 title: "people: 成长足迹 "
 labels: [people-update]
 body:
@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Issue、PR 和 Git 历史可能公开。不要填写住址、校区、实时位置或不希望公开的单位。
-        每次提交一段。更新时请重填该段全部内容，未填的年份和单位将清空。撤回单段只填 slug、操作和经历 ID。撤回全部只填 slug 和操作。
+        一次填写多个阶段请选「添加或批量更新成长足迹」。本表单每次提交一段。更新时请重填该段全部内容，未填的年份和单位将清空。撤回单段只填 slug、操作和经历 ID。撤回全部只填 slug 和操作。
   - type: input
     id: slug
     attributes:

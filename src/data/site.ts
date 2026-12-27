@@ -4,6 +4,7 @@ export const site = {
   className: "高平一中612班",
   cohort: "2024届",
   url: "https://www.2024612.xyz/",
+  repository: "https://github.com/biss2006/class",
   title: "毕业后，我们依然在场",
   subtitle:
     "把散落在相册、聊天记录和心里的瞬间放回同一个地方。这里先留给高中的三年，也留给一年后的我们。",
@@ -21,7 +22,7 @@ export const contactLinks = [
   },
   {
     label: "GitHub",
-    href: "https://github.com/bishshi/class",
+    href: site.repository,
     icon: "github"
   },
   {
