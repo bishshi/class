@@ -11,6 +11,19 @@ test.beforeEach(async ({ page }) => {
   await page.route("https://**/*", route => route.abort());
 });
 
+test("随机照片在中文查看器中打开并可关闭", async ({ page }) => {
+  const href = Object.values(aliases)[1];
+  await page.route("**/api/random-memory.json", route =>
+    route.fulfill({ json: [{ type: "photo", items: [{ title: "毕业典礼", href }] }] })
+  );
+  await page.goto("/");
+  await page.locator("#random-memory-button").click();
+  const viewer = page.locator(".fancybox__container");
+  await expect(viewer.locator(`img[src="${href}"]:visible`)).toBeVisible();
+  await viewer.getByRole("button", { name: "关闭", exact: true }).click({ timeout: 5000 });
+  await expect(viewer).toHaveCount(0);
+});
+
 test("随机回忆首次失败后可重试，查看器不可用时回退到原生对话框", async ({ page }) => {
   let calls = 0;
   await page.route("**/api/random-memory.json", route => ++calls === 1
@@ -91,11 +104,14 @@ test("本地查看器按需加载，支持切换和退出", async ({ page }) => 
   page.on("request", req => { if (req.url().includes("photo-viewer.")) requests.push(req.url()); });
   await page.goto("/anniversary/");
   expect(requests).toHaveLength(0);
-  await page.locator("[data-fancybox]").first().click();
+  const photos = page.locator('[data-fancybox="anniversary-gallery"]');
+  const nextPhoto = await photos.nth(1).getAttribute("href");
+  await photos.first().click();
   await expect(page.locator(".fancybox__container")).toBeVisible();
   expect(requests).toHaveLength(1);
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator(".fancybox__slide.is-selected")).toHaveAttribute("data-index", "1");
+  const selected = page.locator(".fancybox__slide.is-selected img:visible");
+  await expect(selected).toHaveAttribute("src", nextPhoto!);
   await page.keyboard.press("Escape");
   await expect(page.locator(".fancybox__container")).toHaveCount(0);
 });
@@ -124,7 +140,7 @@ test.describe("相册列表", () => {
     )).toBe(true);
     expect(requests).not.toContain(original);
     await link.click();
-    const full = page.locator(`.fancybox__slide img[src="${original}"]`);
+    const full = page.locator(`.fancybox__slide img[src="${original}"]:visible`);
     await expect(full).toBeVisible();
     await expect.poll(() => full.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   });

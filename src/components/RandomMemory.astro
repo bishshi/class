@@ -99,7 +99,7 @@ import Icon from "./Icon.astro";
         if (Fancybox.getInstance()) return;
         Fancybox.show([{ src: item.href, caption }], {
           triggerEl: trigger,
-          animated: true,
+          fadeEffect: true,
           dragToClose: true
         });
         return;
