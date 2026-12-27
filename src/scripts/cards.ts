@@ -9,6 +9,12 @@ const caption = document.querySelector<HTMLTextAreaElement>("#caption")!;
 const save = document.querySelector<HTMLButtonElement>("#save-card")!;
 const status = document.querySelector<HTMLElement>("#card-status")!;
 const modes = document.querySelectorAll<HTMLButtonElement>("[data-mode]");
+const scoreInfo = document.querySelector<HTMLFieldSetElement>("#score-info")!;
+const showName = scoreInfo.querySelector<HTMLInputElement>("#show-name")!;
+const showAdmission = scoreInfo.querySelector<HTMLInputElement>("#show-admission")!;
+const showSeat = scoreInfo.querySelector<HTMLInputElement>("#show-seat")!;
+const maskScore = scoreInfo.querySelector<HTMLInputElement>("#mask-score")!;
+const graphemes = new Intl.Segmenter("zh", { granularity: "grapheme" });
 const drafts = new Map<string, string>();
 let mode = "";
 let photo: HTMLImageElement | undefined;
@@ -18,20 +24,34 @@ let photoCaptionEdited = false;
 
 function currentScore() {
   try {
-    const score = JSON.parse(sessionStorage.getItem("examResult") || "null")?.score;
+    const { score, candidate } = JSON.parse(sessionStorage.getItem("examResult") || "null") ?? {};
     if (Number.isFinite(score?.total) && score.total >= 0 &&
         Number.isFinite(score.totalMax) && score.totalMax > 0) {
-      return `${score.total} / ${score.totalMax}`;
+      const field = (value: unknown) => typeof value === "string" ? value.trim() : "";
+      return {
+        points: `${score.total} / ${score.totalMax}`,
+        name: field(candidate?.name),
+        admission: field(candidate?.admissionNumber),
+        seat: field(candidate?.seatNumber)
+      };
     }
   } catch {
     // Storage may be unavailable or contain an obsolete result.
   }
 }
 
+function maskField(value: string, prefix: number, suffix = 0) {
+  if (!maskScore.checked) return value;
+  const chars = Array.from(graphemes.segment(value), part => part.segment);
+  if (chars.length <= prefix + suffix) return "*".repeat(chars.length);
+  return chars.slice(0, prefix).join("") + "*".repeat(chars.length - prefix - suffix)
+    + chars.slice(chars.length - suffix).join("");
+}
+
 function drawCaption(text: string, start: number, size: number) {
   ctx.font = `bold ${size}px "KaiTi", "STKaiti", serif`;
   const lines = [""];
-  for (const { segment } of new Intl.Segmenter("zh", { granularity: "grapheme" }).segment(text)) {
+  for (const { segment } of graphemes.segment(text)) {
     const last = lines.length - 1;
     if (segment === "\n") lines.push("");
     else if (ctx.measureText(lines[last] + segment).width > 900) lines.push(segment);
@@ -82,15 +102,40 @@ function draw() {
     ctx.drawImage(photo, 540 - w / 2, 537.5 - h / 2, w, h);
   } else if (mode === "score") {
     const score = currentScore();
+    scoreInfo.hidden = !score;
     document.getElementById("no-score")!.hidden = !!score;
     if (!score) {
       ctx.fillText("等待交卷", 80, 340);
       return;
     }
     ctx.font = "bold 56px sans-serif";
-    ctx.fillText("综合素质检测模拟卷", 80, 350);
+    showName.disabled = !score.name;
+    showAdmission.disabled = !score.admission;
+    showSeat.disabled = !score.seat;
+    scoreInfo.hidden = !score.name && !score.admission && !score.seat;
+    const fields = [
+      { label: "姓名", value: maskField(score.name, 1), control: showName, width: 350 },
+      { label: "准考证号", value: maskField(score.admission, 3, 2), control: showAdmission, width: 320 },
+      { label: "座位号", value: score.seat, control: showSeat, width: 170 }
+    ].filter(field => field.control.checked && field.value);
+    ctx.fillText("综合素质检测模拟卷", 80, fields.length ? 275 : 350);
+    let x = 80;
+    for (const field of fields) {
+      const { label, value } = field;
+      const width = fields.length === 3 ? field.width : 960 / fields.length - 40;
+      ctx.fillStyle = "#156b70";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText(label, x, 370);
+      ctx.fillStyle = "#20313d";
+      ctx.font = "bold 48px sans-serif";
+      ctx.fillText(value, x, 440, width);
+      ctx.fillStyle = "#cbe2e1";
+      ctx.fillRect(x, 464, width, 3);
+      x += width + 40;
+    }
+    ctx.fillStyle = "#156b70";
     ctx.font = "bold 154px Georgia, serif";
-    ctx.fillText(score, 80, 610, 915);
+    ctx.fillText(score.points, 80, fields.length ? 675 : 610, 915);
   } else {
     ctx.font = "bold 210px Georgia, serif";
     ctx.fillText("“", 70, 390);
@@ -140,7 +185,7 @@ function selectMode(next: string) {
   modes.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
   document.getElementById("photo-options")!.hidden = mode !== "photo";
   document.getElementById("message-options")!.hidden = mode !== "message";
-  document.getElementById("score-info")!.hidden = mode !== "score";
+  scoreInfo.hidden = mode !== "score";
   document.getElementById("no-score")!.hidden = true;
   caption.value = drafts.get(mode) ?? (mode === "photo" ? album.selectedOptions[0].dataset.caption ?? ""
     : mode === "message" ? notes.value : "交卷了，这次没有下课铃。");
@@ -149,6 +194,7 @@ function selectMode(next: string) {
 }
 
 modes.forEach(button => button.addEventListener("click", () => selectMode(button.dataset.mode!)));
+scoreInfo.addEventListener("change", draw);
 function changePhoto() {
   if (!photoCaptionEdited) caption.value = album.selectedOptions[0].dataset.caption ?? "";
   void loadPhoto();

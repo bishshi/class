@@ -40,7 +40,16 @@ const covers = photoTopics.flatMap(topic => topic.photos.filter(photo => photo.i
             <option value="">自己写一句</option>
           </select>
         </label>
-        <p id="score-info" hidden>只展示总分和满分，姓名、准考证号和座位号不会出现在卡片上。</p>
+        <fieldset id="score-info" hidden>
+          <legend>卡片上的考生信息</legend>
+          <div class="score-toggles">
+            <label><input type="checkbox" role="switch" id="show-name" checked />姓名</label>
+            <label><input type="checkbox" role="switch" id="show-admission" checked />准考证号</label>
+            <label><input type="checkbox" role="switch" id="show-seat" checked />座位号</label>
+            <label><input type="checkbox" role="switch" id="mask-score" aria-describedby="mask-hint" />信息脱敏</label>
+          </div>
+          <p class="hint" id="mask-hint">开启后，姓名只保留首字，准考证号只保留前 3 位和后 2 位。座位号不变。</p>
+        </fieldset>
         <p id="no-score" hidden>当前标签页还没有可用成绩。<a href="/exam/">去答题 →</a></p>
         <label>卡片寄语
           <textarea id="caption" rows="3" maxlength="60" placeholder="写给那年的我们，最多 60 字"></textarea>
@@ -86,6 +95,25 @@ const covers = photoTopics.flatMap(topic => topic.photos.filter(photo => photo.i
   textarea { resize: vertical; }
   .file, .hint { font-size: 14px; color: var(--muted); }
   input { padding: 0; border: 0; background: none; font-size: 14px; }
+  #score-info { min-width: 0; border: 0; margin: 20px 0 0; padding: 0; }
+  #score-info legend { padding: 0; font-weight: 700; }
+  .score-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin-top: 6px; }
+  .score-toggles label {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 0; min-height: 44px; font-size: 15px; font-weight: 500; cursor: pointer;
+  }
+  .score-toggles input {
+    order: 1; appearance: none; width: 40px; height: 24px; margin: 0;
+    border-radius: 12px; background: var(--muted); cursor: pointer;
+  }
+  .score-toggles input::before {
+    content: ""; display: block; width: 18px; height: 18px; margin: 3px;
+    border-radius: 50%; background: white;
+  }
+  .score-toggles input:checked { background: var(--green-deep); }
+  .score-toggles input:checked::before { transform: translateX(16px); }
+  .score-toggles input:focus-visible { outline: 2px solid var(--green-deep); outline-offset: 3px; }
+  #mask-hint { margin: 6px 0 0; }
   input::file-selector-button { padding: 8px 14px; background: var(--soft); color: var(--green-deep); border: 0; cursor: pointer; }
   #save-card { width: 100%; cursor: pointer; }
   #save-card:disabled { opacity: .55; cursor: default; }

@@ -36,10 +36,10 @@ test("首页纪念卡入口、相册、本机照片和留言下载", async ({ pa
   await expect(page.locator("#save-card")).toBeDisabled();
 });
 
-test("成绩页保留原分享图，纪念卡只使用分数", async ({ page }) => {
+test("成绩纪念卡显示考生信息并兼容只有分数的旧成绩", async ({ page }) => {
   await page.goto("/exam/");
   await page.locator("#candidate-name").fill("测试同学");
-  await page.locator("#admission-number").fill("123456789012");
+  await page.locator("#admission-number").fill("012345607");
   const toggle = page.locator("[data-score-toggle]");
   if (await toggle.isVisible()) await toggle.click();
   await page.locator(".score-submit").click();
@@ -50,15 +50,45 @@ test("成绩页保留原分享图，纪念卡只使用分数", async ({ page }) 
   const original = page.waitForEvent("download");
   await page.locator("#download-share").click();
   expect((await original).suggestedFilename()).toContain("612-score-");
+  await page.addInitScript(() => {
+    const fill = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (...args) {
+      if (this.canvas.id === "card") {
+        if (args[0] === "综合素质检测模拟卷") this.canvas.dataset.text = "";
+        this.canvas.dataset.text = (this.canvas.dataset.text ?? "") + args[0] + "|";
+      }
+      fill.apply(this, args);
+    };
+  });
   await page.getByText("制作成绩纪念卡").click();
   await expect(page.locator('[data-mode="score"]')).toHaveAttribute("aria-pressed", "true");
   const first = await download(page, "score");
+  await expect(page.locator("#card")).toHaveAttribute("data-text", /姓名\|测试同学\|准考证号\|012345607\|座位号\|07\|/);
+  const preview = await page.locator("#card").evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  expect(first.equals(Buffer.from(preview.split(",")[1], "base64"))).toBe(true);
+  const card = page.locator("#card");
+  await page.getByRole("switch", { name: "信息脱敏" }).check();
+  await expect(card).toHaveAttribute("data-text", /姓名\|测\*{3}\|准考证号\|012\*{4}07\|座位号\|07\|/);
+  const masked = await download(page, "score");
+  const maskedPreview = await card.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  expect(masked.equals(Buffer.from(maskedPreview.split(",")[1], "base64"))).toBe(true);
+  expect(masked.equals(first)).toBe(false);
+  for (const name of ["姓名", "准考证号", "座位号"]) {
+    const toggle = page.getByRole("switch", { name });
+    await toggle.uncheck();
+    await expect(card).not.toHaveAttribute("data-text", new RegExp(name));
+  }
+  const anonymous = await download(page, "score");
+  await page.getByRole("switch", { name: "姓名" }).check();
+  await page.getByRole("switch", { name: "信息脱敏" }).uncheck();
+  await expect(card).toHaveAttribute("data-text", /姓名\|测试同学\|/);
+  await expect(card).not.toHaveAttribute("data-text", /准考证号|座位号/);
   await page.evaluate(() => {
     const { total, totalMax } = JSON.parse(sessionStorage.examResult).score;
     sessionStorage.setItem("examResult", JSON.stringify({ score: { total, totalMax } }));
   });
   await page.locator("#caption").dispatchEvent("input");
-  expect((await download(page, "score")).equals(first)).toBe(true);
+  expect((await download(page, "score")).equals(anonymous)).toBe(true);
   await page.evaluate(() => sessionStorage.setItem("examResult", "{"));
   await page.locator('[data-mode="score"]').click();
   await expect(page.locator("#save-card")).toBeDisabled();
