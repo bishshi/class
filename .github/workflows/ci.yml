@@ -42,8 +42,14 @@ jobs:
       - name: Astro check
         run: pnpm exec astro check
 
-      - name: Build site
+      - name: Build site for browser tests
+        env:
+          PUBLIC_TYPESENSE_HOST: search.example.org
+          PUBLIC_TYPESENSE_SEARCH_API_KEY: test-only
         run: pnpm build
+
+      - name: Check downloads, caching and generated metadata
+        run: node --test tests/*.test.mjs tests/build/*.test.mjs
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium

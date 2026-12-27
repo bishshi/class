@@ -71,7 +71,11 @@ import { newYear2027Meta } from "../data/new-year-2027";
     }
   };
 
-  if (dialog) {
+  // 从春节前 15 天起，展示到正月十五结束。春节零点已带北京时间偏移。
+  const festival = Date.parse(dialog?.dataset.targetIso ?? "");
+  const day = 86400000;
+  const now = Date.now();
+  if (dialog && now >= festival - 15 * day && now < festival + 15 * day) {
     updateDialogCountdown();
 
     let dismissedDate = "";
@@ -83,7 +87,7 @@ import { newYear2027Meta } from "../data/new-year-2027";
 
     if (dismissedDate !== getShanghaiDateKey()) {
       window.setTimeout(() => {
-        if (!dialog.open) {
+        if (!dialog.open && document.activeElement === document.body && !document.querySelector("dialog[open]")) {
           dialog.showModal();
         }
       }, 350);

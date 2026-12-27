@@ -217,7 +217,8 @@ const isConfigured = Boolean(typesenseConfig.host && typesenseConfig.apiKey);
         const search = async () => {
           clearTimeout(debounceTimer);
           requestController?.abort();
-          requestController = new AbortController();
+          const controller = new AbortController();
+          requestController = controller;
           status.textContent = "正在寻找记忆……";
 
           const params = new URLSearchParams({
@@ -239,7 +240,7 @@ const isConfigured = Boolean(typesenseConfig.host && typesenseConfig.apiKey);
               `${origin}/collections/${encodeURIComponent(typesenseConfig.collection)}/documents/search?${params}`,
               {
                 headers: { "X-TYPESENSE-API-KEY": typesenseConfig.apiKey },
-                signal: requestController.signal
+                signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)])
               }
             );
             if (!response.ok) throw new Error(`${response.status} ${await response.text()}`);
@@ -252,17 +253,20 @@ const isConfigured = Boolean(typesenseConfig.host && typesenseConfig.apiKey);
               : "没有找到相关内容，换个关键词试试吧。";
             updateUrl();
           } catch (error) {
-            if (error.name === "AbortError") return;
+            if (controller.signal.aborted) return;
             console.error(error);
             results.replaceChildren();
             pagination.replaceChildren();
-            status.textContent = "搜索服务暂时无法访问，请稍后重试。";
+            status.textContent = error.name === "TimeoutError"
+              ? "搜索超时，请重试。"
+              : "搜索服务暂时无法访问，请稍后重试。";
           }
         };
 
         const initialParams = new URLSearchParams(location.search);
         input.value = initialParams.get("q") ?? "";
-        page = Math.max(1, Number(initialParams.get("page")) || 1);
+        const initialPage = Number(initialParams.get("page"));
+        page = Number.isSafeInteger(initialPage) && initialPage > 0 ? initialPage : 1;
         filters.forEach((select) => {
           const value = initialParams.get(select.dataset.filter);
           if (value) {

@@ -159,7 +159,9 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   let selection: MapSelection = null;
   let explicitSelection = false;
 
-  const loadedPrefectures = new Map<string, Feature<Geometry, Record<string, unknown>>[]>();
+  const loadedPrefectures = new Set<string>();
+  const boundaryRequests = new AbortController();
+  let prefectureFrame: number | null = null;
   const loadingPrefectures = new Map<string, Promise<void>>();
   const prefectureFeaturesById = new Map<string, Feature<Geometry, Record<string, unknown>>>();
 
@@ -359,6 +361,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   }
 
   function rebuildPrefectureSource(): void {
+    prefectureFrame = null;
     if (!map) return;
     const features = [...prefectureFeaturesById.values()];
     setSourceData("prefectures", { type: "FeatureCollection", features });
@@ -366,7 +369,7 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   }
 
   function loadPrefectures(provinceCode: string): Promise<void> {
-    if (!map || loadedPrefectures.has(provinceCode)) return Promise.resolve();
+    if (!map || destroyed || loadedPrefectures.has(provinceCode)) return Promise.resolve();
     const existing = loadingPrefectures.get(provinceCode);
     if (existing) return existing;
     const url = manifest.provincePrefectureFiles[provinceCode];
@@ -374,18 +377,21 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
 
     const promise = (async () => {
       try {
-        const response = await fetch(url, { credentials: "same-origin" });
+        const response = await fetch(url, { credentials: "same-origin", signal: boundaryRequests.signal });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const json: unknown = await response.json();
         if (!isProvinceFeatureCollection(json)) throw new Error("地级边界数据格式无效");
         const features = json.features as Feature<Geometry, Record<string, unknown>>[];
-        loadedPrefectures.set(provinceCode, features);
+        if (boundaryRequests.signal.aborted) return;
+        loadedPrefectures.add(provinceCode);
         for (const feature of features) {
           const code = String(feature.properties?.code ?? feature.id ?? "");
           if (code) prefectureFeaturesById.set(code, feature);
         }
-        rebuildPrefectureSource();
+        // 多个省份同时返回时，每帧只向 MapLibre 提交一次完整边界数据。
+        prefectureFrame ??= window.requestAnimationFrame(rebuildPrefectureSource);
       } catch (error) {
+        if (boundaryRequests.signal.aborted) return;
         console.warn("[class-map] 地级边界按需加载失败，不影响基础地图显示。", error);
       } finally {
         loadingPrefectures.delete(provinceCode);
@@ -1043,6 +1049,8 @@ export async function initClassMap(options: ClassMapInitOptions): Promise<ClassM
   function cleanup(): void {
     if (destroyed) return;
     destroyed = true;
+    boundaryRequests.abort();
+    if (prefectureFrame !== null) window.cancelAnimationFrame(prefectureFrame);
     window.clearTimeout(toastTimer);
     window.clearTimeout(urlTrackingTimer);
     stopTrailAnimation();

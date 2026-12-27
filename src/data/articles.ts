@@ -12,7 +12,7 @@ export interface WechatArticle {
   fileName: string;
 }
 
-import articleData from "./articles.generated.json";
+import articleData from "./articles.generated.json" with { type: "json" };
 
 export const articles = articleData as WechatArticle[];
 

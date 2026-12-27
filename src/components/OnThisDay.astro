@@ -1,5 +1,10 @@
+---
+import { calendarIndex } from "../data/on-this-day";
+const calendarJson = JSON.stringify(calendarIndex).replaceAll("<", "\\u003c");
+---
 <section class="on-this-day-band" aria-labelledby="on-this-day-title">
   <div class="section-inner on-this-day-shell" data-on-this-day>
+    <script type="application/json" data-calendar-index is:inline set:html={calendarJson} />
     <div class="memory-calendar" aria-label="记忆日历">
       <div class="memory-calendar-head">
         <div class="memory-calendar-nav">
@@ -75,7 +80,7 @@
 </section>
 
 <script>
-  import { onThisDayMemories } from "../data/on-this-day";
+  import type { CalendarIndex } from "../data/on-this-day";
 
   const root = document.querySelector<HTMLElement>("[data-on-this-day]");
 
@@ -112,10 +117,9 @@
     const getMonthDay = (month: number, day: number) =>
       `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
-    const getMemories = (month: number, day: number) => {
-      const monthDay = getMonthDay(month, day);
-      return onThisDayMemories.filter((memory) => memory.monthDay === monthDay);
-    };
+    const index: CalendarIndex = JSON.parse(root.querySelector("[data-calendar-index]")!.textContent!);
+    const getMemories = (month: number, day: number) =>
+      index[getMonthDay(month, day)] ?? { count: 0, cards: [] };
 
     const setJumpOpen = (open: boolean, focusTarget?: "year" | "month") => {
       if (!jumpForm) return;
@@ -141,7 +145,7 @@
       selectedMonth = month;
       selectedDay = day;
       const matches = getMemories(month, day);
-      const visibleMatches = matches.slice(0, 6);
+      const visibleMatches = matches.cards;
       const isToday = month === todayMonth && day === todayDay;
 
       if (titleLabel) {
@@ -151,8 +155,8 @@
       }
 
       if (summary) {
-        summary.textContent = matches.length
-          ? `${month}月${day}日，找到了 ${matches.length} 条跨越不同年份的班级记忆。`
+        summary.textContent = matches.count
+          ? `${month}月${day}日，找到了 ${matches.count} 条跨越不同年份的班级记忆。`
           : `${month}月${day}日，暂时没有同月同日的记录。`;
       }
 
@@ -208,11 +212,11 @@
         });
 
         grid.replaceChildren(fragment);
-        grid.hidden = matches.length === 0;
+        grid.hidden = matches.count === 0;
         grid.setAttribute("aria-busy", "false");
       }
 
-      if (empty) empty.hidden = matches.length > 0;
+      if (empty) empty.hidden = matches.count > 0;
     };
 
     const renderCalendar = (focusDay?: number) => {
@@ -241,12 +245,12 @@
         button.className = "memory-calendar-day";
         button.setAttribute(
           "aria-label",
-          matches.length ? `${calendarMonth}月${day}日，有${matches.length}条记忆` : `${calendarMonth}月${day}日`
+          matches.count ? `${calendarMonth}月${day}日，有${matches.count}条记忆` : `${calendarMonth}月${day}日`
         );
 
-        if (matches.length) {
+        if (matches.count) {
           button.classList.add("has-memory");
-          button.dataset.memoryCount = String(matches.length);
+          button.dataset.memoryCount = String(matches.count);
         }
         if (calendarMonth === selectedMonth && day === selectedDay) {
           button.classList.add("is-selected");
@@ -260,7 +264,7 @@
         number.textContent = String(day);
         button.append(number);
 
-        if (matches.length) {
+        if (matches.count) {
           const dot = document.createElement("i");
           dot.setAttribute("aria-hidden", "true");
           button.append(dot);
