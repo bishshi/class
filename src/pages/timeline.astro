@@ -22,7 +22,7 @@ const years = ["高一", "高二", "高三"].map((label, index) => ({
       <div class="section-inner">
         <a class="back-link" href="/">返回首页</a>
         <p class="eyebrow">Timeline</p>
-        <h1>{timelineIntro.title}</h1>
+        <h1>{timelineIntro.title.split(/(?<=，)/).map(phrase => <span>{phrase}</span>)}</h1>
         <p>{timelineIntro.text}</p>
         <nav aria-label="按学年跳转">
           {years.map(year => <a href={`#${year.id}`}>{year.label}<span aria-hidden="true"> ↓</span></a>)}
@@ -59,6 +59,7 @@ const years = ["高一", "高二", "高三"].map((label, index) => ({
 
 <style>
   .page-hero h1 { text-wrap: balance; line-height: 1.12; }
+  .page-hero h1 span { display: inline-block; }
   .page-hero p, li p { text-wrap: pretty; }
   nav { display: flex; gap: 10px; margin-top: 24px; }
   nav a {
