@@ -6,13 +6,42 @@ import Icon from "./Icon.astro";
   class="button random-memory-button"
   id="random-memory-button"
   type="button"
+  aria-haspopup="dialog"
   aria-describedby="random-memory-hint"
 >
   <Icon name="shuffle" />
-  <span>随便看看</span>
+  <span>抽张回忆卡</span>
 </button>
-<span class="sr-only" id="random-memory-hint">随机打开一张照片、一篇文章或一个时间节点</span>
-<span class="sr-only" id="random-memory-status" aria-live="polite"></span>
+<span class="sr-only" id="random-memory-hint">随机抽取一张照片、一篇文章或一个时间节点</span>
+<dialog id="memory-draw" aria-label="612 班回忆卡">
+  <button class="dismiss" type="button" aria-label="关闭回忆卡" autofocus><Icon name="xmark" /></button>
+  <div class="deck">
+    <div class="face" hidden inert>
+      <header><span>612 / 回忆卡</span><span data-kind></span></header>
+      <div class="postcard">
+        <svg viewBox="0 0 320 180" aria-hidden="true">
+          <rect width="320" height="180" fill="#cde7e3"/>
+          <circle cx="235" cy="63" r="36" fill="#ffc86a"/>
+          <path fill="#79b9ae" d="M0 116Q70 65 170 127T320 96V180H0Z"/>
+          <path fill="#246967" d="M0 156Q95 179 203 123T320 120V180H0Z"/>
+          <path d="M0 100Q65 147 86 93T52 88Q61 120 117 78" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/>
+          <path fill="#fffdf0" d="M98 65L202 33L137 102L131 77Z"/>
+          <path fill="#80a8ae" d="M131 77L202 33L143 84L137 102Z"/>
+          <path fill="#eb8366" d="M143 84L202 33L171 105Z"/>
+        </svg>
+        <img alt="" hidden />
+      </div>
+      <strong data-title></strong>
+      <span data-caption></span>
+      <footer>CLASS 612 <span>✦</span> 2021 — 2024</footer>
+    </div>
+  </div>
+  <div id="random-memory-status" role="status"></div>
+  <div class="draw-actions">
+    <button type="button" data-again>再抽一张</button>
+    <button type="button" data-open></button>
+  </div>
+</dialog>
 <dialog class="random-photo-dialog" id="random-photo-dialog" aria-labelledby="random-photo-caption">
   <button class="random-photo-close" type="button" aria-label="关闭照片">
     <Icon name="xmark" />
@@ -36,7 +65,21 @@ import Icon from "./Icon.astro";
   }
 
   const button = document.querySelector<HTMLButtonElement>("#random-memory-button");
-  const status = document.querySelector<HTMLElement>("#random-memory-status");
+  const draw = document.querySelector<HTMLDialogElement>("#memory-draw")!;
+  const status = draw.querySelector<HTMLElement>("#random-memory-status")!;
+  const face = draw.querySelector<HTMLElement>(".face")!;
+  const deck = draw.querySelector<HTMLElement>(".deck")!;
+  const template = face.cloneNode(true) as HTMLElement;
+  const preview = face.querySelector("img")!;
+  const again = draw.querySelector<HTMLButtonElement>("[data-again]")!;
+  const openItem = draw.querySelector<HTMLButtonElement>("[data-open]")!;
+  const labels = {
+    photo: ["班级相册", "查看原图"],
+    article: ["青春刊物", "阅读文章"],
+    timeline: ["时光轴", "回到那天"]
+  };
+  let current: { type: MemoryGroup["type"]; item: MemoryItem } | undefined;
+  let round = 0;
   const photoDialog = document.querySelector<HTMLDialogElement>("#random-photo-dialog");
   const photoImage = document.querySelector<HTMLImageElement>("#random-photo-image");
   const photoCaption = document.querySelector<HTMLElement>("#random-photo-caption");
@@ -61,51 +104,130 @@ import Icon from "./Icon.astro";
   });
   photoDialog?.addEventListener("close", () => photoImage?.removeAttribute("src"));
 
-  button?.addEventListener("click", async () => {
-    if (button.disabled) return;
-    button.disabled = true;
-    button.setAttribute("aria-busy", "true");
-    try {
-      const availableGroups = await loadMemoryGroups();
-      await showMemory(availableGroups, button);
-    } catch {
-      if (status) {
-        status.classList.remove("sr-only");
-        status.textContent = "回忆加载失败，请再试一次。";
-      }
-      return;
-    } finally {
-      button.disabled = false;
-      button.removeAttribute("aria-busy");
-    }
+  draw.querySelector(".dismiss")?.addEventListener("click", () => draw.close());
+  draw.addEventListener("click", event => {
+    if (event.target === draw) draw.close();
+  });
+  preview.addEventListener("error", () => { preview.hidden = true; });
+  preview.addEventListener("load", () => { preview.hidden = false; });
+
+  button?.addEventListener("click", () => {
+    clearFlight();
+    draw.showModal();
+    deal();
+  });
+  again.addEventListener("click", deal);
+
+  function fillCard(card: HTMLElement, type: MemoryGroup["type"], item: MemoryItem) {
+    card.querySelector("[data-kind]")!.textContent = labels[type][0];
+    card.querySelector("[data-title]")!.textContent = item.title;
+    card.querySelector("[data-caption]")!.textContent = item.caption || "";
+    card.hidden = false;
+  }
+
+  function clearFlight() {
+    deck.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+    deck.replaceChildren(face);
+  }
+
+  draw.addEventListener("close", () => {
+    if (!draw.open) clearFlight();
   });
 
-  async function showMemory(availableGroups: MemoryGroup[], trigger: HTMLButtonElement) {
-    const group = availableGroups[Math.floor(Math.random() * availableGroups.length)];
-    const candidates = group.items.filter((item) => item.href !== previousHref);
-    const pool = candidates.length > 0 ? candidates : group.items;
-    const item = pool[Math.floor(Math.random() * pool.length)];
-    previousHref = item.href;
+  async function fly(groups: MemoryGroup[]) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // 卡片共享一条弧形轨迹。只给最终落位的卡加载照片，避免瞬间下载整组原图。
+    const count = 14;
+    const width = face.offsetWidth;
+    const gap = width * 0.84;
+    const animations: Animation[] = [];
+    for (let index = 0; index <= count; index++) {
+      const card = index === count ? face : template.cloneNode(true) as HTMLElement;
+      if (card !== face) {
+        const group = groups[index % groups.length];
+        fillCard(card, group.type, group.items[Math.floor(Math.random() * group.items.length)]);
 
-    if (status) {
-      status.classList.add("sr-only");
-      status.textContent = `这次抽到：${item.title}`;
+        deck.append(card);
+      }
+      const frames = Array.from({ length: 41 }, (_, step) => {
+        const remaining = 1 - step / 40;
+        const distance = index - count + count * remaining ** 2;
+        const edge = Math.min(1, Math.abs(distance));
+        const fade = Math.min(1, remaining * 6);
+        return {
+          transform: `translate3d(${distance * gap}px, ${edge * 24}px, 0) rotate(${Math.max(-1, Math.min(1, distance)) * 9}deg) scale(${1 - edge * 0.22})`,
+          opacity: (1 - edge * 0.24) * (card === face ? 1 : fade),
+          zIndex: String(Math.round(100 - edge * 90))
+        };
+      });
+      animations.push(card.animate(frames, { duration: 2100, fill: "both" }));
     }
+    await Promise.all(animations.map(animation => animation.finished));
+    clearFlight();
+  }
 
-    if (group.type === "photo") {
+  async function deal() {
+    const id = ++round;
+    current = undefined;
+    draw.classList.remove("ready");
+    face.hidden = face.inert = true;
+    draw.querySelector<HTMLButtonElement>(".dismiss")!.focus();
+    preview.hidden = true;
+    preview.removeAttribute("src");
+    again.disabled = openItem.disabled = true;
+    status.textContent = "正在抽取回忆…";
+    try {
+      const groups = await loadMemoryGroups();
+      if (!draw.open || id !== round) return;
+      // 保持按类别抽取的概率，仅在有其他选择时排除上一张。
+      const alternatives = groups.filter(group => group.items.some(item => item.href !== previousHref));
+      const pool = alternatives.length ? alternatives : groups;
+      const { type, items } = pool[Math.floor(Math.random() * pool.length)];
+      const candidates = alternatives.length ? items.filter(item => item.href !== previousHref) : items;
+      const item = candidates[Math.floor(Math.random() * candidates.length)];
+      const [kind, action] = labels[type];
+      fillCard(face, type, item);
+      if (type === "photo") preview.src = item.href;
+      openItem.textContent = action;
+      await fly(groups);
+      if (!draw.open || id !== round) return;
+      draw.classList.add("ready");
+      current = { type, item };
+      previousHref = item.href;
+      face.inert = false;
+      status.textContent = `抽到了${kind} · ${item.title}`;
+      again.textContent = "再抽一张";
+      again.disabled = openItem.disabled = false;
+    } catch {
+      if (!draw.open || id !== round) return;
+      clearFlight();
+      status.textContent = "回忆加载失败，请再试一次。";
+      again.textContent = "重新抽取";
+      again.disabled = false;
+    }
+  }
+
+  openItem.addEventListener("click", async () => {
+    if (!current || !button) return;
+    const { type, item } = current;
+    if (type === "photo") {
+      const id = round;
+      again.disabled = openItem.disabled = true;
+      status.textContent = "正在打开照片…";
       const caption = [item.title, item.caption].filter(Boolean).join(" — ");
-      try {
-        const { Fancybox } = await import("../lib/photo-viewer");
-        if (Fancybox.getInstance()) return;
+      const viewer = await import("../lib/photo-viewer").catch(() => null);
+      if (!draw.open || id !== round) return;
+      draw.close();
+      if (viewer) {
+        const { Fancybox } = viewer;
         Fancybox.show([{ src: item.href, caption }], {
-          triggerEl: trigger,
+          triggerEl: button,
           fadeEffect: true,
           dragToClose: true
         });
         return;
-      } catch {
-        // 离线且尚未加载查看器时使用原生对话框。
       }
+      // 离线且尚未加载查看器时使用原生对话框。
       if (photoDialog && photoImage && photoCaption && typeof photoDialog.showModal === "function") {
         photoImage.src = item.href;
         photoImage.alt = item.title;
@@ -115,6 +237,130 @@ import Icon from "./Icon.astro";
       }
     }
 
+    draw.close();
     window.location.assign(item.href);
-  }
+  });
 </script>
+
+<style>
+  #memory-draw {
+    --card: min(336px, 78vw, 57dvh);
+    width: 100%;
+    max-width: none;
+    max-height: 100dvh;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #fffdf3;
+    text-align: center;
+    font: inherit;
+  }
+  #memory-draw::backdrop {
+    background: rgba(8, 31, 34, .86);
+
+  }
+  #memory-draw button {
+    min-height: 44px;
+    border: 1px solid #ffffff80;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #memory-draw button:hover { background: #ffffff20; }
+  .dismiss {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    margin: 6px max(16px, (100% - var(--card)) / 2) 0 auto;
+    border-radius: 50%;
+  }
+  .deck {
+    display: grid;
+    place-items: center;
+    overflow: clip;
+    isolation: isolate;
+    padding: 24px 0 38px;
+  }
+  .face {
+    grid-area: 1 / 1;
+    width: var(--card);
+    height: max(340px, calc(var(--card) * 1.32));
+    padding: calc(var(--card) * .059);
+    color: #153e40;
+    background: #fffbee;
+    border-radius: 12px;
+    box-shadow: 0 12px 26px #021a1d66;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .face:not([hidden]) { display: flex; flex-direction: column; }
+  .face header, .face footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #28635f;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: .08em;
+  }
+  .postcard {
+    position: relative;
+    margin: 14px 0;
+    aspect-ratio: 16 / 9;
+    min-height: 78px;
+    overflow: hidden;
+  }
+  .postcard svg { display: block; width: 100%; }
+  .face:nth-child(3n + 2) rect { fill: #f9d9bb; }
+  .face:nth-child(3n + 2) circle { fill: #fff8d7; }
+  .face:nth-child(3n) rect { fill: #cbdff2; }
+  .face:nth-child(3n) path:nth-of-type(2) { fill: #395779; }
+  .postcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .postcard img[hidden] { display: none; }
+  .face strong {
+    font: bold clamp(18px, 3.7dvh, 26px)/1.35 Georgia, "Noto Serif SC", serif;
+    flex-shrink: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  [data-caption] {
+    flex-shrink: 0;
+    margin: 6px 0 14px;
+    font-size: 13px;
+    color: #4b6564;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .face footer {
+    margin-top: auto;
+    border-top: 1px dashed #94afa4;
+    padding-top: 10px;
+    font-size: 11px;
+  }
+  .face footer span { color: #c67142; }
+  .draw-actions {
+    display: flex;
+    gap: 12px;
+    width: min(336px, 90vw);
+    margin: auto;
+    padding: 4px 0 12px;
+  }
+  .draw-actions button { flex: 1; border-radius: 6px; }
+  #memory-draw [data-open] { background: #ffce75; color: #182f2d; border-color: transparent; }
+  #memory-draw [data-open]:hover { background: #ffe3ab; }
+  #memory-draw:not(.ready) [data-open] { display: none; }
+  #memory-draw:not(.ready) [data-again]:disabled { visibility: hidden; }
+  #memory-draw.ready [role=status] { position: absolute; clip-path: inset(50%); width: 1px; }
+  [role=status] { margin: 0 auto 12px; }
+  #memory-draw:not(.ready):has([data-again]:disabled) [role=status] {
+    position: absolute;
+    width: 100%;
+    bottom: 16px;
+  }
+</style>
