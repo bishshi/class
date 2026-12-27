@@ -11,6 +11,54 @@ test.beforeEach(async ({ page }) => {
   await page.route("https://**/*", route => route.abort());
 });
 
+test("回忆卡成组飞过，停在一张，重抽中关闭可回到首页", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.locator("#random-memory-button");
+  await trigger.click();
+  const deck = page.locator("#memory-draw .deck");
+  await expect(deck.locator(".face").nth(2)).toBeAttached();
+  await expect(deck.locator(".face").first()).not.toHaveCSS("transform", "none");
+  await expect(page.getByRole("button", { name: "再抽一张" })).toBeVisible();
+  await expect(deck.locator(".face")).toHaveCount(1);
+  await page.getByRole("button", { name: "再抽一张" }).click();
+  await expect(deck.locator(".face").nth(2)).toBeAttached();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(deck.locator(".face")).toHaveCount(1);
+});
+
+test("减少动态效果时直接抽取，重抽不重复并可打开时间线", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/random-memory.json", route => route.fulfill({ json: [
+    { type: "timeline", items: [1, 2].map(n => ({ title: "回忆" + n, href: "/timeline/#moment-" + n })) }
+  ] }));
+  await page.goto("/");
+  await page.locator("#random-memory-button").click();
+  const title = page.locator("#memory-draw [data-title]");
+  await expect(title).toHaveText(/^回忆[12]$/);
+  const first = await title.textContent();
+  await page.getByRole("button", { name: "再抽一张" }).click();
+  const next = first === "回忆1" ? 2 : 1;
+  await expect(title).toHaveText("回忆" + next);
+  await page.getByRole("button", { name: "回到那天" }).click();
+  await expect(page).toHaveURL(new RegExp("/timeline/#moment-" + next + "$"));
+});
+
+test("抽到文章先预览，确认后才跳转", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const groups = await (await page.request.get("/api/random-memory.json")).json();
+  const article = groups.find((group: { type: string }) => group.type === "article").items[0];
+  await page.route("**/api/random-memory.json", route =>
+    route.fulfill({ json: [{ type: "article", items: [article] }] })
+  );
+  await page.goto("/");
+  await page.locator("#random-memory-button").click();
+  await expect(page.locator("#memory-draw [data-title]")).toHaveText(article.title);
+  await expect(page).toHaveURL("/");
+  await page.getByRole("button", { name: "阅读文章" }).click();
+  await expect(page).toHaveURL(article.href);
+});
+
 test("随机照片在中文查看器中打开并可关闭", async ({ page }) => {
   const href = Object.values(aliases)[1];
   await page.route("**/api/random-memory.json", route =>
@@ -18,6 +66,7 @@ test("随机照片在中文查看器中打开并可关闭", async ({ page }) => 
   );
   await page.goto("/");
   await page.locator("#random-memory-button").click();
+  await page.getByRole("button", { name: "查看原图" }).click();
   const viewer = page.locator(".fancybox__container");
   await expect(viewer.locator(`img[src="${href}"]:visible`)).toBeVisible();
   await viewer.getByRole("button", { name: "关闭", exact: true }).click({ timeout: 5000 });
@@ -39,12 +88,14 @@ test("随机回忆首次失败后可重试，查看器不可用时回退到原�
   await button.click();
   await expect(page.locator("#random-memory-status")).toContainText("再试");
   const loading = page.waitForRequest("**/photo-viewer.*.js");
-  await button.click();
+  await page.getByRole("button", { name: "重新抽取" }).click();
+  const open = page.getByRole("button", { name: "查看原图" });
+  await open.click();
   await loading;
-  await expect(button).toBeDisabled();
+  await expect(open).toBeDisabled();
   viewer.resolve();
-  await expect(button).toBeEnabled();
   await expect(page.locator("#random-photo-dialog")).toBeVisible();
+  await expect(page.locator("#memory-draw")).not.toBeVisible();
   expect(calls).toBe(2);
 });
 
