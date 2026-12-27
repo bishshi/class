@@ -2,7 +2,7 @@ export const examIntro = {
   title: "综合素质检测",
   eyebrow: "Class 612 Exam",
   description:
-    "一份写给 2024 届 612 班的特别试卷。网页保留正文、插图与公式，原始版式可下载 Word 原卷查看。",
+    "一份写给 2024 届 612 班的特别试卷。在线版调整了部分题目的分值，原始分值和版式可在原卷 PDF 中查看。",
   downloadHref: "https://s3.biss.click/OFFICE/exam-2024.pdf",
   previewHref: "https://file.biss.click/onlinePreview?url=aHR0cHM6Ly9zMy5iaXNzLmNsaWNrL09GRklDRS9leGFtLTIwMjQucGRm&watermarkTxt=%E4%BB%85%E4%BE%9B%E9%A2%84%E8%A7%88"
 };
@@ -137,25 +137,37 @@ export const examScoring = {
     { number: 17, points: 5 },
     { number: 19, points: 5 },
     { number: 20, points: 10 },
-    { number: 21, points: 10 },
-    { number: 22, points: 10 },
-    { number: 23, points: 10 },
-    { number: 24, points: 40 },
+    { number: 21, points: 15 },
+    { number: 22, points: 15 },
+    { number: 23, points: 20 },
+    { number: 24, points: 60 },
     { number: 25, points: 30 }
   ]
 };
+
+const objectiveMax =
+  examScoring.choiceQuestions.reduce((sum, question) => sum + question.points, 0) +
+  examScoring.fillQuestions
+    .filter((question) => question.mode !== "unordered-names")
+    .reduce((sum, question) => sum + question.points, 0) +
+  examScoring.choiceBonus.points;
+const nameQuestionMax =
+  examScoring.fillQuestions.find((question) => question.mode === "unordered-names")?.points ?? 0;
+const manualMax = examScoring.manualQuestions.reduce((sum, question) => sum + question.points, 0);
+const totalMax = objectiveMax + nameQuestionMax + manualMax;
+export const examMaxima = { objectiveMax, nameQuestionMax, manualMax, totalMax };
 
 export const examText = `
 姓名：准考证号#########座位号##
 2024届普通高中毕业班综合测试
 综合素质检测
-本试卷共8页，25题。全卷满分260分。考试用时150分钟。
+本卷共25题，满分${totalMax}分（含选择题全对奖励${examScoring.choiceBonus.points}分），考试用时150分钟。
 注意事项：
 考生要认真检查试题卷、答题卡有无缺印、漏印，监考员下发条形码上信息是否与本人相符，检查完毕后在试题卷、答题卡、草稿纸的相应位置填写信息。
 在作答选择题时，用2B铅笔将答题卡上对应的答案标号涂黑，如需更改，请用橡皮擦净后改涂其他选项。在作答非选择题时，使用0.5mm 的黑色碳素笔作答；作答在试题卷、草稿纸以及答题卡非作答区域上的答案无效。
 考试结束后，请将本试题卷和答题卡自行保管。
 [center]★祝考试顺利！★
-一、选择题：在下面的小题中每题至少有一项符合题意，每小题5分，共12小题，共60分。漏选得2分，有选错的不得分，全部正确额外加10分。
+一、选择题：共12小题，每小题5分，共60分。每题选一个答案，全部答对另奖10分。
 如图为某班某次考试的成绩雷达图，读图并回答1-2小题：
 [image:/assets/exam/image2.svg:某班某次考试成绩雷达图]
 [q]下列说法中正确的有
@@ -197,7 +209,7 @@ D. 我们不断地修炼着道德操守，坚持与德并进，与法同行
 [q]在毕业后我们都各奔东西，不知你是否过上了自己想要的大学生活，现在请评价一下你的大学生活。
 A.如鱼得水B.不尽人意C.勉强还行D.一塌糊涂
 无论你的选择如何，都是满分答案。请记住生活中总有美好的事物。不要被当前的不如意所阻碍！
-二、填空题：共3小题，共50分。
+二、填空题：共3小题，共60分。
 [q]在下列材料的空白处填入合适的关联词语（每空2分，共10分）：
 [reading]青年人富有理想和抱负，憧憬着美好的未来，这是青年人的特点，①▲是优点。②▲须懂得，个人的抱负不可能孤立地实现，③▲将个人理想同时代和人民的要求紧密结合起来，用自己的知识和本领为祖国、为人民服务，④▲能使自身价值得到充分体现。⑤▲脱离时代，脱离人民，必将一事无成。
 [q]默写题：在本题中请你默写你班所有同学的姓名，全对得30分，每错、漏一个扣1分，最低分可以为负分，若为负分，则从总分中倒扣。
@@ -246,27 +258,27 @@ C. 男儿低调内敛，不张扬D. 男儿注重修身，心境高远
 ③故不积硅步无以致千里，不积小流无以成江海。
 ④奈何取之尽zi’zhu,用之如泥砂？
 ⑤寄浮游于天地，渺沧海之一粟。
-四、解答题：共2小题，每小题10分，共20分。
+四、解答题：共2小题，每小题15分，共30分。
 [q]计算以下重积分：
 [math:doubleIntegral]
 [q]请你写出某个最令你印象深刻的事件，并简要评析。
-五、综合操作题：共1小题，共10分。
-[q]本题共五小题，每小题2分，共10分，请你写出正确且合理的操作：
+五、综合操作题：共1小题，共20分。
+[q]本题共五小题，每小题4分，共20分，请你写出正确且合理的操作：
 （1）假定英语老师正在检查作业，而你恰好忘记写了，请你写出你的应对方式；
 （2）牛坤霖老师正在检查迟到，而你姗姗来迟，你会怎么解释（辩解）？
 （3）周练啦！你肯定会看到同学们互帮互助（抄），对此情况，你会怎么做？
 （4）假定牛坤霖老师制定一些班规，你会有何反应？
 （5）毕业啦！你有何感想？
-六、读·写：共1小题，共40分。
+六、读·写：共1小题，共60分。
 [q]请在以下A、B两题中选做一题，并将自己选做的题号填涂在答题卡的相应位置上：若有多做，按第一题计分：若考生多涂、漏涂选作标记，按A题计分。
 [subhead]A
 [reading]在高中毕业前，我们总是憧憬着大学生活，但是到大学之后一切似乎和自己想的不太一样，老师也说大学才是开始学习的时候，是更苦更累的时候。一些人发出了“要回高中休息”的想法。
-读了这则材料，你有什么感想？请你写一篇450字左右的作文。
-要求：结合材料，选好角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于450字。
+读了这则材料，你有什么感想？请你写一篇作文。
+要求：结合材料，选好角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于1000字。
 [subhead]B
 [reading]2020年暑假，高考成绩676分，湖南省全省文科排名第四的留守女孩钟芳蓉因选择了北大考古专业而备受关注。钟芳蓉表示，选择该专业是因为自己从小喜欢历史和文物，希望将来能读研深造，做考古研究。对于她的选择，有人为她浪费了高分而感到惋惜，担忧她毕业后的就业前景和经济状况；也有人支持她的选择。
-读了这则材料，你有什么感想？请你就未来人生规划写一篇450字左右的作文。
-要求：结合材料，选好角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于450字。
+读了这则材料，你有什么感想？请你就未来人生规划写一篇作文。
+要求：结合材料，选好角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于1000字。
 [en]Ⅶ. Writing, Full mark: 30.
 [en]Direction: in this section, you'll read a passage and then please you continue the story. The words are not limited.
 [en][work]From 612 to the Journey Ahead

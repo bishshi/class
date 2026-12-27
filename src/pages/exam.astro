@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Fancybox from "../components/Fancybox.astro";
-import { examIntro, examMath, examScoring, examText } from "../data/exam";
+import { examIntro, examMath, examMaxima, examScoring, examText } from "../data/exam";
 import { site } from "../data/site";
 
 const lines = examText
@@ -41,16 +41,7 @@ const renderQuestion13Line = (line: string) =>
     return `${marker}<input class="inline-fill-input" data-fill-answer data-question-number="13" data-blank-index="${blankIndex}" aria-label="第 13 题第 ${blankIndex + 1} 空" />`;
   });
 
-const objectiveMax =
-  examScoring.choiceQuestions.reduce((sum, question) => sum + question.points, 0) +
-  examScoring.fillQuestions
-    .filter((question) => question.mode !== "unordered-names")
-    .reduce((sum, question) => sum + question.points, 0) +
-  examScoring.choiceBonus.points;
-const nameQuestionMax =
-  examScoring.fillQuestions.find((question) => question.mode === "unordered-names")?.points ?? 0;
-const manualMax = examScoring.manualQuestions.reduce((sum, question) => sum + question.points, 0);
-const totalMax = objectiveMax + nameQuestionMax + manualMax;
+const { objectiveMax, nameQuestionMax, manualMax, totalMax } = examMaxima;
 const admissionNumberLength = 9;
 const answerCardQuestions = [
   ...examScoring.choiceQuestions.map((question) => ({ ...question, kind: "choice" })),

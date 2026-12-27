@@ -67,6 +67,7 @@ test("成绩纪念卡显示考生信息并兼容只有分数的旧成绩", async
   const preview = await page.locator("#card").evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   expect(first.equals(Buffer.from(preview.split(",")[1], "base64"))).toBe(true);
   const card = page.locator("#card");
+  await expect(card).toHaveAttribute("data-text", /0 \/ 300\|/);
   await page.getByRole("switch", { name: "信息脱敏" }).check();
   await expect(card).toHaveAttribute("data-text", /姓名\|测\*{3}\|准考证号\|012\*{4}07\|座位号\|07\|/);
   const masked = await download(page, "score");

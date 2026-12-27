@@ -9,6 +9,34 @@ async function openSheet(page: Page) {
   if (await toggle.isVisible()) await toggle.click();
 }
 
+test("在线卷全部答对并给足主观分，含选择题奖励共 300 分", async ({ page }) => {
+  await page.goto("/exam/");
+  await expect(page.locator(".exam-paper")).toContainText("满分300分");
+  await page.locator("#candidate-name").fill("满分测试");
+  await page.locator("#admission-number").fill("123456789");
+  await page.evaluate(({ choiceQuestions, fillQuestions }) => {
+    for (const { number, answer } of choiceQuestions) {
+      document.querySelector<HTMLButtonElement>(
+        `[data-select-option][data-question-number="${number}"][data-option-value="${answer || "A"}"]`
+      )!.click();
+    }
+    for (const { number, answers } of fillQuestions) {
+      document.querySelectorAll<HTMLInputElement>(`[data-fill-answer][data-question-number="${number}"]`)
+        .forEach((input, i) => { input.value = answers[i].split("|")[0] || "毕业纪念"; });
+    }
+    document.querySelectorAll<HTMLInputElement>("[data-manual-score]").forEach(input => {
+      input.value = input.max;
+    });
+  }, examScoring);
+  await openSheet(page);
+  await page.locator(".score-submit").click();
+  await expect(page.locator("#result-total")).toHaveText("300");
+  await expect(page.locator("#result-total-max")).toHaveText("/ 300");
+  await expect(page.locator("#result-objective")).toHaveText("105");
+  await expect(page.locator("#result-manual")).toHaveText("165");
+  await expect(page.locator("#result-name-score")).toHaveText("30");
+});
+
 test("姓名题错漏不重复扣分，总分只计入一次姓名题得分", async ({ page }) => {
   const names = examScoring.fillQuestions.find(q => q.mode === "unordered-names")!.answers as string[];
   const submit = async (values: string[]) => {

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { examMaxima } from "../../data/exam";
 import { site } from "../../data/site";
 ---
 
@@ -56,22 +57,22 @@ import { site } from "../../data/site";
               <div class="result-total">
                 <span>总分</span>
                 <strong><output id="result-total">0</output></strong>
-                <small id="result-total-max">/ 260</small>
+                <small id="result-total-max">/ {examMaxima.totalMax}</small>
               </div>
               <div>
                 <span>客观题</span>
                 <strong><output id="result-objective">0</output></strong>
-                <small id="result-objective-max">/ 135</small>
+                <small id="result-objective-max">/ {examMaxima.objectiveMax}</small>
               </div>
               <div>
                 <span>主观题</span>
                 <strong><output id="result-manual">0</output></strong>
-                <small id="result-manual-max">/ 125</small>
+                <small id="result-manual-max">/ {examMaxima.manualMax}</small>
               </div>
               <div class="result-name-score">
                 <span>姓名题</span>
                 <strong><output id="result-name-score">0</output></strong>
-                <small id="result-name-score-max">/ 30</small>
+                <small id="result-name-score-max">/ {examMaxima.nameQuestionMax}</small>
               </div>
             </div>
             <p class="result-score-note">14 题姓名题单独计算，分数可低于 0；客观题不包含该题分数。</p>
