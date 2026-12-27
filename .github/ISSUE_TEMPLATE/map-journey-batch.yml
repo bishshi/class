@@ -1,0 +1,180 @@
+name: 添加或批量更新成长足迹
+description: 一次提交故乡、本科、硕士、博士和工作经历，可跳过任意阶段
+title: "people: 批量更新成长足迹 "
+labels: [people-update]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **只填需要更新的阶段，至少一段，每类最多一段。** 同类多段请分次提交。整段留空会保留原记录，填写后将替换该段全部内容，包括空白的年份和单位。
+        - 城市填全名或六位代码。年份可留空，格式为四位数字。最多勾选一处当前所在地，当前经历不填结束年份。设为当前会替换旧版未分类当前点，其他已分类经历保留为历史。
+        - 经历 ID 可留空。该类只有一段时更新它，没有时自动新建。已有多段时请填原 ID，另填新 ID 会新增一段。
+        - 各段分别授权，填写单位还需勾选单位授权。Issue、PR 和提交历史可能公开，勿填住址、校区或不愿公开的信息。
+        - 如需删除记录，请改用「编辑或撤回单段成长足迹」。
+  - type: input
+    id: slug
+    attributes:
+      label: slug
+      description: 已有个人主页地址中 /people/ 后面的标识，请先核对本人资料。
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "## 故乡"
+  - type: input
+    id: hometownCity
+    attributes:
+      label: 故乡 · 城市
+  - type: input
+    id: hometownId
+    attributes:
+      label: 故乡 · 经历 ID
+      placeholder: "可留空，如 hometown-1"
+  - type: input
+    id: hometownStart
+    attributes:
+      label: 故乡 · 开始年份
+  - type: input
+    id: hometownEnd
+    attributes:
+      label: 故乡 · 结束年份
+  - type: input
+    id: hometownOrg
+    attributes:
+      label: 故乡 · 学校或单位
+  - type: checkboxes
+    id: hometownOptions
+    attributes:
+      label: 故乡 · 公开设置
+      options:
+        - label: 将故乡城市设为当前所在地
+        - label: 我授权公开故乡经历的城市中心点、年份和当前状态
+        - label: 我另行授权公开故乡的学校或单位
+  - type: markdown
+    attributes:
+      value: "## 本科"
+  - type: input
+    id: undergraduateCity
+    attributes:
+      label: 本科 · 城市
+  - type: input
+    id: undergraduateId
+    attributes:
+      label: 本科 · 经历 ID
+      placeholder: "可留空，如 undergraduate-1"
+  - type: input
+    id: undergraduateStart
+    attributes:
+      label: 本科 · 开始年份
+  - type: input
+    id: undergraduateEnd
+    attributes:
+      label: 本科 · 结束年份
+  - type: input
+    id: undergraduateOrg
+    attributes:
+      label: 本科 · 学校或单位
+  - type: checkboxes
+    id: undergraduateOptions
+    attributes:
+      label: 本科 · 公开设置
+      options:
+        - label: 将本科城市设为当前所在地
+        - label: 我授权公开本科经历的城市中心点、年份和当前状态
+        - label: 我另行授权公开本科的学校或单位
+  - type: markdown
+    attributes:
+      value: "## 硕士"
+  - type: input
+    id: masterCity
+    attributes:
+      label: 硕士 · 城市
+  - type: input
+    id: masterId
+    attributes:
+      label: 硕士 · 经历 ID
+      placeholder: "可留空，如 master-1"
+  - type: input
+    id: masterStart
+    attributes:
+      label: 硕士 · 开始年份
+  - type: input
+    id: masterEnd
+    attributes:
+      label: 硕士 · 结束年份
+  - type: input
+    id: masterOrg
+    attributes:
+      label: 硕士 · 学校或单位
+  - type: checkboxes
+    id: masterOptions
+    attributes:
+      label: 硕士 · 公开设置
+      options:
+        - label: 将硕士城市设为当前所在地
+        - label: 我授权公开硕士经历的城市中心点、年份和当前状态
+        - label: 我另行授权公开硕士的学校或单位
+  - type: markdown
+    attributes:
+      value: "## 博士"
+  - type: input
+    id: doctorateCity
+    attributes:
+      label: 博士 · 城市
+  - type: input
+    id: doctorateId
+    attributes:
+      label: 博士 · 经历 ID
+      placeholder: "可留空，如 doctorate-1"
+  - type: input
+    id: doctorateStart
+    attributes:
+      label: 博士 · 开始年份
+  - type: input
+    id: doctorateEnd
+    attributes:
+      label: 博士 · 结束年份
+  - type: input
+    id: doctorateOrg
+    attributes:
+      label: 博士 · 学校或单位
+  - type: checkboxes
+    id: doctorateOptions
+    attributes:
+      label: 博士 · 公开设置
+      options:
+        - label: 将博士城市设为当前所在地
+        - label: 我授权公开博士经历的城市中心点、年份和当前状态
+        - label: 我另行授权公开博士的学校或单位
+  - type: markdown
+    attributes:
+      value: "## 工作"
+  - type: input
+    id: workCity
+    attributes:
+      label: 工作 · 城市
+  - type: input
+    id: workId
+    attributes:
+      label: 工作 · 经历 ID
+      placeholder: "可留空，如 work-1"
+  - type: input
+    id: workStart
+    attributes:
+      label: 工作 · 开始年份
+  - type: input
+    id: workEnd
+    attributes:
+      label: 工作 · 结束年份
+  - type: input
+    id: workOrg
+    attributes:
+      label: 工作 · 学校或单位
+  - type: checkboxes
+    id: workOptions
+    attributes:
+      label: 工作 · 公开设置
+      options:
+        - label: 将工作城市设为当前所在地
+        - label: 我授权公开工作经历的城市中心点、年份和当前状态
+        - label: 我另行授权公开工作的学校或单位

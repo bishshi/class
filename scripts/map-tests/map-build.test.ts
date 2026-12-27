@@ -105,6 +105,93 @@ function runBuild(env: Record<string, string>, args: string[] = []) {
   });
 }
 
+// 按仓库模板的真实标题和复选框文字组装 GitHub Issue 正文，覆盖空白段与未勾选项。
+function batchForm(values: Record<string, string | number[]>) {
+  const template = readFileSync(path.join(projectRoot, ".github/ISSUE_TEMPLATE/map-journey-batch.yml"), "utf8");
+  const sections: Record<string, string> = {};
+  for (const block of template.split(/^  - type: /m)) {
+    const id = block.match(/^    id: (\w+)/m)?.[1];
+    if (!id) continue;
+    const label = block.match(/^      label: (.+)$/m)![1];
+    const value = values[id] ?? "";
+    const options = [...block.matchAll(/^        - label: (.+)$/gm)];
+    sections[label] = options.length
+      ? options.map(([, text], i) => "- [" + (Array.isArray(value) && value.includes(i) ? "X" : " ") + "] " + text).join("\n")
+      : String(value);
+  }
+  assert.equal(Object.keys(sections).length, 31);
+  return sections;
+}
+
+test("批量表单一次写入五段，重复提交不重复添加，部分更新保留其他经历", () => {
+  withTempWorkspace(workspace => {
+    const submit = (values: Record<string, string | number[]>) => {
+      const result = runUpdate(workspace, batchForm({ slug: "student-a", ...values }));
+      assert.equal(result.status, 0, result.stderr);
+    };
+    const all = {
+      hometownCity: "高平", hometownOptions: [1],
+      undergraduateCity: "山西太原", undergraduateOptions: [1], undergraduateStart: "2016", undergraduateEnd: "2020",
+      masterCity: "北京", masterId: "study-1", masterOrg: "测试学校", masterOptions: [1, 2],
+      doctorateCity: "310100", doctorateOptions: [1],
+      workCity: "上海", workStart: "2026", workOptions: [0, 1]
+    };
+    submit(all);
+    const snapshot = readFileSync(workspace.peoplePath, "utf8");
+    submit(all);
+    assert.equal(readFileSync(workspace.peoplePath, "utf8"), snapshot);
+    const entries = () => JSON.parse(JSON.stringify(readPeople(workspace.peoplePath).people[0].map)).locations;
+    const before = entries();
+    assert.equal(before.length, 5);
+    assert.equal(before[1].startYear, 2016);
+    assert.equal(before[1].endYear, 2020);
+    assert.equal(before[2].organizationVisible, true);
+    assert.equal(before[4].current, true);
+    const build = runBuild({ MAP_PEOPLE_PATH: workspace.peoplePath, MAP_OUT_DIR: workspace.outDir });
+    assert.equal(build.status, 0, build.stderr);
+    const json = readFileSync(path.join(workspace.outDir, "src/data/class-map.generated.json"), "utf8");
+    assert.equal(JSON.parse(json).stats.experienceCount, 6); // 含另一位同学的旧版记录
+    assert.match(json, /测试学校/);
+    submit({ masterCity: "太原", masterOptions: [1] });
+    assert.deepEqual(entries().slice(0, 4), [before[0], before[1], before[3], before[4]]);
+    assert.equal(entries()[4].id, "study-1");
+    assert.equal(entries()[4].organization, undefined);
+    submit({ masterId: "study-2", masterCity: "北京", masterOptions: [1] });
+    assert.equal(entries().length, 6);
+    const ambiguous = runUpdate(workspace, batchForm({ slug: "student-a", masterCity: "上海", masterOptions: [1] }));
+    assert.match(ambiguous.stderr, /已有多段/);
+    assert.equal(entries().length, 6);
+    assert.equal(readPeople(workspace.peoplePath).people[1].map?.cityCode, "140581");
+  });
+});
+
+test("批量提交任一段不合法均不写入，跨阶段不能借用授权或 ID", () => {
+  withTempWorkspace(workspace => {
+    const snapshot = readFileSync(workspace.peoplePath, "utf8");
+    const valid = { slug: "student-a", hometownCity: "高平", hometownOptions: [0, 1] };
+    const cases: Array<[Record<string, string | number[]>, RegExp]> = [
+      [{ slug: "student-a" }, /至少填写/],
+      [{ ...valid, workCity: "北京", workOptions: [2] }, /工作.*公开授权/],
+      [{ ...valid, workCity: "北京", workOptions: [0, 1] }, /当前所在地/],
+      [{ ...valid, workCity: "北京", workOrg: "未授权单位", workOptions: [1] }, /学校或单位授权/],
+      [{ ...valid, masterCity: "不存在的城市", masterOptions: [1] }, /硕士.*无法解析/],
+      [{ ...valid, masterStart: "2026" }, /硕士.*城市/],
+      [{ ...valid, workCity: "北京", workId: "hometown-1", workOptions: [1] }, /ID 已存在/],
+      [{ ...valid, workCity: "北京", workId: "current", workOptions: [1] }, /其他阶段/],
+      [{ ...valid, workCity: "北京", workStart: "2026", workEnd: "2024", workOptions: [1] }, /结束年份/]
+    ];
+    for (const [values, message] of cases) {
+      const result = runUpdate(workspace, batchForm(values));
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, message);
+      assert.equal(readFileSync(workspace.peoplePath, "utf8"), snapshot);
+    }
+    const mixed = runUpdate(workspace, { ...batchForm(valid), journeyAction: "revoke-all" });
+    assert.match(mixed.stderr, /混合提交/);
+    assert.equal(readFileSync(workspace.peoplePath, "utf8"), snapshot);
+  });
+});
+
 test("更新已有资料：keep 保持原值，空可选字段保留，地图授权保持", () => {
   withTempWorkspace((workspace) => {
     const before = readPeople(workspace.peoplePath);

@@ -1,4 +1,4 @@
-import { editJourney } from "./lib/edit-journey.mjs";
+import { batchSections, editJourney, editJourneyBatch } from "./lib/edit-journey.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { createCityResolver } from "./lib/city-lookup.mjs";
@@ -46,6 +46,7 @@ const clearableFields = new Set(optionalFields);
 const mapActions = new Set(["keep", "enable", "revoke"]);
 
 const sectionAliases = new Map([
+  ...batchSections,
   ...textFields.map((field) => [field.toLowerCase(), field]),
   ...["journeyAction", "journeyId", "journeyType", "startYear", "endYear", "isCurrent",
     "organization", "organizationConsent"].map(field => [field.toLowerCase(), field]),
@@ -183,7 +184,7 @@ function resolveMapConfig(existing, input, cityResolver) {
   const hasConsent = parseConsent(input.mapConsent);
   const oldCityCode = typeof oldMap?.cityCode === "string" ? oldMap.cityCode.trim() : "";
   if (oldMap?.locations) {
-    if (action !== "keep" || input.mapCityCode) throw new Error("多段经历请使用更新一段成长足迹表单");
+    if (action !== "keep" || input.mapCityCode) throw new Error("请使用「添加或批量更新成长足迹」或「编辑或撤回单段成长足迹」表单");
     if (input.location === existing.location) return { map: oldMap, action };
     // 资料中的所在地变化时撤下当前点，不能影响其余已授权历史。
     const locations = oldMap.locations.map(item => item.current ? { ...item, visible: false } : item);
@@ -339,22 +340,26 @@ ${people.map(formatPerson).join(",\n")}
 
 function main() {
   const input = parseIssueForm(issueBody);
+  const batch = batchSections.some(([, key]) => Object.hasOwn(input, key));
   const journey = Object.hasOwn(input, "journeyAction");
-  if (!journey) assertValidRequiredFields(input);
+  if (!journey && !batch) assertValidRequiredFields(input);
   const clearFieldSet = parseClearFields(input.clearFields);
   const cityResolver = loadCityDictionary();
 
   const { peopleIntro, people } = readPeopleModule(peoplePath);
   const existingIndex = people.findIndex((person) => person.slug === input.slug);
   const existing = existingIndex >= 0 ? people[existingIndex] : null;
-  if (journey) {
+  if (journey || batch) {
     if (!existing) throw new Error("请先创建同学资料并核对 slug");
+    if (batch && Object.keys(input).some(key => key !== "slug" && !batchSections.some(([, field]) => field === key))) {
+      throw new Error("请勿将批量经历与其他表单混合提交");
+    }
     if (input.mapAction || input.name) throw new Error("请勿混合提交成长足迹和个人资料");
-    const map = editJourney(existing.map, input, cityResolver);
+    const map = batch ? editJourneyBatch(existing.map, input, cityResolver) : editJourney(existing.map, input, cityResolver);
     if (map) existing.map = map;
     else delete existing.map;
     writeFileSync(peoplePath, formatPeopleModule(peopleIntro, people), "utf8");
-    console.log("已处理成长足迹：" + input.journeyAction);
+    console.log("已处理成长足迹：" + (batch ? "批量更新" : input.journeyAction));
     return;
   }
   const mapResult = resolveMapConfig(existing, input, cityResolver);

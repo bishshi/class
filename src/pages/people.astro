@@ -3,6 +3,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Icon from "../components/Icon.astro";
 import { people, peopleIntro } from "../data/people";
 import { site } from "../data/site";
+
+const issueUrl = site.repository + "/issues/new?template=";
 ---
 
 <BaseLayout title={`${peopleIntro.title} · ${site.className}`} description={peopleIntro.text}>
@@ -30,11 +32,11 @@ import { site } from "../data/site";
             </p>
           </div>
           <ol>
-            <li><strong>自动提交：</strong>也可以在 GitHub 新建“更新「如今的我们」”issue，填完表单后会自动创建一个更新数据的 PR。</li>
+            <li><strong>个人资料</strong> · 在 GitHub <a href={issueUrl + "people-update.yml"}>更新「如今的我们」</a>。首次添加个人资料后，请等资料合并再提交成长足迹。</li>
             <li><strong>照片：</strong><code>photo</code> 可留空；如需放照片，将图片放入 <code>public</code> 后填写以 <code>/</code> 开头的路径。</li>
             <li><strong>关键词：</strong><code>keywords</code> 是数组，建议保留 1 到 3 个短词，列表页和个人页都会显示。</li>
             <li><strong>个人页：</strong><code>currentStatus</code>、<code>highlight</code>、<code>toPastSelf</code>、<code>favoriteMemory</code> 和 <code>messageToClass</code> 会生成详情内容。</li>
-            <li><strong>成长足迹</strong> · 使用 GitHub「更新一段成长足迹」表单，按经历 ID 添加、修改或撤回故乡、求学和工作城市。仅公开授权的城市中心点，单位需另行勾选。Issue 和提交历史可能公开，请勿填写住址或不希望公开的信息。</li>
+            <li><strong>成长足迹</strong> · <a href={issueUrl + "map-journey-batch.yml"}>一次填写故乡、本科、硕士、博士和工作经历</a>，也可以<a href={issueUrl + "map-journey.yml"}>编辑或撤回单段经历</a>。单位需另行授权。Issue 和提交历史可能公开，请勿填写住址或不希望公开的信息。</li>
           </ol>
         </aside>
 
