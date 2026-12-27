@@ -1500,6 +1500,122 @@ h2 {
   font-size: 19px;
 }
 
+.exam-paper h2 small {
+  display: block;
+  margin-top: 6px;
+  color: #33413f;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.75;
+}
+
+.exam-paper .exam-subhead {
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.exam-paper .exam-reading {
+  margin-bottom: 0.4em;
+  text-indent: 2em;
+  text-align: justify;
+  line-break: strict;
+  line-height: 2;
+}
+
+.exam-reading sup {
+  color: var(--green);
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+.exam-paper [lang="en"] {
+  font-family: "ClassMemoryCipher", Georgia, "Times New Roman", serif;
+}
+
+.exam-paper > p[lang="en"] {
+  max-width: 72ch;
+  margin: 0 auto 0.9em;
+  font-size: clamp(17px, 1.4vw, 19px);
+  line-height: 1.65;
+  text-align: left;
+}
+
+.exam-work,
+.exam-paper .exam-stanza,
+.exam-paper .exam-center,
+.exam-paper .exam-end {
+  text-align: center;
+}
+
+.exam-work {
+  margin: 28px auto 18px;
+}
+
+.exam-work h3 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: clamp(22px, 2.2vw, 26px);
+  text-wrap: balance;
+}
+
+.exam-work:not([lang]) h3,
+.exam-paper .exam-stanza {
+  font-family: "ClassMemoryCipher", STKaiti, KaiTi, "Songti SC", SimSun, serif;
+  letter-spacing: 0.05em;
+}
+
+.exam-paper .exam-stanza {
+  margin: 1.25em auto;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 2;
+}
+
+.exam-stanza span {
+  display: block;
+  text-wrap: balance;
+}
+
+@media (max-width: 350px) {
+  .exam-paper .exam-stanza {
+    font-size: 15px;
+    letter-spacing: normal;
+  }
+}
+
+.exam-paper .exam-end {
+  margin-top: 36px;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.exam-paper .exam-source {
+  text-align: right;
+}
+
+.exam-paper .exam-note {
+  display: grid;
+  grid-template-columns: 2.2em 1fr;
+  margin-bottom: 0.35em;
+}
+
+.exam-paper .exam-note,
+.exam-paper .exam-source,
+.exam-work p {
+  color: #52615e;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.exam-stanza + .exam-note {
+  margin: 32px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  max-width: 42em;
+}
+
 .exam-candidate-info {
   display: grid;
   grid-template-columns: minmax(140px, 0.8fr) minmax(240px, 1.4fr) minmax(120px, 0.7fr);

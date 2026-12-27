@@ -84,7 +84,9 @@ let questionNumber = 0;
         <div class="exam-workspace">
           <article class="exam-paper" aria-label="试卷正文">
             {
-              lines.map((line, index) => {
+              lines.map((raw, index) => {
+                const lang = raw.startsWith("[en]") ? "en" : undefined;
+                const line = raw.replace(/^\[en\]/, "");
                 const image = line.match(imagePattern);
                 const gallery = line.match(galleryPattern);
                 const question = line.match(questionPattern);
@@ -155,7 +157,7 @@ let questionNumber = 0;
                       data-question-block
                       data-question-number={currentQuestionNumber}
                     >
-                      <p class="exam-question">
+                      <p class="exam-question" lang={lang}>
                         <span class="exam-question-number">{currentQuestionNumber}</span>
                         <span class="exam-question-text" set:html={renderLine(question[1])} />
                       </p>
@@ -182,7 +184,7 @@ let questionNumber = 0;
 
                 if (options.length > 0) {
                   return (
-                    <div class="exam-options" aria-label="选项">
+                    <div class="exam-options" lang={lang} aria-label="选项">
                       {options.map((option) => (
                         <button
                           class="exam-option"
@@ -190,7 +192,7 @@ let questionNumber = 0;
                           data-select-option
                           data-question-number={questionNumber}
                           data-option-value={getOptionValue(option)}
-                          set:html={renderLine(option)}
+                          set:html={renderLine(option.replace(/^([A-D]\.)\s*/, "$1 "))}
                         />
                       ))}
                     </div>
@@ -232,18 +234,51 @@ let questionNumber = 0;
                 }
 
                 if (isSectionLine(line)) {
-                  return <h2>{line}</h2>;
+                  const [title, details] = line.split(/：(.*)/);
+                  return <h2 lang={lang}>{title}{details && <small>{details}</small>}</h2>;
                 }
 
                 if (line === "注意事项：" || line === "注释：") {
                   return <h3>{line}</h3>;
                 }
 
-                if (questionNumber === 13 && line.includes("▲")) {
-                  return <p class="fill-inline-text" set:html={renderQuestion13Line(line)} />;
+                if (line.startsWith("[work]")) {
+                  const [title, author] = line.slice(6).split("|");
+                  return (
+                    <header class="exam-work" lang={lang}>
+                      <h3>{title}</h3>
+                      {author && <p>{author}</p>}
+                    </header>
+                  );
                 }
 
-                return <p set:html={renderLine(line)} />;
+                if (line.startsWith("[stanza]")) {
+                  return <p class="exam-stanza">{line.slice(8).split("|").map((verse) => <span>{verse}</span>)}</p>;
+                }
+
+                if (line.startsWith("[reading]")) {
+                  const text = line.slice(9);
+                  if (questionNumber === 13 && text.includes("▲")) {
+                    return <p class="exam-reading fill-inline-text" set:html={renderQuestion13Line(text)} />;
+                  }
+                  return <p class="exam-reading" set:html={renderLine(text).replace(/\[\d+\]/g, "<sup>$&</sup>")} />;
+                }
+
+                if (line.startsWith("[subhead]")) {
+                  return <h3 class="exam-subhead">{line.slice(9)}</h3>;
+                }
+
+                const marker = line.match(/^\[(\d+|注)\](.*)$/);
+                if (marker) {
+                  return <p class="exam-note"><span>[{marker[1]}]</span><span>{marker[2]}</span></p>;
+                }
+
+                const label = line.match(/^\[(center|source|end)\](.*)$/);
+                if (label) {
+                  return <p class={`exam-${label[1]}`}>{label[2]}</p>;
+                }
+
+                return <p lang={lang} set:html={renderLine(line)} />;
               })
             }
           </article>
