@@ -44,13 +44,6 @@ const heroRestTail = heroRest.slice(4);
         <span>{heroRestLead}</span>
         <span>{heroRestTail}</span>
       </h1>
-      <p>{site.subtitle}</p>
-      <div class="hero-actions">
-        <a class="button primary" href="/timeline/">翻开回忆</a>
-        <RandomMemory />
-        <a class="button" href="/messages/">写一句话</a>
-        <a class="button" href="/cards/">制作纪念卡</a>
-      </div>
     </div>
 
     <figure class="hero-photo">
@@ -72,9 +65,19 @@ const heroRestTail = heroRest.slice(4);
       </a>
       <figcaption>
         <span>高三教室 · 夕阳自习</span>
-        <span>一张真正属于 612 班的照片</span>
+        <span>高平一中 · 2024 届</span>
       </figcaption>
     </figure>
+
+    <div class="hero-details">
+      <p>{site.subtitle}</p>
+      <div class="hero-actions">
+        <a class="button primary" href="/timeline/">翻开回忆</a>
+        <RandomMemory />
+        <a class="button quiet" href="/messages/">写一句话</a>
+        <a class="button quiet" href="/cards/">制作纪念卡</a>
+      </div>
+    </div>
   </section>
 
   <aside class="stats" aria-label="纪念数据">

@@ -74,3 +74,16 @@ test("时间线学年跳转、历史锚点、原图和日志入口", async ({ pa
   await page.getByRole("link", { name: /翻阅当天的班级日志/ }).click();
   await expect(page).toHaveURL(/\/articles\/2022_11_18\/$/);
 });
+
+test("手机首屏展示教室照片和回忆入口，内页直接露出内容", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-06-08T12:00:00+08:00"));
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto("/");
+  await expect(page.locator(".hero-photo img")).toBeInViewport({ ratio: 0.95 });
+  await expect(page.locator("#random-memory-button")).toBeInViewport({ ratio: 1 });
+
+  await page.goto("/timeline/");
+  await expect(page.locator("#moment-1")).toBeInViewport();
+  await page.goto("/gallery/");
+  await expect(page.locator(".albums a").first()).toBeInViewport({ ratio: 1 });
+});
