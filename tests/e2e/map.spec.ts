@@ -45,10 +45,12 @@ test("地图加载、搜索定位、主题连线与 URL 恢复", async ({ page }
   test.skip(!city, "没有公开城市时验证空状态");
   // 站点自身的统计与图片代理不属于地图底图来源；地图样式、边界、字形与瓦片不得请求第三方服务。
   const siteAnalyticsHosts = new Set(["umami.biss.click", "pic.biss.click"]);
+  const toolbarScript = "https://cdn.jsdelivr.net/gh/biss2006/assist@v0.2.0/dist/assist-entry.js";
   const externalMapRequests: string[] = [];
   page.on("request", (request) => {
     try {
       const url = new URL(request.url());
+      if (request.resourceType() === "script" && url.href === toolbarScript) return;
       if (
         !["127.0.0.1", "localhost"].includes(url.hostname) &&
         !["data:", "blob:"].includes(url.protocol) &&
