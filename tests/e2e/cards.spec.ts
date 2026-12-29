@@ -25,11 +25,11 @@ test("首页纪念卡入口、相册、本机照片和留言下载", async ({ pa
   await page.locator("#file").setInputFiles("public/assets/article-images/24d43b3869036a9c.webp");
   expect((await download(page, "photo")).equals(album)).toBe(false);
   await page.locator('[data-mode="message"]').click();
-  await page.locator("#caption").fill("   ");
+  await page.getByRole("textbox", { name: "卡片寄语" }).fill("   ");
   await expect(page.locator("#save-card")).toBeDisabled();
-  await page.locator("#caption").fill("同学\n".repeat(12));
+  await page.getByRole("textbox", { name: "卡片寄语" }).fill("同学\n".repeat(12));
   await expect(page.locator("#card-status")).toContainText("超出");
-  await page.locator("#caption").fill("再见，老同学！".repeat(8));
+  await page.getByRole("textbox", { name: "卡片寄语" }).fill("再见，老同学！".repeat(8));
   await download(page, "message");
   await page.locator('[data-mode="score"]').click();
   await expect(page.locator("#no-score")).toBeVisible();
@@ -88,7 +88,7 @@ test("成绩纪念卡显示考生信息并兼容只有分数的旧成绩", async
     const { total, totalMax } = JSON.parse(sessionStorage.examResult).score;
     sessionStorage.setItem("examResult", JSON.stringify({ score: { total, totalMax } }));
   });
-  await page.locator("#caption").dispatchEvent("input");
+  await page.getByRole("textbox", { name: "卡片寄语" }).dispatchEvent("input");
   expect((await download(page, "score")).equals(anonymous)).toBe(true);
   await page.evaluate(() => sessionStorage.setItem("examResult", "{"));
   await page.locator('[data-mode="score"]').click();
@@ -99,7 +99,7 @@ test("更换照片保留手写寄语，手机首屏显示完整预览", async ({
   await page.goto("/cards/");
   await expect(page.locator("#save-card")).toBeEnabled();
   if (isMobile) await expect(page.locator("#card")).toBeInViewport({ ratio: 1 });
-  const caption = page.locator("#caption");
+  const caption = page.getByRole("textbox", { name: "卡片寄语" });
   const album = page.locator("#album");
   const original = await album.inputValue();
   await caption.fill("那年夏天");
