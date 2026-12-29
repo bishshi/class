@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import "../styles/anniversary.css";
 import Fancybox from "../components/Fancybox.astro";
+import AccessibilityToolbar from "../components/AccessibilityToolbar.astro";
 import SeoHead from "../components/SeoHead.astro";
 import { site } from "../data/site";
 
@@ -70,6 +71,7 @@ const anniversaryDescription =
       src="https://umami.biss.click/recorder.js"
       data-website-id="16c2f1a2-910b-4607-afac-d1cd2eee61b4"
     ></script>
+    <AccessibilityToolbar />
   </head>
   <body>
     <main class="anniversary-page">

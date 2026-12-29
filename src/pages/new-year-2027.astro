@@ -1,6 +1,7 @@
 ---
 import "../styles/new-year-2027.css";
 import Fancybox from "../components/Fancybox.astro";
+import AccessibilityToolbar from "../components/AccessibilityToolbar.astro";
 import SeoHead from "../components/SeoHead.astro";
 import {
   initialNewYearWishes,
@@ -38,6 +39,7 @@ const initialFortune = newYearFortunes[0];
       src="https://umami.biss.click/recorder.js"
       data-website-id="16c2f1a2-910b-4607-afac-d1cd2eee61b4"
     ></script>
+    <AccessibilityToolbar />
   </head>
   <body>
     <main class="ny-page">
